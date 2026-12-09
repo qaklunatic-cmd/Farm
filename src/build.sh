@@ -1,0 +1,5 @@
+#!/bin/sh
+# Ghép các phần mã nguồn thành index.html (chạy trong thư mục src)
+cd "$(dirname "$0")"
+cat a_head.html b_world.js c1_game.js c5_char.js c2_game.js c4_game.js c3_game.js z_tail.html > ../index.html
+echo "Đã tạo ../index.html"

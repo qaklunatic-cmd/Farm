@@ -1,0 +1,46 @@
+# Nhật ký thay đổi: Little Island
+
+Bản mới nhất ở trên cùng.
+
+## v3.2 (10/12/2026): Chọn nhân vật Nam/Nữ và đặt tên
+
+**Mới**
+- Màn **Tạo nhân vật** xuất hiện khi vào game lần đầu: chọn **Nữ** (cô bé nông dân) hoặc **Nam** (cậu bé nông dân), rồi đặt tên (tối đa 16 ký tự).
+  - Camera quay cận nhân vật ngay trên đảo. Bấm Nữ/Nam để đổi model trực tiếp, và kéo màn hình để xem quanh nhân vật.
+  - Người đang có tiến trình cũ (chưa chọn nhân vật) cũng gặp màn này một lần khi bấm "Chơi tiếp". Tiến trình được giữ nguyên.
+- Nút **Đổi nhân vật hoặc tên** trong Cài đặt (nút ☰). Có nút Huỷ, hoặc bấm phím Esc để giữ như cũ.
+- Tên người chơi thay cho "Momo" trong các câu thông báo (chào mừng trở lại, rơi khỏi đảo, mở cửa đền). Tên còn hiện ở góc trên bên trái.
+- Hai model 3D thay cho chú thỏ Momo:
+  - Nam: dùng khung xương Mixamo có sẵn. Ảnh màu được giảm từ 4096 xuống 1024 để tải nhanh và nhẹ cho điện thoại.
+  - Nữ: model gốc chưa có xương, nên được mượn xương của Nam. Tóc tết, mũ và nơ gắn theo đầu để không bị kéo méo.
+  - Có hoạt ảnh: đi, chạy, đứng thở, nhảy, bơi, vung công cụ khi chặt/đào/cuốc, cầm cần câu khi câu cá. Công cụ nằm trong tay phải.
+  - Nếu không tải được model, game tạm dùng lại chú thỏ Momo.
+
+**File mới**
+- `models/characters.js`: hai model ở dạng game đọc được (mở trực tiếp file index.html trên máy vẫn chạy).
+- `models/Main_boy.glb`, `models/Main_girl.glb`: hai model đã gắn xương, mở được bằng Blender.
+- `models/goc/`: file gốc bạn gửi (Main_boy.glb, Main_girl.obj).
+- `src/`: mã nguồn chia phần, và `src/build.sh` để ghép lại thành index.html.
+- `tools/export.py`: script tạo lại các file model từ `models/goc/`.
+
+**Lưu game**
+- File lưu có thêm mục `pc` (giới tính, tên). Các file lưu cũ vẫn đọc được.
+
+## v3.1.1 (09/12/2026)
+- Trả lá cây về kiểu khối thường như trước v3.1. Phần còn lại giữ nguyên.
+
+## v3.1 (09/12/2026)
+- Thử ghép lá cây từ các khối nhỏ 1/5 trong vòng 30 khối quanh nhân vật. Sau đó đã bỏ ở v3.1.1.
+
+## v3
+- Lò rèn: nâng rìu, cuốc chim và cần câu qua các bậc đồng, sắt, pha lê, vàng.
+- Cây lớn trong 3–8 phút, đủ cho một chuyến đi khám phá. Cây héo nếu chín quá khoảng 2 tiếng mà chưa thu hoạch.
+- Mỗi vùng thay đổi một chút 3–5 phút sau khi rời đi: đồ hái lượm, quặng, rương nhỏ và lấp lánh mới.
+- Đảo thứ hai: Đảo Cát Hoàng Hôn (ốc đảo, hẻm núi, đụn cát, kim tự tháp có cửa đá mặt trời). Đi bằng khinh khí cầu, và game tải đảo mới trong lúc bay.
+- Cá theo giờ thật: cá bình minh (5–11 giờ) và cá trăng (18–5 giờ). Đảo cát có cá ốc đảo.
+- Vùng xa được vẽ dạng khối thô để game chạy nhẹ hơn.
+
+## v2 và trước đó
+- Bản đồ đảo voxel lớn 192×192 kiểu Luma Island: rừng, rừng rậm, núi tuyết, hồ, hang pha lê, đền cổ.
+- Các nghề: nông dân, tiều phu, thợ mỏ, ngư dân, săn kho báu. Có cấp độ cho từng nghề.
+- Trồng trọt quanh nhà, sạp hàng của Pip, gió hát, câu cá, rương báu, chế độ Xây.

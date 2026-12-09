@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Island · Khám phá</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  cozy toy diorama grown into an adventure: calm, bright, a game in a cream-and-wood housing
+   IDEA   a big floating voxel island under a fixed sun, explored on foot like a picture-book map
+   PICTURE the live island full screen; Momo the rabbit in the middle, paths leading off to forest, jungle, snowy peaks and a lake
+   COLOUR sky blue field, cream panels with a wooden lip, meadow green = active, sunlight gold = treasure
+   TYPE   Baloo 2 for names and numbers, Nunito for UI text (both carry Vietnamese)
+   LAYOUT island fills the screen; brand + coins top-left, minimap + buttons top-right, hint + modes bottom centre, joystick + action buttons on touch */
+:root{color-scheme:light;--ink:#3b2e22;--soft:#7a6450;--paper:#fffaf0;--edge:#e6d3b3;--lip:#d2b48c;--meadow:#6fa84c;--sun:#f5c451}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#8ccbec;color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #3d82d6;outline-offset:2px}
+.card{background:var(--paper);border:2px solid var(--edge);border-radius:16px;box-shadow:0 3px 0 var(--lip)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#sky{position:fixed;inset:0;background:radial-gradient(55% 45% at 12% 4%,#fff6d6 0,rgba(255,246,214,0) 70%),linear-gradient(#69b7e4 0%,#a6d9f1 46%,#d6edf6 70%,#e9f3f6 100%)}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(125% 95% at 50% 45%,rgba(255,250,235,0) 60%,rgba(46,84,118,.16) 100%)}
+#dark{position:fixed;inset:0;pointer-events:none;background:radial-gradient(70% 60% at 50% 52%,rgba(20,14,30,0) 30%,rgba(20,14,30,.55) 100%);opacity:0;transition:opacity 1.2s}
+#loading{position:fixed;inset:0;display:grid;place-items:center;padding:20px;z-index:9;background:linear-gradient(#69b7e4,#a6d9f1 60%,#e9f3f6)}
+#loading[hidden]{display:none}
+.intro{width:min(520px,100%);padding:22px 22px 20px;display:grid;gap:12px;max-height:94vh;overflow:auto}
+.intro h1{margin:0;font:800 clamp(32px,7vw,44px)/1.02 "Baloo 2",Nunito,sans-serif}
+.intro p{margin:0;font-size:16px}
+.intro ul{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-size:15px}
+.bar{height:12px;border-radius:99px;background:#efe3cd;overflow:hidden;border:2px solid var(--edge)}
+.bar i{display:block;height:100%;width:0;background:var(--meadow);transition:width .2s}
+#startB{min-height:48px;border:2px solid #4f8a32;border-radius:14px;background:var(--meadow);color:#fff;font:800 18px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #4f8a32}
+#startB:disabled{background:#efe6d6;color:#9a8b78;border-color:#ddd0bb;box-shadow:none;cursor:default}
+kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:2px 5px;white-space:nowrap}
+.tonly{display:none}.touch .tonly{display:grid}.touch .donly{display:none}
+</style>
+<div id="sky"></div>
+<canvas id="cv" aria-label="Hòn đảo bay. Di chuyển nhân vật để khám phá."></canvas>
+<div id="vig"></div><div id="dark"></div>
+<div id="loading">
+  <div class="card intro">
+    <h1>Little Island</h1>
+    <p>Bạn vừa chuyển tới một hòn đảo bay rộng lớn. Trồng trọt quanh nhà, theo lối mòn khám phá rừng, núi tuyết, hang pha lê và đền cổ. Rèn công cụ ở lò rèn, rồi sửa khinh khí cầu để bay sang Đảo Cát Hoàng Hôn.</p>
+    <ul class="donly">
+      <li><kbd>W A S D</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy</li>
+      <li><kbd>E</kbd> hoặc bấm chuột: chặt, đào, gieo, thu hoạch, câu cá, mở rương</li>
+      <li><kbd>Kéo chuột</kbd> xoay camera · <kbd>Lăn chuột</kbd> phóng to</li>
+      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề</li>
+    </ul>
+    <ul class="tonly">
+      <li>Cần điều khiển bên trái để đi, nút tròn lớn bên phải để làm việc</li>
+      <li>Kéo màn hình để xoay camera, chụm hai ngón để phóng to</li>
+      <li>Chạm vào bản đồ nhỏ để mở bản đồ lớn</li>
+    </ul>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <button id="startB" type="button" disabled>Đang dựng hòn đảo…</button>
+  </div>
+</div>
+
+<style>
+#top{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;max-width:calc(100% - 180px);pointer-events:none}
+#top>*{pointer-events:auto}
+.brand{padding:6px 14px 7px}
+.brand h2{font:800 25px/1 "Baloo 2",Nunito,sans-serif;margin:0}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--soft)}
+.stats{display:flex;gap:8px;align-items:center;padding:7px 14px;white-space:nowrap}
+.stats b{font:800 22px/1 "Baloo 2",Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.stats svg{width:24px;height:24px;flex:none}
+.stats small{font-size:13px;color:var(--soft)}
+@media(max-width:600px){.brand{display:none}.stats b{font-size:19px}}
+#side{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:148px}
+#mm{padding:5px;cursor:pointer;display:block}
+#mm canvas{width:134px;height:134px;display:block;border-radius:11px;image-rendering:pixelated}
+#mm span{display:block;text-align:center;font:800 13px/1.2 Nunito,sans-serif;color:var(--soft);padding:4px 2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:grid;grid-template-columns:repeat(3,44px);gap:6px;justify-content:end}
+.ib{width:44px;height:44px;display:grid;place-items:center;background:var(--paper);border:2px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 var(--lip);cursor:pointer;padding:0}
+.ib:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lip)}
+.ib svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ib .off{display:none}.ib[aria-pressed=false] .on{display:none}.ib[aria-pressed=false] .off{display:inline}
+@media(max-width:600px){#side{width:118px}#mm canvas{width:104px;height:104px}.btns{grid-template-columns:repeat(2,44px)}#top{max-width:calc(100% - 140px)}}
+#banner{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translate(-50%,-8px);opacity:0;transition:opacity .6s,transform .6s;pointer-events:none;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(40,70,90,.45),0 0 18px rgba(30,60,80,.35);width:max-content;max-width:60vw}
+#banner.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:600px){#banner{top:24vh;max-width:86vw}}
+#banner b{display:block;font:800 clamp(26px,5vw,40px)/1.05 "Baloo 2",Nunito,sans-serif}
+#banner small{font:800 14px/1.3 Nunito,sans-serif;opacity:.95}
+</style>
+<header id="top">
+  <div class="card brand"><h2>Little Island</h2><p id="who">Khám phá đảo lớn</p></div>
+  <div class="card stats" title="Leaf Coin"><svg viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-15 0 10-6 15-15 15z" fill="#a8d871" stroke="#4f8a32" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l8-8" stroke="#4f8a32" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><small>lá</small></div>
+</header>
+<nav id="side" aria-label="Bản đồ và bảng">
+  <button class="card" id="mm" type="button" aria-label="Mở bản đồ lớn"><canvas id="mmc" width="134" height="134"></canvas><span id="where">Đồng Cỏ Nhà Mình</span></button>
+  <div class="btns">
+    <button class="ib" id="bBag" type="button" aria-label="Túi đồ"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.2 11H6.2z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg></button>
+    <button class="ib" id="bJob" type="button" aria-label="Nghề và sổ tay"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></button>
+    <button class="ib" id="bSnd" type="button" aria-label="Âm thanh" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="ib" id="bCam" type="button" aria-label="Xoay camera"><svg viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 1 1-2.2-5.3l2.7 2.8"/><path d="M20 5v5.5h-5.5"/></svg></button>
+    <button class="ib" id="bMenu" type="button" aria-label="Cài đặt và hướng dẫn"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+  </div>
+</nav>
+<div id="banner" aria-live="polite"><b id="bnT"></b><small id="bnS"></small></div>
+
+<style>
+#bottom{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+.touch #bottom{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 150px)}
+#hint{font:800 15px/1.2 Nunito,sans-serif;background:rgba(59,46,34,.84);color:#fff;padding:8px 14px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#hint.bad{background:rgba(179,65,46,.9)}
+#hint[hidden]{display:none}
+#hint kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff;margin-right:6px}
+.dock{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.modes{display:flex;padding:4px;gap:4px}
+.modes button{min-height:44px;padding:0 13px;border:0;border-radius:11px;background:transparent;cursor:pointer;font-weight:800;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.modes svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.modes button.on{background:var(--meadow);color:#fff}
+.modes i{font-style:normal;font-size:12px;opacity:.7}
+#chip{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+#chip[hidden]{display:none}
+#chip button{min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--edge);background:#fff;font-weight:800;cursor:pointer}
+.dotc{width:14px;height:14px;border-radius:4px;flex:none;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+@media(max-width:520px){.modes button span{display:none}.modes button{padding:0 12px}.modes i{display:none}}
+</style>
+<footer id="bottom">
+  <div id="hint" hidden></div>
+  <div class="dock">
+    <div class="card modes" role="group" aria-label="Chế độ">
+      <button type="button" data-mode="work" class="on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5L4 17l3 3 8.5-8.5"/></svg><span>Làm việc</span><i class="donly">1</i></button>
+      <button type="button" data-mode="hoe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20L15 10"/><path d="M13 5h6v4l-4 1z"/></svg><span>Cuốc đất</span><i class="donly">2</i></button>
+      <button type="button" data-mode="build" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Xây</span><i class="donly">3</i></button>
+    </div>
+    <div id="chip" class="card" hidden><span class="dotc" id="chipDot"></span><span id="chipT"></span><button id="chipB" type="button">Đổi</button></div>
+  </div>
+</footer>
+
+<style>
+#touch{display:none}
+.touch #touch{display:block}
+#joy{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(255,250,240,.38);border:2px solid rgba(255,255,255,.75);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:var(--paper);border:2px solid var(--edge);box-shadow:0 3px 0 var(--lip);pointer-events:none}
+#actB,#jumpB{position:fixed;border-radius:50%;border:2px solid var(--edge);background:var(--paper);box-shadow:0 4px 0 var(--lip);display:grid;place-items:center;touch-action:none;cursor:pointer;padding:0}
+#actB{right:max(22px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom));width:84px;height:84px;background:#fff4d3;border-color:#efc768;box-shadow:0 4px 0 #d9a530;font:800 13px/1.1 Nunito,sans-serif;text-align:center}
+#actB svg{width:30px;height:30px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#actB span{display:block;max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jumpB{right:calc(max(22px,env(safe-area-inset-right)) + 96px);bottom:max(22px,env(safe-area-inset-bottom));width:58px;height:58px}
+#jumpB svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#actB.held,#jumpB.held{transform:translateY(3px);box-shadow:0 1px 0 var(--lip)}
+</style>
+<div id="touch" aria-hidden="true">
+  <div id="joy"><div id="knob"></div></div>
+  <button id="jumpB" type="button" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/><path d="M6 19l6-6 6 6"/></svg></button>
+  <button id="actB" type="button" tabindex="-1"><div><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5L4 17l3 3 8.5-8.5"/></svg><span id="actT">Làm</span></div></button>
+</div>
+
+<style>
+#toast{position:fixed;left:50%;top:max(120px,calc(env(safe-area-inset-top) + 110px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;transition:opacity .25s;width:max-content;max-width:min(88vw,480px);text-align:center;pointer-events:none;z-index:4}
+#toast.show{opacity:1}
+#cloudfx{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .8s;display:grid;place-items:center;background:radial-gradient(42% 30% at 26% 38%,#fff 0,rgba(255,255,255,0) 72%),radial-gradient(46% 34% at 74% 64%,#fff 0,rgba(255,255,255,0) 72%),radial-gradient(38% 26% at 60% 22%,#fff 0,rgba(255,255,255,0) 72%),linear-gradient(#dcebf3,#f7f4ec)}
+#cloudfx.show{opacity:1}
+#cloudfx p{margin:0;font:800 clamp(22px,4vw,30px)/1.2 "Baloo 2",Nunito,sans-serif;color:#7a6450}
+.fl{position:fixed;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:3px;font:800 19px/1 "Baloo 2",Nunito,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 2px 0 #4f8a32,1px 0 0 #4f8a32,-1px 0 0 #4f8a32,0 -1px 0 #4f8a32;z-index:3}
+.fl.gold{text-shadow:0 2px 0 #a8741b,1px 0 0 #a8741b,-1px 0 0 #a8741b,0 -1px 0 #a8741b}
+.fl svg{width:18px;height:18px}
+#bub{position:fixed;left:0;top:0;pointer-events:none;background:#fff;border:2px solid var(--edge);border-radius:12px;padding:4px 10px;font:800 20px/1.2 "Baloo 2",Nunito,sans-serif;white-space:nowrap;box-shadow:0 2px 0 var(--lip);color:#c9412e}
+#bub[hidden]{display:none}
+#veil{position:fixed;inset:0;background:rgba(40,62,84,.3);z-index:5}
+#veil[hidden]{display:none}
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,94vw);max-height:86vh;display:flex;flex-direction:column;z-index:6}
+#panel[hidden]{display:none}
+#panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 16px;border-bottom:2px solid var(--edge)}
+#panel h2{font:800 24px/1.1 "Baloo 2",Nunito,sans-serif;margin:0}
+.x{width:44px;height:44px;flex:none;border-radius:12px;border:2px solid var(--edge);background:#fff;box-shadow:0 3px 0 var(--lip);font:800 22px/1 Nunito,sans-serif;cursor:pointer}
+#pBody{overflow:auto;padding:12px 16px 18px}
+#pBody p{margin:0 0 10px;font-size:15px}
+#pBody p.note{font-size:13px;color:var(--soft)}
+#pBody h3{font:800 18px/1.2 "Baloo 2",Nunito,sans-serif;margin:14px 0 6px}
+#pBody h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.it{display:flex;flex-direction:column;gap:4px;padding:10px;border:2px solid var(--edge);border-radius:14px;background:#fff}
+.it.hot{border-color:var(--sun);background:#fff7dc}
+.it.done{opacity:.62}
+.it b{display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.25}
+.it small{font-size:13px;line-height:1.35;color:var(--soft)}
+.go{min-height:40px;margin-top:6px;padding:0 12px;border:2px solid #4f8a32;border-radius:12px;background:var(--meadow);color:#fff;font:800 15px/1 Nunito,sans-serif;cursor:pointer}
+.go.alt{background:#fff;color:var(--ink);border-color:var(--edge)}
+.go:disabled{background:#efe6d6;color:#9a8b78;border-color:#ddd0bb;cursor:default}
+.row2{display:flex;gap:6px;margin-top:auto}.row2 .go{flex:1}
+.xp{height:10px;border-radius:99px;background:#efe3cd;overflow:hidden;margin-top:4px}.xp i{display:block;height:100%;background:var(--c)}
+.lv{margin-left:auto;font:800 15px/1 "Baloo 2",Nunito,sans-serif;white-space:nowrap}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer;min-height:40px}
+.chk input{width:22px;height:22px;accent-color:var(--meadow);flex:none}
+#bigmap{display:block;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto 10px;border-radius:14px;border:2px solid var(--edge);background:#cfe7f4}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);margin-bottom:8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--c)}
+#creator{position:fixed;z-index:8;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(360px,calc(100% - 40px));padding:18px 18px 16px;display:grid;gap:12px}
+#creator[hidden]{display:none}
+#creator h2{margin:0;font:800 30px/1.05 "Baloo 2",Nunito,sans-serif}
+#creator p{margin:0;font-size:15px;color:var(--soft)}
+.sexes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sexes button{min-height:64px;border:2px solid var(--edge);border-radius:14px;background:#fffaf0;color:var(--ink);font:800 19px/1.1 Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px}
+.sexes button small{font:700 13px/1 Nunito,sans-serif;color:var(--soft)}
+.sexes button[aria-pressed=true]{border-color:#4f8a32;background:#eaf6dc;box-shadow:0 3px 0 #4f8a32}
+#creator label{font:800 15px/1 Nunito,sans-serif;display:grid;gap:6px}
+#crName{min-height:46px;border:2px solid var(--edge);border-radius:12px;padding:0 12px;font:700 18px/1 Nunito,sans-serif;color:var(--ink);background:#fff}
+#crName:focus{outline:3px solid #a8d871;outline-offset:1px}
+.crRow{display:flex;gap:8px}.crRow button{flex:1;min-height:48px}
+#crGo{border:2px solid #4f8a32;border-radius:14px;background:var(--meadow);color:#fff;font:800 18px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #4f8a32}
+#crGo:disabled{background:#efe6d6;color:#9a8b78;border-color:#ddd0bb;box-shadow:none;cursor:default}
+#crBack{border:2px solid var(--edge);border-radius:14px;background:#fffaf0;color:var(--ink);font:800 16px/1 Nunito,sans-serif;cursor:pointer}
+#crNote{font-size:13px;color:#b0522f}
+@media(max-width:760px){#creator{top:auto;bottom:max(14px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);gap:9px;padding:14px}#creator h2{font-size:24px}#creator p{display:none}.sexes button{min-height:54px}}
+</style>
+<div id="creator" class="card" role="dialog" aria-labelledby="crT" hidden>
+  <h2 id="crT">Tạo nhân vật</h2>
+  <p>Chọn bạn nhỏ sẽ sống trên đảo và đặt cho bạn ấy một cái tên. Kéo màn hình để xem quanh nhân vật.</p>
+  <div class="sexes" role="group" aria-label="Giới tính">
+    <button type="button" data-sex="f" aria-pressed="false">Nữ<small>Cô bé nông dân</small></button>
+    <button type="button" data-sex="m" aria-pressed="false">Nam<small>Cậu bé nông dân</small></button>
+  </div>
+  <label for="crName">Tên của bạn<input id="crName" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Ví dụ: Lan, Bin, Mây"></label>
+  <p id="crNote" hidden>Chưa tải được model nhân vật, tạm dùng chú thỏ Momo.</p>
+  <div class="crRow"><button id="crBack" type="button" hidden>Huỷ</button><button id="crGo" type="button" disabled>Vào đảo</button></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="cloudfx" aria-hidden="true"><p>Đang bay qua biển mây…</p></div>
+<div id="bub" hidden>!</div>
+<div id="veil" hidden></div>
+<div id="panel" class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden><header><h2 id="pTitle"></h2><button class="x" id="pClose" type="button" aria-label="Đóng">×</button></header><div id="pBody"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="models/characters.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+function fail(msg){ const b=$('#startB'); b.textContent=msg; b.disabled=true; $('#loading').hidden=false; }
