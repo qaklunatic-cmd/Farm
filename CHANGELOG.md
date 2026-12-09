@@ -8,6 +8,7 @@ Bản mới nhất ở trên cùng.
 - Màn **Tạo nhân vật** xuất hiện khi vào game lần đầu: chọn **Nữ** (cô bé nông dân) hoặc **Nam** (cậu bé nông dân), rồi đặt tên (tối đa 16 ký tự).
   - Camera quay cận nhân vật ngay trên đảo. Bấm Nữ/Nam để đổi model trực tiếp, và kéo màn hình để xem quanh nhân vật.
   - Người đang có tiến trình cũ (chưa chọn nhân vật) cũng gặp màn này một lần khi bấm "Chơi tiếp". Tiến trình được giữ nguyên.
+- Khi đang tạo nhân vật, các nút của game tạm ẩn cho gọn màn hình.
 - Nút **Đổi nhân vật hoặc tên** trong Cài đặt (nút ☰). Có nút Huỷ, hoặc bấm phím Esc để giữ như cũ.
 - Tên người chơi thay cho "Momo" trong các câu thông báo (chào mừng trở lại, rơi khỏi đảo, mở cửa đền). Tên còn hiện ở góc trên bên trái.
 - Hai model 3D thay cho chú thỏ Momo:

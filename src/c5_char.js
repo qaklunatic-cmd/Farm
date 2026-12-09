@@ -90,9 +90,9 @@ function openCreator(mode){ creating=mode; crPrev={sex:PC.sex,name:PC.name,view:
   crGo.textContent=mode==='edit'?'Lưu thay đổi':'Vào đảo';
   crNote.hidden=!!(window.LI_CHARS && getChar('f') && getChar('m'));
   if(crSex) setChar(crSex);
-  P.face=view.yawT; view.pitchT=.22; view.distT=4.4; crEl.hidden=false; crPaint();
+  document.body.classList.add('making'); P.face=view.yawT; view.pitchT=.22; view.distT=4.4; crEl.hidden=false; crPaint();
   setTimeout(()=>{ try{ (crSex?crName:crEl.querySelector('[data-sex]')).focus(); }catch(e){} },60); }
-function closeCreator(){ const v=crPrev.view; view.yawT=v[0]; view.pitchT=v[1]; view.distT=v[2]; crEl.hidden=true; const m=creating; creating=null; return m; }
+function closeCreator(){ const v=crPrev.view; view.yawT=v[0]; view.pitchT=v[1]; view.distT=v[2]; crEl.hidden=true; document.body.classList.remove('making'); const m=creating; creating=null; return m; }
 crEl.querySelectorAll('[data-sex]').forEach(b=>b.addEventListener('click',()=>crPick(b.dataset.sex)));
 crName.addEventListener('input',crPaint);
 crName.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter' && !crGo.disabled) crGo.click(); });
