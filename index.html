@@ -968,14 +968,16 @@ function buildChar(g){ const root=new T.Group(), sc=g.scene; root.add(sc);
   c.gs={walk:groundSpeed(c,'walk',sc),run:groundSpeed(c,'run',sc)};   // how fast the feet push the ground, in blocks per second
   playBase(c,'idle',0); return c; }
 /* measure the planted foot's speed in a walk/run clip, so playback speed can match the real movement (no sliding) */
-function groundSpeed(c,name,sc){ const k=c.clips[name], f=c.bones.LeftFoot, r=c.bones.RightFoot; if(!k||!f||!r) return name==='run'?1.9:.8;
-  const n=72, v=new T.Vector3(), ys=[], zs=[]; k.a.reset().play(); k.a.setEffectiveWeight(1);
+function groundSpeed(c,name,sc){ const k=c.clips[name], feet=[c.bones.LeftFoot,c.bones.RightFoot]; if(!k||!feet[0]||!feet[1]) return name==='run'?1.9:.8;
+  const n=96, dt=k.dur/n, v=new T.Vector3(), Y=[[],[]], Z=[[],[]]; k.a.reset().play(); k.a.setEffectiveWeight(1);
   for(let i=0;i<=n;i++){ k.a.time=k.dur*i/n; c.mixer.update(0); c.root.updateMatrixWorld(true);
-    for(const b of [f,r]){ b.getWorldPosition(v); c.root.worldToLocal(v); ys.push(v.y); zs.push(v.z); } }
+    feet.forEach((b,j)=>{ b.getWorldPosition(v); c.root.worldToLocal(v); Y[j].push(v.y); Z[j].push(v.z); }); }
   k.a.stop();
-  const sorted=[...ys].sort((a,b)=>a-b), low=sorted[Math.floor(sorted.length*.35)], sp=[];
-  for(let i=2;i<ys.length;i++) if(ys[i]<=low && ys[i-2]<=low) sp.push((zs[i-2]-zs[i])/(k.dur/n));
-  sp.sort((a,b)=>a-b); const m=sp.length?sp[sp.length>>1]:0;
+  /* a foot is planted while it is at (almost) its lowest; then it slides back exactly as fast as the body moves forward */
+  const sp=[];
+  for(let j=0;j<2;j++){ const lo=Math.min(...Y[j]), hi=Math.max(...Y[j]), lim=lo+(hi-lo)*.12;
+    for(let i=1;i<=n;i++) if(Y[j][i]<=lim && Y[j][i-1]<=lim){ const d=(Z[j][i-1]-Z[j][i])/dt; if(d>0) sp.push(d); } }
+  sp.sort((a,b)=>a-b); const m=sp.length?sp[Math.floor(sp.length*.6)]:0;
   const s=m*c.root.scale.x*1.12;   // model units → blocks
   return s>.05 ? s : (name==='run'?1.9:.8); }
 function getChar(sex){ if(CHARS[sex]!==undefined) return Promise.resolve(CHARS[sex]);

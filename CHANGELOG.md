@@ -2,6 +2,13 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.3.2 (13/12/2026): Chân bước khớp tốc độ di chuyển
+
+- Sửa lỗi ở bản v3.3.1: game đo sai tốc độ bàn chân trong động tác `run` (đo thấp hơn thật khoảng 25%). Vì vậy chân chạy quá nhanh so với người.
+- Giờ game chỉ đo lúc bàn chân thật sự chạm đất. Kết quả khớp với số đo trực tiếp từ file: bạn Nam chạy khoảng 2,1 khối/giây, bạn Nữ khoảng 1,8 khối/giây ở tốc độ gốc.
+- Kiểm tra trong game: lúc chạm đất, bàn chân gần như đứng yên trên mặt đất cả khi đi thường lẫn khi giữ Shift.
+- Tốc độ di chuyển giữ như v3.3.1.
+
 ## v3.3.1 (13/12/2026): Sửa nhân vật bị trượt khi đi/chạy
 
 - **Nguyên nhân:** bước chân trong động tác `walk`/`run` ngắn so với tốc độ di chuyển trong game. Ví dụ bạn Nam đi 4,9 khối/giây, nhưng chân trong `walk` chỉ đạp đất khoảng 0,8 khối/giây, nên người lướt đi nhanh hơn chân bước gần 6 lần.
