@@ -2,6 +2,14 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.4 (13/12/2026): Nhân vật to hơn 1,5 lần
+
+- Nhân vật cao 2,1 khối (trước đây 1,4 khối), tức to gấp 1,5 lần.
+- Hộp va chạm cũng lớn theo: cao 1,95 khối (vẫn đi lọt cửa cao 2 khối), rộng thêm một chút.
+- Tầm với tăng nhẹ (4,6 → 5,4 khối) để khớp với cánh tay dài hơn.
+- Camera nhìn cao hơn và màn hình tạo nhân vật lùi ra xa hơn để nhân vật vẫn nằm gọn trong khung.
+- Bước chân tự khớp lại: game tự đo theo kích thước mới nên chân không bị trượt.
+
 ## v3.3.2 (13/12/2026): Chân bước khớp tốc độ di chuyển
 
 - Sửa lỗi ở bản v3.3.1: game đo sai tốc độ bàn chân trong động tác `run` (đo thấp hơn thật khoảng 25%). Vì vậy chân chạy quá nhanh so với người.
