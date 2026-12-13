@@ -33,7 +33,19 @@ function buildChar(g){ const root=new T.Group(), sc=g.scene; root.add(sc);
     holder.quaternion.copy(down.multiply(hq).invert().multiply(want)); holder.position.set(0,.045,0); hand.add(holder);
     root.updateMatrixWorld(true); const ws=new T.Vector3(); hand.getWorldScale(ws); holder.scale.setScalar(1/ws.x); }   // tools keep their Momo-era size
   const c={root,mixer,clips,holder,bones,base:null,act:null,actEnd:0,sw:null};
+  c.gs={walk:groundSpeed(c,'walk',sc),run:groundSpeed(c,'run',sc)};   // how fast the feet push the ground, in blocks per second
   playBase(c,'idle',0); return c; }
+/* measure the planted foot's speed in a walk/run clip, so playback speed can match the real movement (no sliding) */
+function groundSpeed(c,name,sc){ const k=c.clips[name], f=c.bones.LeftFoot, r=c.bones.RightFoot; if(!k||!f||!r) return name==='run'?1.9:.8;
+  const n=72, v=new T.Vector3(), ys=[], zs=[]; k.a.reset().play(); k.a.setEffectiveWeight(1);
+  for(let i=0;i<=n;i++){ k.a.time=k.dur*i/n; c.mixer.update(0); c.root.updateMatrixWorld(true);
+    for(const b of [f,r]){ b.getWorldPosition(v); c.root.worldToLocal(v); ys.push(v.y); zs.push(v.z); } }
+  k.a.stop();
+  const sorted=[...ys].sort((a,b)=>a-b), low=sorted[Math.floor(sorted.length*.35)], sp=[];
+  for(let i=2;i<ys.length;i++) if(ys[i]<=low && ys[i-2]<=low) sp.push((zs[i-2]-zs[i])/(k.dur/n));
+  sp.sort((a,b)=>a-b); const m=sp.length?sp[sp.length>>1]:0;
+  const s=m*c.root.scale.x*1.12;   // model units → blocks
+  return s>.05 ? s : (name==='run'?1.9:.8); }
 function getChar(sex){ if(CHARS[sex]!==undefined) return Promise.resolve(CHARS[sex]);
   if(CHAR_WAIT[sex]) return CHAR_WAIT[sex];
   if(!T.GLTFLoader){ CHARS[sex]=null; return Promise.resolve(null); }
@@ -76,8 +88,8 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
     else if(clock>=c.actEnd) stopAct(); }
   if(c.act) {}
   else if(swim) playBase(c,'walk',.25,.55);
-  else if(moving && sp>6.2) playBase(c,'run',.2,clamp(sp/7.6,.8,1.25));
-  else if(moving && sp>.6) playBase(c,'walk',.2,clamp(sp/4.9,.7,1.3));
+  else if(moving && sp>c.gs.walk*1.7) playBase(c,'run',.2,clamp(sp/c.gs.run,.6,2.7));     // feet speed follows real speed
+  else if(moving && sp>.6) playBase(c,'walk',.2,clamp(sp/c.gs.walk,.6,1.9));
   else playBase(c,'idle',.3,1);
   c.mixer.update(dt); }
 /* emotes, from the button or key T */

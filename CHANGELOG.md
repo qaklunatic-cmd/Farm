@@ -2,6 +2,14 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.3.1 (13/12/2026): Sửa nhân vật bị trượt khi đi/chạy
+
+- **Nguyên nhân:** bước chân trong động tác `walk`/`run` ngắn so với tốc độ di chuyển trong game. Ví dụ bạn Nam đi 4,9 khối/giây, nhưng chân trong `walk` chỉ đạp đất khoảng 0,8 khối/giây, nên người lướt đi nhanh hơn chân bước gần 6 lần.
+- Game giờ tự đo tốc độ bàn chân trong từng động tác khi tải nhân vật. Tốc độ phát động tác được chỉnh theo tốc độ di chuyển thật, để chân bám đất.
+- Di chuyển bình thường dùng động tác `run` (chạy lúp xúp). Động tác `walk` dùng khi đẩy joystick nhẹ và khi bơi.
+- Tốc độ di chuyển giảm cho khớp với chân: đi thường 3,3 khối/giây (trước 4,9), giữ Shift 4,3 khối/giây (trước 7,6).
+- Lúc chạy nhanh (giữ Shift), bạn Nữ vẫn trượt nhẹ khoảng 15%. Nếu làm động tác `run` trong Animation Lab với bước dài hơn, game sẽ tự đo lại và hết trượt.
+
 ## v3.3 (13/12/2026): Nhân vật Nam/Nữ mới từ Animation Lab
 
 **Thay đổi**

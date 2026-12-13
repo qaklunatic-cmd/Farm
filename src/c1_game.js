@@ -152,7 +152,7 @@ function physics(dt,ix,iz,run,jump){
   const fx=-Math.sin(view.yaw), fz=-Math.cos(view.yaw), rx=Math.cos(view.yaw), rz=-Math.sin(view.yaw);
   let wx=fx*iz+rx*ix, wz=fz*iz+rz*ix; const L=Math.hypot(wx,wz), mag=Math.min(1,L); if(L>1e-3){ wx/=L; wz/=L; }
   P.water=boxWater(P.x,P.y,P.z);
-  const sp=(run?7.6:4.9)*(P.water?.55:1)*mag, k=Math.min(1,dt*(P.ground?14:5));
+  const sp=(run?4.3:3.3)*(P.water?.55:1)*mag, k=Math.min(1,dt*(P.ground?14:5));
   P.vx+=(wx*sp-P.vx)*k; P.vz+=(wz*sp-P.vz)*k;
   if(mag>.1 && !fish){ const tgt=Math.atan2(wx,wz); let d=tgt-P.face; d=Math.atan2(Math.sin(d),Math.cos(d)); P.face+=d*Math.min(1,dt*12); }
   if(jump && (P.ground || P.water)){ P.vy=P.water?4.4:8.3; P.ground=false; if(!P.water) sfx('jump'); }
