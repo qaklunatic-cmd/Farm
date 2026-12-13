@@ -55,7 +55,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
       <li><kbd>W A S D</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy</li>
       <li><kbd>E</kbd> hoặc bấm chuột: chặt, đào, gieo, thu hoạch, câu cá, mở rương</li>
       <li><kbd>Kéo chuột</kbd> xoay camera · <kbd>Lăn chuột</kbd> phóng to</li>
-      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề</li>
+      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề · <kbd>T</kbd> biểu cảm</li>
     </ul>
     <ul class="tonly">
       <li>Cần điều khiển bên trái để đi, nút tròn lớn bên phải để làm việc</li>
@@ -105,6 +105,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
     <button class="ib" id="bJob" type="button" aria-label="Nghề và sổ tay"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></button>
     <button class="ib" id="bSnd" type="button" aria-label="Âm thanh" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="ib" id="bCam" type="button" aria-label="Xoay camera"><svg viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 1 1-2.2-5.3l2.7 2.8"/><path d="M20 5v5.5h-5.5"/></svg></button>
+    <button class="ib" id="bEmo" type="button" aria-label="Biểu cảm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1.9 2.2 5.1 2.2 7 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg></button>
     <button class="ib" id="bMenu" type="button" aria-label="Cài đặt và hướng dẫn"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </div>
 </nav>
@@ -204,6 +205,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--c)}
 #creator{position:fixed;z-index:8;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(360px,calc(100% - 40px));padding:18px 18px 16px;display:grid;gap:12px}
 #creator[hidden]{display:none}
+.emoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}.emoGrid .go{margin:0}
 .making #top,.making #side,.making #bottom,.making #touch,.making #where,.making #chip,.making #banner{visibility:hidden}
 #creator h2{margin:0;font:800 30px/1.05 "Baloo 2",Nunito,sans-serif}
 #creator p{margin:0;font-size:15px;color:var(--soft)}
@@ -239,7 +241,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="panel" class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden><header><h2 id="pTitle"></h2><button class="x" id="pClose" type="button" aria-label="Đóng">×</button></header><div id="pBody"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="models/characters.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);

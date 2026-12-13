@@ -168,6 +168,7 @@ window.addEventListener('keydown',e=>{ if(e.ctrlKey || e.metaKey || e.altKey) re
   if(k===' ' || k.startsWith('arrow')) e.preventDefault();
   keys.add(k); if(e.repeat) return;
   if(k==='1') setMode('work'); else if(k==='2') setMode('hoe'); else if(k==='3') setMode('build');
+  else if(k==='t') openEmotes();
   else if(k==='m') openMap(); else if(k==='b' || k==='i') openBag(); else if(k==='n') openJobs();
   else if(k==='q') view.yawT+=Math.PI/4; else if(k==='r') view.yawT-=Math.PI/4;
   else if(k==='+' || k==='=') view.distT=clamp(view.distT/1.2,5,26); else if(k==='-') view.distT=clamp(view.distT*1.2,5,26);
@@ -203,7 +204,7 @@ function holdBtn(id,set){ const b=$(id); const on=e=>{ initAudio(); e.preventDef
   b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off); b.addEventListener('contextmenu',e=>e.preventDefault()); }
 holdBtn('#actB',v=>{ actHeld=v; }); holdBtn('#jumpB',v=>{ jumpHeld=v; });
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-$('#mm').onclick=openMap; $('#bBag').onclick=openBag; $('#bJob').onclick=openJobs; $('#bMenu').onclick=openMenu;
+$('#mm').onclick=openMap; $('#bBag').onclick=openBag; $('#bJob').onclick=openJobs; $('#bMenu').onclick=openMenu; $('#bEmo').onclick=openEmotes;
 $('#bSnd').onclick=()=>{ initAudio(); setMuted(!opt.muted); if(!opt.muted) sfx('place'); };
 $('#bCam').onclick=()=>{ view.yawT-=Math.PI/4; };
 $('#pClose').onclick=closePanel; veil.onclick=closePanel;
@@ -284,5 +285,6 @@ function paintWho(){ $('#who').textContent=PC.name?`Bạn là ${PC.name}`:'Khám
 $('#startB').onclick=()=>{ $('#loading').hidden=true; initAudio(); if(PC.sex && PC.name) beginPlay(); else openCreator('new'); };
 function beginPlay(){ started=true; setMuted(opt.muted); curRegion=-1; paintWho(); dirtySave=true;
   if(!saved) setTimeout(()=>toast(`Chào ${pcName()}! `+'Ruộng lúa mì cạnh nhà sắp chín rồi. Lại gần, bấm để thu hoạch, rồi theo lối mòn đi khám phá nhé!',6000),500); else welcomeBack(); };
+window.__li={get CH(){return CH},P,get clock(){return clock},playAct,stopAct,emote};   // for debugging in the browser console
 boot();
 }

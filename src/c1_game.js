@@ -135,7 +135,7 @@ for(const [k,list] of Object.entries({
   rod:[[.035,1.05,.035,'#c59a63',0,.45,0],[.06,.08,.06,'#7a5030',0,0,0]]})){ const g=new T.Group(); for(const a of list) vb(g,...a); g.visible=false; toolG.add(g); TOOLS[k]=g; }
 let swingT=0, toolShow=null, toolHide=0;
 function showTool(k){ for(const n in TOOLS) TOOLS[n].visible=n===k; toolShow=k; toolHide=k?1.2:0; }
-function swing(k){ swingT=.3; showTool(k); }
+function swing(k){ swingT=.3; if(CH){ charSwing(k); showTool(k==='rod'?'rod':null); } else showTool(TOOLS[k]?k:'hand'); }
 const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xffffff})); line.visible=false; line.frustumCulled=false; scene.add(line);
 const bobber=new T.Group(); vb(bobber,.14,.1,.14,'#ffffff',0,0,0); vb(bobber,.14,.08,.14,'#e5533f',0,.09,0); bobber.visible=false; scene.add(bobber);
 

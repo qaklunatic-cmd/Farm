@@ -10,14 +10,16 @@ Game nông trại và khám phá trên đảo bay, đồ hoạ khối (voxel), c
 | Đường dẫn | Là gì |
 |---|---|
 | `index.html` | Game (file chính) |
-| `models/characters.js` | Model nhân vật Nam/Nữ mà game dùng |
-| `models/Main_boy.glb`, `models/Main_girl.glb` | Model đã gắn xương, mở được bằng Blender |
-| `models/goc/` | Model gốc |
+| `models/Island_male_anim.glb`, `models/Island_female_anim.glb` | Nhân vật Nam/Nữ kèm động tác, xuất từ Animation Lab |
+| `models/Island_male_anim.js`, `models/Island_female_anim.js` | Hai file trên ở dạng game đọc |
+| `models/goc/` | Model gốc ban đầu, chưa có động tác |
 | `src/` | Mã nguồn chia phần. Chạy `src/build.sh` để ghép lại thành `index.html` |
-| `tools/export.py` | Tạo lại các file model từ `models/goc/` (cần Python, numpy, Pillow) |
+| `tools/glb_to_js.py` | Tạo lại file .js của nhân vật từ file .glb |
 | `CHANGELOG.md` | Nhật ký thay đổi |
 
-## Đổi model nhân vật
-1. Thay file trong `models/goc/`, giữ đúng tên `Main_boy.glb` và `Main_girl.obj`. Model đứng tư thế chữ T, cao khoảng 1 đơn vị và quay mặt về trục +Z.
-2. Chạy `python tools/export.py` ở thư mục gốc.
-3. Đưa các file mới trong `models/` lên GitHub.
+## Cập nhật nhân vật
+1. Xuất lại `Island_male_anim.glb` hoặc `Island_female_anim.glb` từ Animation Lab, rồi chép vào `models/`.
+2. Chạy `python tools/glb_to_js.py` ở thư mục gốc.
+3. Đưa cả file `.glb` và `.js` mới lên GitHub.
+
+Tên động tác game đang dùng: idle, walk, run, jump, chop, dig, plant, harvest, build, pickup và 8 emote_*. Nếu đổi tên một động tác, game sẽ bỏ qua động tác đó.

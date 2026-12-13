@@ -43,11 +43,11 @@ function tickCrops(){ syncCrops(); AXIS.set(wind.dir[1],0,-wind.dir[0]);
     const tilt=(reduce?0:.035*Math.sin(clock*1.6+v.x*.7+v.z*.45))+windAmp(v.x,v.z)*(v.st>=2?1:.5); v.g.quaternion.setFromAxisAngle(AXIS,tilt);
     if(v.sp){ const a=Math.max(0,Math.sin(clock*2.2+v.ph)); v.sp.visible=a>.05; v.sp.position.set(Math.sin(v.ph)*.3,.75+a*.25,Math.cos(v.ph)*.3); v.sp.material.opacity=.9*a; } } }
 function farmAct(i,t){ const f=farms.get(i), st=cropStage(f), top=V1.set(t.x+.5,t.y+1.4,t.z+.5);
-  if(st===4){ farms.delete(i); swing('hand'); sfx('dig'); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Ô ruộng đã được dọn sạch.',4200); dirtySave=true; return; }
+  if(st===4){ farms.delete(i); swing('pickup'); sfx('dig'); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Ô ruộng đã được dọn sạch.',4200); dirtySave=true; return; }
   if(get(t.x,t.y+1,t.z)!==AIR){ toast('Ô ruộng đang bị che. Dọn khối phía trên trước nhé.'); return; }
-  if(st===3){ farms.delete(i); const n=2+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing('hand'); sfx('harvest'); burst(t.x+.5,t.y+1.2,t.z+.5,[ITEM[f.c].c,'#7cc84a'],6); return; }
+  if(st===3){ farms.delete(i); const n=2+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing('harvest'); sfx('harvest'); burst(t.x+.5,t.y+1.2,t.z+.5,[ITEM[f.c].c,'#7cc84a'],6); return; }
   if(st<0){ const cost=seedCost(seed); if(coins<cost){ toast(`Không đủ lá để gieo ${CROP[seed].n} (${cost} lá một ô). Bán bớt đồ ở sạp của Pip nhé.`,3600); sfx('err'); return; }
-    coins-=cost; hud(); farms.set(i,{c:seed,at:now()}); gainXP('farm',1); swing('hand'); sfx('soil'); float('−'+cost,top,'leaf');
+    coins-=cost; hud(); farms.set(i,{c:seed,at:now()}); gainXP('farm',1); swing('plant'); sfx('soil'); float('−'+cost,top,'leaf');
     if(ac && opt.music && !opt.muted) cropVoice(seed,((t.x*3+t.z*5)%9+9)%9,ac.currentTime+.02,.85,panOf(t.x,t.z)); dirtySave=true; return; } }
 
 /* ================= Pip's stall: buys everything; three wanted items pay ×1.5, changing every 10 minutes ================= */
@@ -84,7 +84,7 @@ function sellAt(k,n){ n=Math.min(n,have(k)); if(n<=0) return; const per=stallPer
 
 /* ================= treasure: golden chests and sparkle spots ================= */
 const openedCount=()=>W.chests.filter(c=>get(c.x,c.y,c.z)===CHO).length;
-function openChest(t){ setB(t.x,t.y,t.z,CHO); const gold=160+Math.floor(Math.random()*120); coins+=gold; hud(); give('gem',1); gainXP('treasure',40); swing('hand'); sfx('chest');
+function openChest(t){ setB(t.x,t.y,t.z,CHO); const gold=160+Math.floor(Math.random()*120); coins+=gold; hud(); give('gem',1); gainXP('treasure',40); swing('pickup'); sfx('chest');
   burst(t.x+.5,t.y+1,t.z+.5,['#f5c451','#ffe9a3','#fff6d6'],18,3); float('+'+gold,V1.set(t.x+.5,t.y+1.6,t.z+.5),'leaf');
   const n=openedCount(); toast(n>=W.chests.length ? `Bạn đã tìm đủ ${n} rương vàng! Hòn đảo không còn bí mật nào… cho tới bản cập nhật sau.` : `Rương vàng ${n}/${W.chests.length}! +${gold} lá và 1 Ngọc lục bảo.`,5000); }
 function digSparkle(t){ const i=I(t.x,t.y,t.z), orig=W.sparkOrig.get(i)||GRS; W.sparkOrig.delete(i); swing('hoe'); sfx('dig'); setB(t.x,t.y,t.z,orig);

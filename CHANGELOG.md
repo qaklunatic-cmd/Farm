@@ -2,6 +2,30 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.3 (13/12/2026): Nhân vật Nam/Nữ mới từ Animation Lab
+
+**Thay đổi**
+- Thay hai nhân vật bằng `Island_male_anim.glb` và `Island_female_anim.glb`: bản đã có sẵn 22 động tác và các lớp biểu cảm khuôn mặt (đã kiểm tra trong Animation Lab).
+- Game không còn tự tạo động tác cho tay chân. Mọi chuyển động giờ lấy từ file:
+  - Đứng yên `idle`, đi `walk`, chạy `run` (giữ Shift), nhảy `jump`. Khi bơi, game dùng `walk` chậm lại.
+  - Chặt cây `chop`, cuốc đất và đào kho báu `dig`, gieo hạt `plant`, thu hoạch `harvest`.
+  - Đặt khối, gỡ khối và đập đá khi đào mỏ dùng `build`.
+  - Nhặt đồ, mở rương và thắp đá mặt trời dùng `pickup`. Câu được cá thì nhân vật vui `emote_happy`.
+  - Rìu, cuốc, búa… hiện trong tay theo từng động tác, và khuôn mặt đổi theo từng động tác như trong Lab.
+- Khi chọn Nam/Nữ ở màn Tạo nhân vật, nhân vật vẫy tay chào.
+- Khi chuyển giữa hai động tác, khuôn mặt và dụng cụ đổi ngay lập tức, không mờ dần, để không bị hai mặt chồng lên nhau.
+
+**Mới**
+- Bảng **Biểu cảm** gồm 8 cái: Vẫy tay, Vui, Vỗ tay, Ngạc nhiên, Suy nghĩ, Buồn, Giận, Mệt. Mở bằng nút mặt cười bên phải hoặc phím **T**. Đi lại sẽ dừng biểu cảm.
+- Chưa dùng trong game, chờ có tính năng: `water` (tưới), `feed` (cho ăn), `pet_play` (chơi với thú cưng), `hold_item` (ôm đồ).
+
+**File**
+- Mới: `models/Island_male_anim.glb`, `models/Island_female_anim.glb` (bản gốc từ Animation Lab).
+- Mới: `models/Island_male_anim.js`, `models/Island_female_anim.js` (bản game đọc).
+- Mới: `tools/glb_to_js.py`. Sau khi xuất lại GLB từ Lab, chạy script này để cập nhật file .js.
+- Bỏ: `models/characters.js`, `models/Main_boy.glb`, `models/Main_girl.glb` và các script ghép xương cũ trong `tools/`.
+- Game chỉ tải nhân vật đang dùng, mỗi nhân vật khoảng 5 MB.
+
 ## v3.2 (10/12/2026): Chọn nhân vật Nam/Nữ và đặt tên
 
 **Mới**

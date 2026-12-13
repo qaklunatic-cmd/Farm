@@ -55,7 +55,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
       <li><kbd>W A S D</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy</li>
       <li><kbd>E</kbd> hoặc bấm chuột: chặt, đào, gieo, thu hoạch, câu cá, mở rương</li>
       <li><kbd>Kéo chuột</kbd> xoay camera · <kbd>Lăn chuột</kbd> phóng to</li>
-      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề</li>
+      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề · <kbd>T</kbd> biểu cảm</li>
     </ul>
     <ul class="tonly">
       <li>Cần điều khiển bên trái để đi, nút tròn lớn bên phải để làm việc</li>
@@ -105,6 +105,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
     <button class="ib" id="bJob" type="button" aria-label="Nghề và sổ tay"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></button>
     <button class="ib" id="bSnd" type="button" aria-label="Âm thanh" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="ib" id="bCam" type="button" aria-label="Xoay camera"><svg viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 1 1-2.2-5.3l2.7 2.8"/><path d="M20 5v5.5h-5.5"/></svg></button>
+    <button class="ib" id="bEmo" type="button" aria-label="Biểu cảm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1.9 2.2 5.1 2.2 7 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg></button>
     <button class="ib" id="bMenu" type="button" aria-label="Cài đặt và hướng dẫn"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </div>
 </nav>
@@ -204,6 +205,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 .legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--c)}
 #creator{position:fixed;z-index:8;right:max(20px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(360px,calc(100% - 40px));padding:18px 18px 16px;display:grid;gap:12px}
 #creator[hidden]{display:none}
+.emoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px}.emoGrid .go{margin:0}
 .making #top,.making #side,.making #bottom,.making #touch,.making #where,.making #chip,.making #banner{visibility:hidden}
 #creator h2{margin:0;font:800 30px/1.05 "Baloo 2",Nunito,sans-serif}
 #creator p{margin:0;font-size:15px;color:var(--soft)}
@@ -239,7 +241,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="panel" class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden><header><h2 id="pTitle"></h2><button class="x" id="pClose" type="button" aria-label="Đóng">×</button></header><div id="pBody"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="models/characters.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -770,7 +772,7 @@ for(const [k,list] of Object.entries({
   rod:[[.035,1.05,.035,'#c59a63',0,.45,0],[.06,.08,.06,'#7a5030',0,0,0]]})){ const g=new T.Group(); for(const a of list) vb(g,...a); g.visible=false; toolG.add(g); TOOLS[k]=g; }
 let swingT=0, toolShow=null, toolHide=0;
 function showTool(k){ for(const n in TOOLS) TOOLS[n].visible=n===k; toolShow=k; toolHide=k?1.2:0; }
-function swing(k){ swingT=.3; showTool(k); }
+function swing(k){ swingT=.3; if(CH){ charSwing(k); showTool(k==='rod'?'rod':null); } else showTool(TOOLS[k]?k:'hand'); }
 const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0xffffff})); line.visible=false; line.frustumCulled=false; scene.add(line);
 const bobber=new T.Group(); vb(bobber,.14,.1,.14,'#ffffff',0,0,0); vb(bobber,.14,.08,.14,'#e5533f',0,.09,0); bobber.visible=false; scene.add(bobber);
 
@@ -929,84 +931,92 @@ function doBuild(c,first){ const M=MATB[mat];
   if(!c || !canPlace(...c)){ if(first) sfx('err'); return; }
   give(M.item,-1); setB(c[0],c[1],c[2],M.b); swing('hammer'); sfx('place'); }
 
-/* ================= player character: the chosen boy or girl (skinned GLB), Momo the rabbit as fallback ================= */
+/* ================= player character: the chosen boy or girl (animated GLB from Animation Lab), Momo the rabbit as fallback ================= */
 const PC={sex:null,name:''};                       // saved as pc:{sex,name}
-const CHAR_H=1.4;                                  // model is 1 unit tall: shown 1.4 blocks tall
+const CHAR_H=1.4;                                  // shown 1.4 blocks tall
 const pcName=()=>PC.name||'Momo';
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+const CHAR_FILE={m:'Island_male_anim',f:'Island_female_anim'};
+const CHARS={}, CHAR_WAIT={}; let CH=null;
 function b64buf(s){ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
-/* a small GLB reader: one skinned mesh, embedded image, plain accessors (what our two model files use) */
-function parseGLB(buf){ const dv=new DataView(buf); if(dv.getUint32(0,true)!==0x46546C67) throw Error('không phải file GLB');
-  const jl=dv.getUint32(12,true), json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))), bo=20+jl+8;
-  const view=i=>{ const v=json.bufferViews[i]; return new Uint8Array(buf,bo+(v.byteOffset||0),v.byteLength); };
-  const acc=i=>{ const a=json.accessors[i], v=json.bufferViews[a.bufferView], n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[a.type],
-      C={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType], off=bo+(v.byteOffset||0)+(a.byteOffset||0);
-    if(v.byteStride && v.byteStride!==n*C.BYTES_PER_ELEMENT) throw Error('GLB xen kẽ chưa hỗ trợ');
-    return {arr:new C(buf.slice(off,off+a.count*n*C.BYTES_PER_ELEMENT)),n,norm:!!a.normalized}; };
-  return {json,view,acc}; }
-const ARM_DOWN=72*Math.PI/180, XA=new T.Vector3(1,0,0), ZA=new T.Vector3(0,0,1), YA=new T.Vector3(0,1,0);
-function buildChar(G){ const j=G.json, pr=j.meshes[0].primitives[0], A=pr.attributes, geo=new T.BufferGeometry();
-  const set=(name,k)=>{ const a=G.acc(A[k]); geo.setAttribute(name,new T.BufferAttribute(a.arr,a.n,a.norm)); };
-  set('position','POSITION'); set('normal','NORMAL'); if(A.TEXCOORD_0!=null) set('uv','TEXCOORD_0'); if(A.COLOR_0!=null) set('color','COLOR_0');
-  set('skinIndex','JOINTS_0'); set('skinWeight','WEIGHTS_0'); geo.setIndex(new T.BufferAttribute(G.acc(pr.indices).arr,1));
-  const sk=j.skins[0], isJ=new Set(sk.joints);
-  const nodes=j.nodes.map((n,i)=>{ const o=isJ.has(i)?new T.Bone():new T.Object3D(); o.name=(n.name||'').replace('mixamorig:','');
-    if(n.translation) o.position.fromArray(n.translation); if(n.rotation) o.quaternion.fromArray(n.rotation); if(n.scale) o.scale.fromArray(n.scale); return o; });
-  j.nodes.forEach((n,i)=>{ for(const c of n.children||[]) if(j.nodes[c].mesh==null) nodes[i].add(nodes[c]); });
-  const root=new T.Group(), arm=nodes[j.scenes[0].nodes[0]]; root.add(arm);
-  const mat=new T.MeshLambertMaterial({side:T.DoubleSide});
-  if(A.COLOR_0!=null) mat.vertexColors=true;
-  if(j.images && j.images.length){ const im=j.images[0], url=URL.createObjectURL(new Blob([G.view(im.bufferView)],{type:im.mimeType})), img=new Image(), tex=new T.Texture(img);
-    tex.flipY=false; tex.encoding=T.sRGBEncoding; img.onload=()=>{ tex.needsUpdate=true; URL.revokeObjectURL(url); }; img.src=url; mat.map=tex; }
-  const mesh=new T.SkinnedMesh(geo,mat); mesh.castShadow=true; mesh.receiveShadow=true; mesh.frustumCulled=false; arm.add(mesh);
-  root.updateMatrixWorld(true);
-  const ibm=G.acc(sk.inverseBindMatrices).arr, inv=sk.joints.map((_,k)=>new T.Matrix4().fromArray(ibm,k*16));
-  mesh.bind(new T.Skeleton(sk.joints.map(i=>nodes[i]),inv),mesh.matrixWorld);
-  /* bones we move: remember rest pose and the parent's rest rotation, so turns are given in the model's own axes */
-  const B={}; for(const o of nodes) if(o.isBone){ const pq=new T.Quaternion(); o.parent.getWorldQuaternion(pq); B[o.name]={o,rest:o.quaternion.clone(),pw:pq,pwi:pq.clone().invert()}; }
-  /* tool holder in the right hand: handle points forward when the arm hangs down */
-  const hand=B.RightHand, hq=new T.Quaternion(); hand.o.getWorldQuaternion(hq);
-  const down=new T.Quaternion().setFromAxisAngle(ZA,ARM_DOWN), want=new T.Quaternion().setFromAxisAngle(XA,Math.PI/2);
-  const holder=new T.Group(); holder.quaternion.copy(down.multiply(hq).invert().multiply(want)); holder.position.set(0,.045,0); hand.o.add(holder);
-  root.scale.setScalar(CHAR_H/1.12);
-  holder.scale.setScalar(1.12/CHAR_H);   // tools keep the size they had in Momo's paws
-  root.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
-  return {root,B,holder,mesh}; }
-const CHARS={}; let CH=null;
-function getChar(sex){ if(CHARS[sex]!==undefined) return CHARS[sex];
-  try{ const src=window.LI_CHARS && window.LI_CHARS[sex==='f'?'girl':'boy']; CHARS[sex]=src?buildChar(parseGLB(b64buf(src))):null; }
-  catch(e){ console.warn('Không dựng được nhân vật',e); CHARS[sex]=null; }
-  return CHARS[sex]; }
-/* show the chosen character in place of Momo; the tools move into its hand */
-function setChar(sex){ const c=sex?getChar(sex):null;
+/* model data comes as models/<name>.js (base64), so the game also runs when index.html is opened straight from disk */
+function charData(sex){ const key=CHAR_FILE[sex]; window.LI_GLB=window.LI_GLB||{};
+  if(window.LI_GLB[key]) return Promise.resolve(window.LI_GLB[key]);
+  return new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='models/'+key+'.js';
+    sc.onload=()=>window.LI_GLB[key]?ok(window.LI_GLB[key]):no(Error('file trống')); sc.onerror=()=>no(Error('không tải được models/'+key+'.js')); document.head.appendChild(sc); }); }
+/* a switch track turns a face layer or a prop on/off by bone scale: it must jump, never fade */
+const isSwitch=tr=>/^(Face_|Prop_|Tool_R)/.test(tr.name) && tr.name.endsWith('.scale');
+function buildChar(g){ const root=new T.Group(), sc=g.scene; root.add(sc);
+  let body=null, bones={};
+  sc.traverse(o=>{ if(o.isBone) bones[o.name.replace('mixamorig','').replace(/^:/,'')]=o;
+    if(o.isMesh){ o.frustumCulled=false; const face=/^Face_/.test(o.name)||/^Face_/.test(o.material&&o.material.name||'');
+      o.castShadow=!face; o.receiveShadow=!face; if(face){ o.renderOrder=2; if(o.material) o.material.depthWrite=false; }
+      if(o.isSkinnedMesh && (!body || o.geometry.attributes.position.count>body.geometry.attributes.position.count)) body=o; } });
+  sc.updateMatrixWorld(true);
+  const bb=body.geometry.boundingBox||(body.geometry.computeBoundingBox(),body.geometry.boundingBox), h=(bb.max.y-bb.min.y)||1;
+  root.scale.setScalar(CHAR_H/h/1.12);                       // momo group is already scaled 1.12
+  const mixer=new T.AnimationMixer(sc), clips={};
+  for(const c of g.animations){ const bodyT=c.tracks.filter(t=>!isSwitch(t)), sw=c.tracks.filter(isSwitch);
+    clips[c.name]={dur:c.duration, a:mixer.clipAction(new T.AnimationClip(c.name,c.duration,bodyT)), s:mixer.clipAction(new T.AnimationClip(c.name+'#sw',c.duration,sw))}; }
+  /* the fishing rod (a game tool) sits in the right hand; the clips carry their own axe, hoe, hammer… */
+  const holder=new T.Group(), hand=bones.RightHand;
+  if(hand){ const hq=new T.Quaternion(); hand.getWorldQuaternion(hq); const r0=new T.Quaternion(); root.getWorldQuaternion(r0); hq.premultiply(r0.invert());
+    const down=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),72*Math.PI/180), want=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2);
+    holder.quaternion.copy(down.multiply(hq).invert().multiply(want)); holder.position.set(0,.045,0); hand.add(holder);
+    root.updateMatrixWorld(true); const ws=new T.Vector3(); hand.getWorldScale(ws); holder.scale.setScalar(1/ws.x); }   // tools keep their Momo-era size
+  const c={root,mixer,clips,holder,bones,base:null,act:null,actEnd:0,sw:null};
+  playBase(c,'idle',0); return c; }
+function getChar(sex){ if(CHARS[sex]!==undefined) return Promise.resolve(CHARS[sex]);
+  if(CHAR_WAIT[sex]) return CHAR_WAIT[sex];
+  if(!T.GLTFLoader){ CHARS[sex]=null; return Promise.resolve(null); }
+  return CHAR_WAIT[sex]=charData(sex).then(b=>new Promise((ok,no)=>new T.GLTFLoader().parse(b64buf(b),'',ok,no)))
+    .then(g=>CHARS[sex]=buildChar(g)).catch(e=>{ console.warn('Không dựng được nhân vật',e); return CHARS[sex]=null; }); }
+/* show the chosen character in place of Momo */
+function setChar(sex){ return (sex?getChar(sex):Promise.resolve(null)).then(c=>{
+  if(sex!==(crSex||PC.sex) && creating) return c;            // a newer pick won the race
   for(const k in CHARS) if(CHARS[k] && CHARS[k].root.parent) momo.remove(CHARS[k].root);
   CH=c;
   if(c){ momo.add(c.root); c.holder.add(toolG); toolG.position.set(0,-.14,0); mBody.visible=false; }
   else { mBody.add(toolG); toolG.position.set(.3,.36,.08); mBody.visible=true; }
-  toolG.rotation.set(0,0,0); }
-const QD=new T.Quaternion(), QA=new T.Quaternion(), QB=new T.Quaternion();
-function turn(name,q){ const b=CH.B[name]; if(!b) return; b.o.quaternion.copy(b.pwi).multiply(q).multiply(b.pw).multiply(b.rest); }
-const qx=(a,out)=>out.setFromAxisAngle(XA,a), qz=(a,out)=>out.setFromAxisAngle(ZA,a), qy=(a,out)=>out.setFromAxisAngle(YA,a);
-let walkW=0;
-/* the per-frame pose: walk cycle, idle breathing, swimming, tool swings, holding the rod */
-function poseChar(dt,moving){ if(!CH) return;
-  walkW+=((moving?1:0)-walkW)*Math.min(1,dt*10);
-  const ph=P.walk*2.2, sw=Math.sin(ph)*.55*walkW*(reduce?.5:1), air=!P.ground && !P.water, swim=P.water && !P.ground;
-  const br=Math.sin(clock*2.1)*.03*(1-walkW);
-  let lDown=ARM_DOWN, rDown=ARM_DOWN, lSw=sw*.8, rSw=-sw*.8, legL=-sw, legR=sw, kneeL=Math.max(0,Math.sin(ph))*.7*walkW, kneeR=Math.max(0,-Math.sin(ph))*.7*walkW, lean=.06*walkW;
-  if(air){ lDown=rDown=ARM_DOWN-.55; legL=-.35; legR=.2; kneeL=.6; kneeR=.3; }
-  if(swim){ const p=Math.sin(clock*5); lDown=rDown=ARM_DOWN-.9; lSw=p*.6; rSw=-p*.6; legL=p*.4; legR=-p*.4; kneeL=kneeR=.3; lean=.35; }
-  let rRaise=null;
-  if(swingT>0){ const u=1-swingT/.3, s=Math.sin(u*Math.PI); rRaise=2.7-2.3*u; lean+=s*.22; }
-  else if(fish) rRaise=1.05;
-  else if(toolShow) rRaise=.45+rSw*.3;
-  turn('Hips',qy(Math.sin(ph)*.12*walkW,QD));
-  turn('Spine',qx(lean+br,QD)); turn('Spine2',qx(br*.6,QD));
-  turn('Head',qx(-lean*.6+Math.sin(clock*.7)*.03,QD));
-  turn('LeftArm',qx(lSw,QA).multiply(qz(-lDown,QB))); turn('LeftForeArm',qx(-.28-Math.max(0,lSw)*.4,QD));
-  if(rRaise!=null){ turn('RightArm',qx(-rRaise,QA).multiply(qz(rDown,QB))); turn('RightForeArm',qx(-.15,QD)); }
-  else { turn('RightArm',qx(rSw,QA).multiply(qz(rDown,QB))); turn('RightForeArm',qx(-.28-Math.max(0,rSw)*.4,QD)); }
-  turn('LeftUpLeg',qx(legL,QD)); turn('RightUpLeg',qx(legR,QD)); turn('LeftLeg',qx(kneeL,QD)); turn('RightLeg',qx(kneeR,QD)); }
+  toolG.rotation.set(0,0,0); return c; }); }
+/* ---- playing clips ---- */
+function swOnly(c,name){ const k=c.clips[name]; if(!k || c.sw===name) return; if(c.sw && c.clips[c.sw]) c.clips[c.sw].s.stop(); k.s.reset().play(); c.sw=name; }
+function playBase(c,name,fade=.22,ts=1){ const k=c.clips[name]; if(!k) return; if(c.base===name){ k.a.timeScale=ts; return; }
+  const old=c.base && c.clips[c.base]; k.a.reset(); k.a.timeScale=ts; k.a.setLoop(T.LoopRepeat); k.a.enabled=true; k.a.setEffectiveWeight(1); k.a.play();
+  if(old && fade>0) k.a.crossFadeFrom(old.a,fade,false); else if(old) old.a.stop();
+  c.base=name; if(!c.act) swOnly(c,name); }
+/* one action on top of the walk/idle cycle: tool swings, planting, emotes… */
+function playAct(name,{ts=1,once=false,from=0}={}){ const c=CH; if(!c || !c.clips[name]) return;
+  const k=c.clips[name], now=clock;
+  if(c.act===name && !once){ c.actEnd=Math.max(c.actEnd,now+k.dur/ts*.95); return; }
+  stopAct(.08); k.a.reset(); k.a.time=from; k.a.timeScale=ts; k.a.setLoop(once?T.LoopOnce:T.LoopRepeat); k.a.clampWhenFinished=true; k.a.enabled=true; k.a.setEffectiveWeight(1); k.a.play();
+  k.a.crossFadeFrom(c.clips[c.base].a,.12,false); c.act=name; c.actOnce=once; c.actEnd=now+(k.dur-from)/ts; swOnly(c,name); }
+function stopAct(fade=.18){ const c=CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
+  b.a.reset(); b.a.enabled=true; b.a.setEffectiveWeight(1); b.a.play(); b.a.crossFadeFrom(k.a,fade,false); c.act=null; swOnly(c,c.base); }
+/* game swings → the Animation Lab clip that fits */
+const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3]};
+function charSwing(kind){ const m=SWING_CLIP[kind]; if(m) playAct(m[0],{ts:m[1]}); }
+let wasGround=true;
+/* every frame: pick walk / run / idle from the real speed, end actions, play the jump */
+function poseChar(dt,moving){ const c=CH; if(!c) return;
+  const sp=Math.hypot(P.vx,P.vz), swim=P.water && !P.ground;
+  if(!P.ground && wasGround && P.vy>2 && !swim) playAct('jump',{once:true,from:.3,ts:1.15});
+  wasGround=P.ground;
+  if(c.act){ const k=c.clips[c.act];
+    if(c.act==='jump'){ if(P.ground && clock>c.actEnd-.35) stopAct(.15); }
+    else if((moving && sp>1.2) || swim) stopAct(.12);
+    else if(clock>=c.actEnd) stopAct(); }
+  if(c.act) {}
+  else if(swim) playBase(c,'walk',.25,.55);
+  else if(moving && sp>6.2) playBase(c,'run',.2,clamp(sp/7.6,.8,1.25));
+  else if(moving && sp>.6) playBase(c,'walk',.2,clamp(sp/4.9,.7,1.3));
+  else playBase(c,'idle',.3,1);
+  c.mixer.update(dt); }
+/* emotes, from the button or key T */
+const EMOTES=[['emote_wave','Vẫy tay'],['emote_happy','Vui'],['emote_clap','Vỗ tay'],['emote_surprised','Ngạc nhiên'],['emote_think','Suy nghĩ'],['emote_sad','Buồn'],['emote_angry','Giận'],['emote_tired','Mệt']];
+function emote(name){ if(!CH){ toast('Chọn nhân vật Nam hoặc Nữ để dùng biểu cảm.'); return; } P.vx=P.vz=0; playAct(name,{once:true}); }
+function openEmotes(){ openPanel('Biểu cảm', b=>{ const g=el('div','emoGrid'); for(const [k,n] of EMOTES){ const bt=el('button','go',n); bt.type='button';
+    bt.addEventListener('click',()=>{ closePanel(); emote(k); }); g.append(bt); } b.append(g); b.append(el('p','soft','Phím T mở bảng này. Đi lại sẽ dừng biểu cảm.')); }); }
 
 /* ================= character creation: pick girl or boy, give a name ================= */
 let creating=null;                                    // null, 'new' or 'edit'
@@ -1014,11 +1024,13 @@ const crEl=$('#creator'), crName=$('#crName'), crGo=$('#crGo'), crBack=$('#crBac
 let crSex=null, crPrev=null;
 function crPaint(){ crEl.querySelectorAll('[data-sex]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sex===crSex?'true':'false'));
   crGo.disabled=!crSex || !cleanName(crName.value); }
-function crPick(sex){ crSex=sex; setChar(sex); if(started) sfx('place'); crPaint(); }
+function crPick(sex){ crSex=sex; crPaint(); if(started) sfx('place'); crNote.hidden=true;
+  if(CHARS[sex]===undefined){ crNote.textContent='Đang tải nhân vật…'; crNote.hidden=false; }
+  setChar(sex).then(c=>{ if(crSex!==sex) return; if(c){ crNote.hidden=true; playAct('emote_wave',{once:true}); } else { crNote.textContent='Chưa tải được model nhân vật, tạm dùng chú thỏ Momo.'; crNote.hidden=false; } }); }
 function openCreator(mode){ creating=mode; crPrev={sex:PC.sex,name:PC.name,view:[view.yawT,view.pitchT,view.distT]};
   crSex=PC.sex; crName.value=PC.name||''; crBack.hidden=mode!=='edit';
   crGo.textContent=mode==='edit'?'Lưu thay đổi':'Vào đảo';
-  crNote.hidden=!!(window.LI_CHARS && getChar('f') && getChar('m'));
+  crNote.hidden=true; getChar('m'); getChar('f');
   if(crSex) setChar(crSex);
   document.body.classList.add('making'); P.face=view.yawT; view.pitchT=.22; view.distT=4.4; crEl.hidden=false; crPaint();
   setTimeout(()=>{ try{ (crSex?crName:crEl.querySelector('[data-sex]')).focus(); }catch(e){} },60); }
@@ -1076,11 +1088,11 @@ function tickCrops(){ syncCrops(); AXIS.set(wind.dir[1],0,-wind.dir[0]);
     const tilt=(reduce?0:.035*Math.sin(clock*1.6+v.x*.7+v.z*.45))+windAmp(v.x,v.z)*(v.st>=2?1:.5); v.g.quaternion.setFromAxisAngle(AXIS,tilt);
     if(v.sp){ const a=Math.max(0,Math.sin(clock*2.2+v.ph)); v.sp.visible=a>.05; v.sp.position.set(Math.sin(v.ph)*.3,.75+a*.25,Math.cos(v.ph)*.3); v.sp.material.opacity=.9*a; } } }
 function farmAct(i,t){ const f=farms.get(i), st=cropStage(f), top=V1.set(t.x+.5,t.y+1.4,t.z+.5);
-  if(st===4){ farms.delete(i); swing('hand'); sfx('dig'); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Ô ruộng đã được dọn sạch.',4200); dirtySave=true; return; }
+  if(st===4){ farms.delete(i); swing('pickup'); sfx('dig'); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Ô ruộng đã được dọn sạch.',4200); dirtySave=true; return; }
   if(get(t.x,t.y+1,t.z)!==AIR){ toast('Ô ruộng đang bị che. Dọn khối phía trên trước nhé.'); return; }
-  if(st===3){ farms.delete(i); const n=2+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing('hand'); sfx('harvest'); burst(t.x+.5,t.y+1.2,t.z+.5,[ITEM[f.c].c,'#7cc84a'],6); return; }
+  if(st===3){ farms.delete(i); const n=2+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing('harvest'); sfx('harvest'); burst(t.x+.5,t.y+1.2,t.z+.5,[ITEM[f.c].c,'#7cc84a'],6); return; }
   if(st<0){ const cost=seedCost(seed); if(coins<cost){ toast(`Không đủ lá để gieo ${CROP[seed].n} (${cost} lá một ô). Bán bớt đồ ở sạp của Pip nhé.`,3600); sfx('err'); return; }
-    coins-=cost; hud(); farms.set(i,{c:seed,at:now()}); gainXP('farm',1); swing('hand'); sfx('soil'); float('−'+cost,top,'leaf');
+    coins-=cost; hud(); farms.set(i,{c:seed,at:now()}); gainXP('farm',1); swing('plant'); sfx('soil'); float('−'+cost,top,'leaf');
     if(ac && opt.music && !opt.muted) cropVoice(seed,((t.x*3+t.z*5)%9+9)%9,ac.currentTime+.02,.85,panOf(t.x,t.z)); dirtySave=true; return; } }
 
 /* ================= Pip's stall: buys everything; three wanted items pay ×1.5, changing every 10 minutes ================= */
@@ -1117,7 +1129,7 @@ function sellAt(k,n){ n=Math.min(n,have(k)); if(n<=0) return; const per=stallPer
 
 /* ================= treasure: golden chests and sparkle spots ================= */
 const openedCount=()=>W.chests.filter(c=>get(c.x,c.y,c.z)===CHO).length;
-function openChest(t){ setB(t.x,t.y,t.z,CHO); const gold=160+Math.floor(Math.random()*120); coins+=gold; hud(); give('gem',1); gainXP('treasure',40); swing('hand'); sfx('chest');
+function openChest(t){ setB(t.x,t.y,t.z,CHO); const gold=160+Math.floor(Math.random()*120); coins+=gold; hud(); give('gem',1); gainXP('treasure',40); swing('pickup'); sfx('chest');
   burst(t.x+.5,t.y+1,t.z+.5,['#f5c451','#ffe9a3','#fff6d6'],18,3); float('+'+gold,V1.set(t.x+.5,t.y+1.6,t.z+.5),'leaf');
   const n=openedCount(); toast(n>=W.chests.length ? `Bạn đã tìm đủ ${n} rương vàng! Hòn đảo không còn bí mật nào… cho tới bản cập nhật sau.` : `Rương vàng ${n}/${W.chests.length}! +${gold} lá và 1 Ngọc lục bảo.`,5000); }
 function digSparkle(t){ const i=I(t.x,t.y,t.z), orig=W.sparkOrig.get(i)||GRS; W.sparkOrig.delete(i); swing('hoe'); sfx('dig'); setB(t.x,t.y,t.z,orig);
@@ -1343,7 +1355,7 @@ function forageModel(k){ const g=new T.Group();
   return g; }
 function addForage(i,k){ if(forage.has(i)) return; const [x,y,z]=XYZ(i), g=forageModel(k); g.position.set(x+.5,y,z+.5); g.rotation.y=hash(x,y,z)*6.28; scene.add(g); forage.set(i,{k,g}); }
 function removeForage(i){ const f=forage.get(i); if(!f) return; scene.remove(f.g); forage.delete(i); }
-function pickForage(i,t){ const f=forage.get(i); if(!f) return; removeForage(i); give(f.k,1); gainXP('treasure',3); swing('hand'); sfx('harvest');
+function pickForage(i,t){ const f=forage.get(i); if(!f) return; removeForage(i); give(f.k,1); gainXP('treasure',3); swing('pickup'); sfx('harvest');
   float('+1 '+ITEM[f.k].n,V1.set(t.x+.5,t.y+1,t.z+.5),'gold'); burst(t.x+.5,t.y+.5,t.z+.5,[ITEM[f.k].c,'#ffffff'],6); dirtySave=true; }
 
 /* ================= secrets: hidden small chests and the desert sun stones ================= */
@@ -1351,9 +1363,9 @@ const SMALL_LOOT={1:['carrot','pumpkin','coin','starflower'],2:['wood','goldshro
 function cellRegion(x,y,z){ const c=C(x,z); if(island==='home' && topH[c]>y+2 && mInf[c]>.2) return 6; return biome[c]; }
 function openSmall(t){ const r=cellRegion(t.x,t.y,t.z); setB(t.x,t.y,t.z,AIR); for(const [k,v] of smalls) if(v===I(t.x,t.y,t.z)) smalls.delete(k);
   const n=25+Math.floor(Math.random()*40), pool=SMALL_LOOT[r]||['coin','wood'], k=pool[Math.floor(Math.random()*pool.length)], q=Math.random()<.4?2:1;
-  coins+=n; hud(); give(k,q); gainXP('treasure',10); swing('hand'); sfx('chest'); burst(t.x+.5,t.y+.8,t.z+.5,['#dfe3ea','#ffe9a3','#ffffff'],12,3);
+  coins+=n; hud(); give(k,q); gainXP('treasure',10); swing('pickup'); sfx('chest'); burst(t.x+.5,t.y+.8,t.z+.5,['#dfe3ea','#ffe9a3','#ffffff'],12,3);
   float(`+${n} lá · +${q} ${ITEM[k].n}`,V1.set(t.x+.5,t.y+1.4,t.z+.5),'leaf'); toast('Rương nhỏ bí mật! Mỗi lần vùng này thay đổi, một rương mới sẽ trốn ở chỗ khác.',4200); }
-function lightSun(t){ setB(t.x,t.y,t.z,SUL); gainXP('treasure',8); swing('hand'); sfx('crystal'); burst(t.x+.5,t.y+1,t.z+.5,['#ffd34d','#fff3b0'],12,3);
+function lightSun(t){ setB(t.x,t.y,t.z,SUL); gainXP('treasure',8); swing('pickup'); sfx('crystal'); burst(t.x+.5,t.y+1,t.z+.5,['#ffd34d','#fff3b0'],12,3);
   const lit=W.suns.filter(([x,y,z])=>get(x,y,z)===SUL).length;
   if(lit>=W.suns.length){ for(const [x,y,z] of W.pyrDoor) setB(x,y,z,AIR); setTimeout(()=>sfx('chest'),400); toast('Cả 3 đá mặt trời đã sáng! Cửa Kim Tự Tháp Cát đã mở ra.',5500); }
   else toast(`Đá mặt trời đã sáng (${lit}/${W.suns.length}). Còn ${W.suns.length-lit} viên nữa ở đâu đó trên đảo.`,4200); }
@@ -1609,6 +1621,7 @@ window.addEventListener('keydown',e=>{ if(e.ctrlKey || e.metaKey || e.altKey) re
   if(k===' ' || k.startsWith('arrow')) e.preventDefault();
   keys.add(k); if(e.repeat) return;
   if(k==='1') setMode('work'); else if(k==='2') setMode('hoe'); else if(k==='3') setMode('build');
+  else if(k==='t') openEmotes();
   else if(k==='m') openMap(); else if(k==='b' || k==='i') openBag(); else if(k==='n') openJobs();
   else if(k==='q') view.yawT+=Math.PI/4; else if(k==='r') view.yawT-=Math.PI/4;
   else if(k==='+' || k==='=') view.distT=clamp(view.distT/1.2,5,26); else if(k==='-') view.distT=clamp(view.distT*1.2,5,26);
@@ -1644,7 +1657,7 @@ function holdBtn(id,set){ const b=$(id); const on=e=>{ initAudio(); e.preventDef
   b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('lostpointercapture',off); b.addEventListener('contextmenu',e=>e.preventDefault()); }
 holdBtn('#actB',v=>{ actHeld=v; }); holdBtn('#jumpB',v=>{ jumpHeld=v; });
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-$('#mm').onclick=openMap; $('#bBag').onclick=openBag; $('#bJob').onclick=openJobs; $('#bMenu').onclick=openMenu;
+$('#mm').onclick=openMap; $('#bBag').onclick=openBag; $('#bJob').onclick=openJobs; $('#bMenu').onclick=openMenu; $('#bEmo').onclick=openEmotes;
 $('#bSnd').onclick=()=>{ initAudio(); setMuted(!opt.muted); if(!opt.muted) sfx('place'); };
 $('#bCam').onclick=()=>{ view.yawT-=Math.PI/4; };
 $('#pClose').onclick=closePanel; veil.onclick=closePanel;
@@ -1725,6 +1738,7 @@ function paintWho(){ $('#who').textContent=PC.name?`Bạn là ${PC.name}`:'Khám
 $('#startB').onclick=()=>{ $('#loading').hidden=true; initAudio(); if(PC.sex && PC.name) beginPlay(); else openCreator('new'); };
 function beginPlay(){ started=true; setMuted(opt.muted); curRegion=-1; paintWho(); dirtySave=true;
   if(!saved) setTimeout(()=>toast(`Chào ${pcName()}! `+'Ruộng lúa mì cạnh nhà sắp chín rồi. Lại gần, bấm để thu hoạch, rồi theo lối mòn đi khám phá nhé!',6000),500); else welcomeBack(); };
+window.__li={get CH(){return CH},P,get clock(){return clock},playAct,stopAct,emote};   // for debugging in the browser console
 boot();
 }
 

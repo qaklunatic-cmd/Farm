@@ -44,7 +44,7 @@ function forageModel(k){ const g=new T.Group();
   return g; }
 function addForage(i,k){ if(forage.has(i)) return; const [x,y,z]=XYZ(i), g=forageModel(k); g.position.set(x+.5,y,z+.5); g.rotation.y=hash(x,y,z)*6.28; scene.add(g); forage.set(i,{k,g}); }
 function removeForage(i){ const f=forage.get(i); if(!f) return; scene.remove(f.g); forage.delete(i); }
-function pickForage(i,t){ const f=forage.get(i); if(!f) return; removeForage(i); give(f.k,1); gainXP('treasure',3); swing('hand'); sfx('harvest');
+function pickForage(i,t){ const f=forage.get(i); if(!f) return; removeForage(i); give(f.k,1); gainXP('treasure',3); swing('pickup'); sfx('harvest');
   float('+1 '+ITEM[f.k].n,V1.set(t.x+.5,t.y+1,t.z+.5),'gold'); burst(t.x+.5,t.y+.5,t.z+.5,[ITEM[f.k].c,'#ffffff'],6); dirtySave=true; }
 
 /* ================= secrets: hidden small chests and the desert sun stones ================= */
@@ -52,9 +52,9 @@ const SMALL_LOOT={1:['carrot','pumpkin','coin','starflower'],2:['wood','goldshro
 function cellRegion(x,y,z){ const c=C(x,z); if(island==='home' && topH[c]>y+2 && mInf[c]>.2) return 6; return biome[c]; }
 function openSmall(t){ const r=cellRegion(t.x,t.y,t.z); setB(t.x,t.y,t.z,AIR); for(const [k,v] of smalls) if(v===I(t.x,t.y,t.z)) smalls.delete(k);
   const n=25+Math.floor(Math.random()*40), pool=SMALL_LOOT[r]||['coin','wood'], k=pool[Math.floor(Math.random()*pool.length)], q=Math.random()<.4?2:1;
-  coins+=n; hud(); give(k,q); gainXP('treasure',10); swing('hand'); sfx('chest'); burst(t.x+.5,t.y+.8,t.z+.5,['#dfe3ea','#ffe9a3','#ffffff'],12,3);
+  coins+=n; hud(); give(k,q); gainXP('treasure',10); swing('pickup'); sfx('chest'); burst(t.x+.5,t.y+.8,t.z+.5,['#dfe3ea','#ffe9a3','#ffffff'],12,3);
   float(`+${n} lá · +${q} ${ITEM[k].n}`,V1.set(t.x+.5,t.y+1.4,t.z+.5),'leaf'); toast('Rương nhỏ bí mật! Mỗi lần vùng này thay đổi, một rương mới sẽ trốn ở chỗ khác.',4200); }
-function lightSun(t){ setB(t.x,t.y,t.z,SUL); gainXP('treasure',8); swing('hand'); sfx('crystal'); burst(t.x+.5,t.y+1,t.z+.5,['#ffd34d','#fff3b0'],12,3);
+function lightSun(t){ setB(t.x,t.y,t.z,SUL); gainXP('treasure',8); swing('pickup'); sfx('crystal'); burst(t.x+.5,t.y+1,t.z+.5,['#ffd34d','#fff3b0'],12,3);
   const lit=W.suns.filter(([x,y,z])=>get(x,y,z)===SUL).length;
   if(lit>=W.suns.length){ for(const [x,y,z] of W.pyrDoor) setB(x,y,z,AIR); setTimeout(()=>sfx('chest'),400); toast('Cả 3 đá mặt trời đã sáng! Cửa Kim Tự Tháp Cát đã mở ra.',5500); }
   else toast(`Đá mặt trời đã sáng (${lit}/${W.suns.length}). Còn ${W.suns.length-lit} viên nữa ở đâu đó trên đảo.`,4200); }
