@@ -2,6 +2,11 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.4.1 (15/12/2026): Chỉnh nhân vật về cỡ 1,6 khối
+
+- Bản v3.4 làm nhân vật cao 2,1 khối, nhìn to hơn một ô ruộng (1 khối). Giờ chỉnh còn 1,6 khối.
+- Hộp va chạm, tầm với, camera và khung tạo nhân vật đổi theo cho khớp.
+
 ## v3.4 (13/12/2026): Nhân vật to hơn 1,5 lần
 
 - Nhân vật cao 2,1 khối (trước đây 1,4 khối), tức to gấp 1,5 lần.

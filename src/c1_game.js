@@ -140,7 +140,7 @@ const line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new 
 const bobber=new T.Group(); vb(bobber,.14,.1,.14,'#ffffff',0,0,0); vb(bobber,.14,.08,.14,'#e5533f',0,.09,0); bobber.visible=false; scene.add(bobber);
 
 /* ---------- player physics ---------- */
-const HW=.4, PH=1.95, REACH=5.4;
+const HW=.32, PH=1.65, REACH=4.9;
 const P={x:W.spawn[0],y:W.spawn[1],z:W.spawn[2],vx:0,vy:0,vz:0,face:Math.PI,ground:false,water:false,walk:0,step:0,vy0:0,visY:W.spawn[1]};
 function respawnHome(msg){ Object.assign(P,{x:W.spawn[0],y:W.spawn[1]+.2,z:W.spawn[2],vx:0,vy:0,vz:0}); P.visY=P.y; if(msg) toast(msg,4200); }
 function stepAxis(ax,d){ const nx=ax==='x'?P.x+d:P.x, nz=ax==='z'?P.z+d:P.z;
@@ -237,7 +237,7 @@ function frontPlace(){ const fx=Math.sin(P.face), fz=Math.cos(P.face);
 const ray=new T.Raycaster(), NDC=new T.Vector2();
 function pickAt(cx,cy,quiet){ NDC.set(cx/W_*2-1,-(cy/H_)*2+1); ray.setFromCamera(NDC,cam); const o=ray.ray.origin, d=ray.ray.direction;
   const h=voxRay(o.x,o.y,o.z,d.x,d.y,d.z,90,(t,x,y,z)=>t!==AIR || forage.has(I(x,y,z))); if(!h) return null; if(!h.id) h.fo=1;
-  const far=Math.hypot(h.x+.5-P.x,h.y+.5-(P.y+1.3),h.z+.5-P.z)>REACH;
+  const far=Math.hypot(h.x+.5-P.x,h.y+.5-(P.y+1.0),h.z+.5-P.z)>REACH;
   if(far){ if(!quiet) toast('Xa quá. Đi lại gần hơn một chút nhé.',1600); return null; } return h; }
 let target=null, placeAt=null, hover=null;
 function updateTarget(){

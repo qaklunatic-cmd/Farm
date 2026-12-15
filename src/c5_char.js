@@ -1,7 +1,7 @@
 
 /* ================= player character: the chosen boy or girl (animated GLB from Animation Lab), Momo the rabbit as fallback ================= */
 const PC={sex:null,name:''};                       // saved as pc:{sex,name}
-const CHAR_H=2.1;                                  // shown 2.1 blocks tall (1.5x of the old 1.4)
+const CHAR_H=1.6;                                  // shown 1.6 blocks tall
 const pcName=()=>PC.name||'Momo';
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 const CHAR_FILE={m:'Island_male_anim',f:'Island_female_anim'};
@@ -114,7 +114,7 @@ function openCreator(mode){ creating=mode; crPrev={sex:PC.sex,name:PC.name,view:
   crGo.textContent=mode==='edit'?'Lưu thay đổi':'Vào đảo';
   crNote.hidden=true; getChar('m'); getChar('f');
   if(crSex) setChar(crSex);
-  document.body.classList.add('making'); P.face=view.yawT; view.pitchT=.22; view.distT=6.2; crEl.hidden=false; crPaint();
+  document.body.classList.add('making'); P.face=view.yawT; view.pitchT=.22; view.distT=4.9; crEl.hidden=false; crPaint();
   setTimeout(()=>{ try{ (crSex?crName:crEl.querySelector('[data-sex]')).focus(); }catch(e){} },60); }
 function closeCreator(){ const v=crPrev.view; view.yawT=v[0]; view.pitchT=v[1]; view.distT=v[2]; crEl.hidden=true; document.body.classList.remove('making'); const m=creating; creating=null; return m; }
 crEl.querySelectorAll('[data-sex]').forEach(b=>b.addEventListener('click',()=>crPick(b.dataset.sex)));
@@ -124,4 +124,4 @@ crBack.onclick=()=>{ setChar(crPrev.sex); closeCreator(); };
 crGo.onclick=()=>{ if(crGo.disabled) return; PC.sex=crSex; PC.name=cleanName(crName.value); dirtySave=true;
   const m=closeCreator(); if(m==='new') beginPlay(); else { paintWho(); saveNow(); toast(`Đã đổi nhân vật. Chào ${pcName()}!`); } };
 /* in the creation screen the camera frames the character up close and leaves room for the card */
-function camLook(){ if(!creating) return [0,1.55]; return innerWidth>760 ? [1.2,1.15] : [0,.55]; }
+function camLook(){ if(!creating) return [0,1.25]; return innerWidth>760 ? [.95,.88] : [0,.43]; }
