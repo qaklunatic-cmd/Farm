@@ -76,7 +76,7 @@ function playAct(name,{ts=1,once=false,from=0}={}){ const c=CH; if(!c || !c.clip
 function stopAct(fade=.18){ const c=CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
   b.a.reset(); b.a.enabled=true; b.a.setEffectiveWeight(1); b.a.play(); b.a.crossFadeFrom(k.a,fade,false); c.act=null; swOnly(c,c.base); }
 /* game swings → the Animation Lab clip that fits */
-const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3]};
+const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3],water:['water',1.7],feed:['feed',1.5],play:['pet_play',1.3]};
 function charSwing(kind){ const m=SWING_CLIP[kind]; if(m) playAct(m[0],{ts:m[1]}); }
 let wasGround=true;
 /* every frame: pick walk / run / idle from the real speed, end actions, play the jump */

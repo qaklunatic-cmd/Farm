@@ -184,6 +184,7 @@ const JOBS={
   wood:{n:'Tiều phu',c:'#a8743f',perks:['Cấp càng cao, chặt cây càng ít nhát','Cấp 3: thêm 1 gỗ mỗi cây']},
   mine:{n:'Thợ mỏ',c:'#8d8f99',perks:['Cấp càng cao, đào càng ít nhát','Quặng mới cần cuốc chim tốt hơn: rèn ở lò rèn cạnh nhà']},
   fish:{n:'Ngư dân',c:'#3db8c8',perks:['Mỗi cấp có thêm thời gian giật cần','Có cá chỉ cắn câu buổi sáng, có cá chỉ cắn câu buổi tối']},
+  ranch:{n:'Chăn nuôi',c:'#c98a4b',perks:['Cấp 3: thu sản phẩm đôi khi được gấp đôi','Cấp 5: vật nuôi và cá lớn nhanh hơn 15%']},
   treasure:{n:'Thợ săn kho báu',c:'#e0a92e',perks:['Cấp 2: điểm lấp lánh hiện trên bản đồ','Cấp 3: đào được đồ cổ quý hơn']}};
 const LV=[0,25,80,180,350,600,900];
 let xp={}, coins=150, items={}, seed='wheat', mat='plank', mode='work';
@@ -199,19 +200,22 @@ const homeDist=(x,z)=>Math.hypot(x+.5-HOME[0],z+.5-HOME[1]);
 function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(t.fo){ const f=forage.get(i); return f && mode==='work' ? {v:'Hái '+ITEM[f.k].n,tool:'hand'} : null; }
   if(mode==='hoe'){
-    if(id===GRS && get(t.x,t.y+1,t.z)===AIR) return island!=='home' ? {v:'Cuốc đất',bad:'Chỉ cuốc đất trồng được ở Đảo Nhà.'} : homeDist(t.x,t.z)<=W.homeR ? {v:'Cuốc thành ô ruộng',tool:'hoe'} : {v:'Cuốc đất',bad:'Chỉ cuốc được đất cỏ quanh nhà thôi.'};
-    if(id===FRM && !farms.has(i)) return {v:'Lấp ô ruộng thành cỏ',tool:'hoe'};
+    if(id===GRS && get(t.x,t.y+1,t.z)===AIR) return island!=='home' ? {v:'Cuốc đất',bad:'Chỉ cuốc đất trồng được ở Đảo Nhà.'} : homeDist(t.x,t.z)<=W.homeR && !inRanch(t.x,t.z) ? {v:'Cuốc thành đất ruộng',tool:'hoe'} : {v:'Cuốc đất',bad:'Chỉ cuốc được đất cỏ quanh nhà thôi.'};
+    if((id===FRM || id===FLD) && !farms.has(i)) return {v:'Lấp ô ruộng thành cỏ',tool:'hoe'};
     return null; }
   if(d.tree) return {v:id===JLG||id===JLF?'Chặt cây rừng rậm':id===CAC?'Chặt xương rồng':id===PLM||id===PLL?'Chặt cây cọ':'Chặt cây',tool:'axe'};
   if(d.mine){ const m=d.mine; return m.tool && tools.pick<m.tool ? {v:m.v,bad:`Cần cuốc chim ${TIERS[m.tool]}. Rèn ở lò rèn cạnh nhà.`} : {v:m.v,tool:'pick'}; }
+  if(id===FLD) return {v:'Cào đất ruộng cho tơi',tool:'hoe'};
   if(id===FRM){ const f=farms.get(i), st=cropStage(f);
-    if(st===4) return {v:`Dọn ${CROP[f.c].n} đã héo`,tool:'hand'};
+    if(st===4) return {v:`Thu dọn ${CROP[f.c].n} đã héo`,tool:'hand'};
     if(st===3) return {v:`Thu hoạch ${CROP[f.c].n} · héo sau ${fmtLeft(f.at+CROP[f.c].t*1000+WITHER-now())}`,tool:'hand'};
     if(st<0) return {v:`Gieo ${CROP[seed].n} · ${seedCost(seed)} lá`,tool:'hand',seedChip:1};
+    if(!f.at) return {v:`Tưới nước cho ${CROP[f.c].n}`,tool:'hand'};
     return {v:`${CROP[f.c].n} · còn ${fmtLeft(f.at+CROP[f.c].t*1000-now())}`,wait:1}; }
   if(id===CHS) return {v:'Mở rương vàng',tool:'hand'};
   if(id===CHO) return {v:'Rương đã mở',wait:1};
   if(id===SPK) return {v:'Đào điểm lấp lánh',tool:'hoe'};
+  if(id===WTR && inPond(t.x,t.z)) return pondInfo();
   if(id===WTR){ const tf=fishTime(); return {v:'Câu cá'+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}; }
   if(id===BAR) return {v:'Gặp Pip · bán hàng',tool:null};
   if(id===SCH) return {v:'Mở rương nhỏ bí mật',tool:'hand'};
@@ -242,7 +246,8 @@ function pickAt(cx,cy,quiet){ NDC.set(cx/W_*2-1,-(cy/H_)*2+1); ray.setFromCamera
 let target=null, placeAt=null, hover=null;
 function updateTarget(){
   if(mode==='build'){ let c=null; if(hover && (hover.nx||hover.ny||hover.nz)){ const a=[hover.x+hover.nx,hover.y+hover.ny,hover.z+hover.nz]; if(canPlace(...a)) c=a; } placeAt=c||frontPlace(); target=null; return; }
-  placeAt=null; target=(hover && info(hover)) ? hover : frontTarget(); }
+  placeAt=null; target=(hover && info(hover)) ? hover : frontTarget();
+  AT=mode==='work' ? animalTarget() : null; if(AT) target=null; }
 
 /* ---------- doing things ---------- */
 let hitS={key:null,n:0,t:0};
@@ -252,19 +257,21 @@ function doAction(first,tg){
   if(!started || !panelEl.hidden || flight) return;
   if(fish){ if(first) reel(); return; }
   if(mode==='build'){ const c=tg ? ((tg.nx||tg.ny||tg.nz) ? [tg.x+tg.nx,tg.y+tg.ny,tg.z+tg.nz] : null) : placeAt; doBuild(c,first); return; }
+  if(mode==='work'){ const ta=tg ? (animalNearPoint(tg.x+.5,tg.z+.5) || (info(tg) ? null : AT)) : AT; if(ta) return animalAct(ta,first); }
   const t=tg||target; if(!t){ if(first) swing(mode==='hoe'?'hoe':null); return; }
   const inf=info(t); if(!inf) return;
   if(inf.bad){ if(first){ toast(inf.bad,3600); sfx('err'); } return; }
   if(inf.wait){ if(first) toast(inf.v); return; }
   faceTo(t); const id=t.id, i=I(t.x,t.y,t.z);
   if(t.fo){ if(first) pickForage(i,t); return; }
-  if(mode==='hoe'){ if(id===GRS){ setB(t.x,t.y,t.z,FRM); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
+  if(mode==='hoe'){ if(id===GRS){ setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
   if(BL[id].tree) return chop(t);
   if(BL[id].mine) return mine(t);
+  if(id===FLD) return rakeAct(t);
   if(id===FRM) return farmAct(i,t);
   if(id===CHS){ if(first) openChest(t); return; }
   if(id===SPK){ if(first) digSparkle(t); return; }
-  if(id===WTR){ if(first) startFish(t); return; }
+  if(id===WTR){ if(inPond(t.x,t.z)){ if(first) pondAct(t); return; } if(first) startFish(t); return; }
   if(id===BAR){ if(first){ pipHappy=clock; openStall(); } return; }
   if(id===SCH){ if(first) openSmall(t); return; }
   if(id===SUN){ if(first) lightSun(t); return; }

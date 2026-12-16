@@ -31,7 +31,7 @@ const LEF=def(8,{name:'Lá sồi',all:['#58b05a','#4ea552','#63bb63'],tree:1,lea
 const JLG=def(9,{name:'Thân cây rừng',top:['#a97b4f','#a07349'],side:['#6b4a2e','#634429','#71502f'],tree:1});
 const JLF=def(10,{name:'Lá rừng rậm',all:['#2f8f4e','#2a8546','#379a56'],tree:1,leaf:1});
 const PLF=def(11,{name:'Lá thông',all:['#3f7d4f','#3a744a','#468757'],tree:1,leaf:1});
-const FRM=def(12,{name:'Đất trồng',top:['#6f4228','#673d25','#774830'],side:DIRT});
+const FRM=def(12,{name:'Đất đã cào',top:['#6f4228','#673d25','#774830'],side:DIRT});
 const PTH=def(13,{name:'Lối mòn',top:['#e8d09a','#dfc68d','#efd9a8'],side:DIRT});
 const CPR=def(14,{name:'Quặng đồng',all:['#d08a5c','#c47f52','#db9868'],mine:{hits:3,item:'copper',xp:4,lvl:1,v:'Đào quặng đồng'}});
 const IRN=def(15,{name:'Quặng sắt',all:['#e2c9b6','#d8bda8','#ead6c6'],mine:{hits:4,item:'iron',xp:8,lvl:2,v:'Đào quặng sắt'}});
@@ -64,6 +64,8 @@ const PLM=def(41,{name:'Thân cọ',top:['#c9a36b'],side:['#b08a5a','#a47f50','#
 const PLL=def(42,{name:'Lá cọ',all:['#4fae55','#45a24c','#5ab860'],tree:1,leaf:1});
 const FRG=def(43,{name:'Lò rèn',opaque:false,invisible:1});
 const BLN=def(44,{name:'Khinh khí cầu',opaque:false,invisible:1});
+const FLD=def(45,{name:'Đất ruộng',top:['#a8834f','#9f7a49','#b08a57'],side:DIRT});
+const FNC=def(46,{name:'Hàng rào',top:['#dcae74','#d3a46b'],side:['#b9824f','#ae7a49','#c28b57'],mine:{hits:1,item:'wood',xp:0,lvl:1,v:'Gỡ hàng rào'}});
 BL[IRN].mine.tool=1; BL[CRK].mine.tool=1; BL[CRY].mine.tool=2;
 const LIN={}, s2l=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 function lin(hex){ let v=LIN[hex]; if(!v){ const n=parseInt(hex.slice(1),16); v=LIN[hex]=[s2l((n>>16&255)/255),s2l((n>>8&255)/255),s2l((n&255)/255)]; } return v; }
@@ -71,6 +73,8 @@ const pickC=(list,x,y,z)=>lin(list[Math.floor(hash(x,y,z)*list.length)]);
 
 /* ---------- places on the island (x,z) ---------- */
 const HOME=[96,132], FOREST=[42,98], JUNGLE=[150,102], MOUNT=[96,36], LAKE=[130,148], TEMPLE=[152,90];
+/* ranch (south of the cottage) and fish pond (north of the farm tiles): fixed layout, shared by world gen and game logic */
+const RANCH={pens:{chicken:{x0:91,x1:97,z0:138,z1:143},duck:{x0:99,x1:105,z0:138,z1:143},sheep:{x0:91,x1:97,z0:145,z1:150},cow:{x0:99,x1:105,z0:145,z1:150}}, pond:{x0:99,x1:105,z0:113,z1:118}};
 const RIVER=[[113,64],[117,82],[124,102],[127,122],[131,137]];
 const REGION=['Mây trời','Đồng Cỏ Nhà Mình','Rừng Sồi Gió','Rừng Rậm Rêu Xanh','Dãy Núi Tuyết','Hồ Gương','Hang Pha Lê','Đền Cổ Rêu Phong','Ốc Đảo Chà Là','Hẻm Núi Đỏ','Đồi Cát Gió','Kim Tự Tháp Cát'];
 const hmap=new Int16Array(SX*SZ).fill(-1), wtop=new Int16Array(SX*SZ).fill(-1), mInf=new Float32Array(SX*SZ), sandy=new Uint8Array(SX*SZ);
@@ -120,7 +124,7 @@ function generate(){ resetWorld();
       else t = wM>.28 ? (y<G-5 ? DRK : STN) : RCK;
       vox[I(x,y,z)]=t; }
     if(wtop[c]>=0) for(let y=h+1;y<=wtop[c];y++) vox[I(x,y,z)]=WTR; }
-  caves(); home(); temple(); paths(); chestsAndPeaks(); trees(); decorate(); sparkles();
+  caves(); home(); temple(); paths(); chestsAndPeaks(); trees(); decorate(); sparkles(); ranchClear();
   for(let z=0;z<SZ;z++) for(let x=0;x<SX;x++) recalcCol(x,z); lodAll();
 }
 
@@ -160,13 +164,30 @@ function home(){ const [hx,hz]=HOME, y=G;
   for(let k=0;k<4;k++) for(let x=hx-10+k;x<=hx-2-k;x++) for(let z=hz-12+k;z<=hz-5-k;z++) setV(x,y+5+k,z,ROF);
   for(let yy=y+5;yy<=y+9;yy++) setV(hx-4,yy,hz-10,STN);
   for(let x=hx+1;x<=hx+3;x++) for(let z=hz-1;z<=hz;z++) setV(x,y,z,FRM);          // six farm tiles
+  for(let x=hx+1;x<=hx+3;x++) setV(x,y,hz,FLD);          // the second row starts as raw field soil (needs raking first)
   W.farmSeed=[[hx+1,hz-1],[hx+2,hz-1],[hx+3,hz-1]];
+  ranch();
   W.stall={x:hx+6,y:y+1,z:hz-8,w:3,d:2};
   for(let x=hx+6;x<hx+9;x++) for(let z=hz-8;z<hz-6;z++) for(let yy=y+1;yy<=y+3;yy++) setV(x,yy,z,BAR);
   for(let x=hx-13;x<=hx-11;x++) for(let z=hz-4;z<=hz-3;z++){ setV(x,y,z,STN); for(let yy=y+1;yy<=y+2;yy++) setV(x,yy,z,FRG); }   // forge
   for(let x=hx-12;x<=hx-10;x++) for(let z=hz+7;z<=hz+9;z++){ setV(x,y,z,PLK); for(let yy=y+1;yy<=y+2;yy++) setV(x,yy,z,BLN); }  // balloon dock
   W.dock={x:hx-12,y:y+1,z:hz+7};
   W.spawn=[hx-5.5,y+1,hz-3.5]; }
+
+function ranch(){ const y=G;
+  for(const k in RANCH.pens){ const p=RANCH.pens[k], northPen=p.z0<144, midX=Math.floor((p.x0+p.x1)/2);
+    for(let x=p.x0-1;x<=p.x1+1;x++) for(let z=p.z0-1;z<=p.z1+1;z++){ const edge=x===p.x0-1||x===p.x1+1||z===p.z0-1||z===p.z1+1;
+      if(!edge){ setV(x,y,z,GRS); for(let yy=y+1;yy<=y+3;yy++) setV(x,yy,z,AIR); continue; }
+      const gate=(northPen?z===p.z0-1:z===p.z1+1) && Math.abs(x-midX)<=1;   // gate on the outer side, so you can walk in
+      setV(x,y,z,GRS); setV(x,y+1,z,gate?AIR:FNC); for(let yy=y+2;yy<=y+3;yy++) setV(x,yy,z,AIR); } }
+  const q=RANCH.pond;
+  for(let x=q.x0-1;x<=q.x1+1;x++) for(let z=q.z0-1;z<=q.z1+1;z++){ const edge=x===q.x0-1||x===q.x1+1||z===q.z0-1||z===q.z1+1;
+    for(let yy=y+1;yy<=y+3;yy++) setV(x,yy,z,AIR);
+    if(edge){ setV(x,y,z,SND); continue; }
+    const corner=(x===q.x0||x===q.x1)&&(z===q.z0||z===q.z1); if(corner){ setV(x,y,z,SND); continue; }
+    setV(x,y,z,WTR); setV(x,y-1,z,WTR); setV(x,y-2,z,SND); } }
+function ranchClear(){ const rects=[...Object.values(RANCH.pens),RANCH.pond];
+  for(const r of rects) for(let x=r.x0-2;x<=r.x1+2;x++) for(let z=r.z0-2;z<=r.z1+2;z++){ for(let yy=G+1;yy<=G+3;yy++) W.deco.delete(I(x,yy,z)); const i=I(x,G,z); if(vox[i]===SPK){ vox[i]=GRS; W.sparkOrig.delete(i); } } }
 
 /* ---------- jungle temple: stepped mossy stone, sealed by a cracked door, a chest inside ---------- */
 function temple(){ const [tx,tz]=TEMPLE; let y0=0; for(let dx=-6;dx<=6;dx++) for(let dz=-6;dz<=6;dz++) y0=Math.max(y0,hmap[C(tx+dx,tz+dz)]);

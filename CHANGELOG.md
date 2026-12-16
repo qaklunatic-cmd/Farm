@@ -2,6 +2,30 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.5 (16/12/2026): Quy trình trồng cây mới, chuồng trại và ao cá
+
+**Quy trình ruộng (mỗi bước có animation riêng của nhân vật)**
+- Đất ruộng khô (màu nâu nhạt) → cào đất (animation `dig`) → gieo hạt (`plant`) → tưới nước (`water`) → chờ lớn → thu hoạch (`harvest`).
+- Cây chỉ bắt đầu lớn sau khi được tưới. Hạt chưa tưới hiện trên nền đất sáng, tưới xong nền đất sẫm lại.
+- Cây héo cũng thu dọn bằng animation `harvest`.
+- Thu hoạch hoặc dọn cây héo xong, ô ruộng trở lại đất ruộng khô, phải cào đất trước khi gieo vụ mới.
+- Chế độ Cuốc đất: cỏ thành đất ruộng khô (chưa phải đất đã cào). Hàng ruộng thứ hai cạnh nhà bắt đầu ở dạng đất khô.
+- Save cũ vẫn dùng được: cây đang trồng giữ nguyên và coi như đã tưới.
+
+**Chuồng trại (phía nam nhà, có hàng rào và cổng)**
+- 4 chuồng: Gà (trứng gà), Vịt (trứng vịt), Cừu (len), Bò (sữa). Mỗi chuồng nuôi tối đa 4, 4, 3, 3 con.
+- Mua vật nuôi và thức ăn chăn nuôi ở sạp Pip (nút "Vật nuôi, thức ăn và cá giống").
+- Đứng cạnh con vật, bấm E: cho ăn (animation `feed`), chơi cùng (`pet_play`, sản phẩm ra nhanh hơn 25%), thu sản phẩm (`pickup`).
+- Dấu hiệu trên đầu: vạch cam là đang đói, khối màu là sản phẩm đã sẵn sàng.
+- Game mới tặng 2 con gà và 5 thức ăn. Save cũ cũng được tặng một lần.
+
+**Ao cá (phía bắc ruộng)**
+- Thả cá giống (rô, chép, vàng), cho ăn một lần cả ao cùng lớn, rồi thu hoạch. Ao nuôi tối đa 6 con.
+
+**Nghề mới "Chăn nuôi"**: cấp 3 thu sản phẩm đôi khi gấp đôi, cấp 5 lớn nhanh hơn 15%.
+**Âm thanh mới** (có thể thay bằng file của bạn trong `SOUND_FILES`): `water`, `feed`, `cluck`, `quack`, `baa`, `moo`.
+**Mã nguồn**: thêm `src/c6_ranch.js`, thứ tự ghép trong `src/build.sh` đã cập nhật.
+
 ## v3.4.1 (15/12/2026): Chỉnh nhân vật về cỡ 1,6 khối
 
 - Bản v3.4 làm nhân vật cao 2,1 khối, nhìn to hơn một ô ruộng (1 khối). Giờ chỉnh còn 1,6 khối.

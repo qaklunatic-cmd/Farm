@@ -78,7 +78,7 @@ function oreWalls(near,want,maxR){ let n=0; for(let k=0;k<900 && n<want.length;k
     if(get(x+1,y,z)!==AIR && get(x-1,y,z)!==AIR && get(x,y+1,z)!==AIR && get(x,y,z+1)!==AIR && get(x,y,z-1)!==AIR) continue; setB(x,y,z,want[n++]); } }
 function placeSmall(r){ const old=smalls.get(r); if(old!=null && vox[old]===SCH){ const [x,y,z]=XYZ(old); setB(x,y,z,AIR); } smalls.delete(r);
   let p=null; if(r===6) p=caveSpot(); else if(r===2 || r===3 || r===8) p=spot(r,(t,x,y,z,c)=>(t===GRS||t===SND) && allH[c]>y+2) || spot(r,t=>t===GRS||t===SND);
-  else p=spot(r,(t,x,y,z)=>t!==WTR && t!==PTH && t!==FRM && BL[t].solid && BL[t].opaque);
+  else p=spot(r,(t,x,y,z)=>t!==WTR && t!==PTH && t!==FRM && t!==FLD && BL[t].solid && BL[t].opaque);
   if(!p) return; const [x,y,z]=p; setB(x,y+1,z,SCH); smalls.set(r,I(x,y+1,z)); }
 function placeForage(r,n){ const k=FORAGE_OF[r]; if(!k) return; let have0=0; for(const [i] of forage){ const [x,,z]=XYZ(i); if(biome[C(x,z)]===r) have0++; }
   for(let j=0;j<n && have0<4;j++){ const ok = r===4 ? (t,x,y)=>(t===SNW||t===STN) && y>G+16 : r===5 ? t=>t===SND : r===9 ? t=>t===SND||t===RS2 : r===10 ? t=>t===SND : t=>t===GRS||t===SND;
@@ -131,7 +131,7 @@ function loadIsland(s){ edits.clear(); farms.clear(); felled.clear(); sparks.cle
     for(let z=0;z<SZ;z++) for(let x=0;x<SX;x++) recalcCol(x,z); lodAll();
     if(Array.isArray(s.spark)){ W.sparkOrig=new Map(); for(let k=0;k+1<s.spark.length;k+=2) if(vox[s.spark[k]|0]===SPK) W.sparkOrig.set(s.spark[k]|0,s.spark[k+1]|0); }
     for(const [i] of W.deco){ const below=i-SX*SZ; if(vox[i]!==AIR || below<0 || !BL[vox[below]].solid) W.deco.delete(i); }
-    (Array.isArray(s.farms)?s.farms:[]).forEach(f=>{ if(Array.isArray(f) && vox[f[0]|0]===FRM && CROP[f[1]]) farms.set(f[0]|0,{c:f[1],at:+f[2]||0}); });
+    (Array.isArray(s.farms)?s.farms:[]).forEach(f=>{ if(Array.isArray(f) && (vox[f[0]|0]===FRM || vox[f[0]|0]===FLD) && CROP[f[1]]){ if(vox[f[0]|0]===FLD){ vox[f[0]|0]=FRM; edits.set(f[0]|0,FRM); } farms.set(f[0]|0,{c:f[1],at:+f[2]||0}); } });
     (Array.isArray(s.felled)?s.felled:[]).forEach(f=>{ if(Array.isArray(f) && W.trees[f[0]|0]) felled.set(f[0]|0,+f[1]||0); });
     (Array.isArray(s.forage)?s.forage:[]).forEach(f=>{ if(Array.isArray(f) && ITEM[f[1]] && vox[f[0]|0]===AIR) addForage(f[0]|0,f[1]); });
     (Array.isArray(s.smalls)?s.smalls:[]).forEach(f=>{ if(Array.isArray(f) && vox[f[1]|0]===SCH) smalls.set(+f[0],f[1]|0); });
