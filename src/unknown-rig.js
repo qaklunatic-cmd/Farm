@@ -11,13 +11,27 @@ function buildUnknown(g){
   for(let i=0;i<count;i++) weights[i*4]=1;
   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4));
   geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
-  const body=new T.SkinnedMesh(geo,original.material);
+  // Paint in bind space so the edge stays continuous across UV islands.
+  const matte=new T.MeshLambertMaterial({map:original.material.map});
+  matte.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 localPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nlocalPoint=position;');
+    shader.fragmentShader='varying vec3 localPoint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec2 q=abs((localPoint.xy-vec2(0.,.69))/vec2(.190,.239));
+      float edge=pow(q.x,2.35)+pow(q.y,2.35);
+      float maskArea=(1.-smoothstep(.985,1.015,edge))*step(.075,localPoint.z);
+      vec3 ivory=mix(diffuseColor.rgb,vec3(.855,.78,.695),smoothstep(.68,.80,edge));
+      diffuseColor.rgb=mix(vec3(.00857,.00857,.01033),ivory,maskArea);
+    `);
+  };
+  const body=new T.SkinnedMesh(geo,matte);
   // Avoid self-shadow artifacts on the continuous textured body.
   body.castShadow=true; body.receiveShadow=false; body.frustumCulled=false;
   root.add(body); root.updateMatrixWorld(true);
   body.bind(new T.Skeleton([rig]));
   const hands=[];
-  const handMat=new T.MeshStandardMaterial({color:0x18181b,roughness:.5});
+  const handMat=new T.MeshLambertMaterial({color:0x17171a});
   for(const side of [-1,1]){
     const hand=new T.Group();
     hand.name=side<0?'UnknownRightHand':'UnknownLeftHand';
