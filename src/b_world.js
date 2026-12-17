@@ -67,6 +67,11 @@ const BLN=def(44,{name:'Khinh khí cầu',opaque:false,invisible:1});
 const FLD=def(45,{name:'Đất ruộng',top:['#a8834f','#9f7a49','#b08a57'],side:DIRT});
 const FNC=def(46,{name:'Hàng rào',top:['#dcae74','#d3a46b'],side:['#b9824f','#ae7a49','#c28b57'],mine:{hits:1,item:'wood',xp:0,lvl:1,v:'Gỡ hàng rào'}});
 const BLD=def(47,{name:'Công trình',opaque:false,invisible:1});
+/* walls, roof and floor of player buildings: own block types so they can be knocked down as a whole */
+const BWL=def(48,{name:'Tường công trình',all:['#f4e7cd','#ede0c4','#f8eed9']});
+const BRF=def(49,{name:'Mái công trình',all:['#e27c4a','#d87244','#ea8a5b']});
+const BPK=def(50,{name:'Sàn công trình',all:['#dba96c','#d09f62','#e3b47a']});
+const BWN=def(51,{name:'Cửa sổ công trình',all:['#a3dbef','#96d1ea']});
 BL[IRN].mine.tool=1; BL[CRK].mine.tool=1; BL[CRY].mine.tool=2;
 const LIN={}, s2l=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 function lin(hex){ let v=LIN[hex]; if(!v){ const n=parseInt(hex.slice(1),16); v=LIN[hex]=[s2l((n>>16&255)/255),s2l((n>>8&255)/255),s2l((n&255)/255)]; } return v; }

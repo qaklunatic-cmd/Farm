@@ -2,6 +2,15 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.8 (17/12/2026): Công trình đập dỡ được và dời đi chỗ khác
+
+- Máy xay thức ăn, xưởng chế biến và sạp thu mua giờ đặt được ở bất kỳ chỗ đất phẳng nào trên Đảo Nhà, không chỉ ở lô gợi ý.
+- **Xây hoặc đặt:** chế độ Xây → bấm thẻ khối ở góc dưới → mục **Công trình** → chọn công trình. Quay mặt về chỗ muốn xây: khung xanh là đặt được, khung đỏ là bị vướng (có ghi lý do). Bấm E để đặt. Quầy luôn quay về phía bạn.
+- **Dỡ đi:** ở chế độ Làm việc, đập vào tường hoặc mái 4 nhát, hoặc bấm nút "Dỡ … để dời đi chỗ khác" trong bảng của công trình. Công trình được cất vào kho, mặt đất trở lại như cũ.
+- **Đặt lại** từ kho miễn phí, chỉ trả tiền lần xây đầu tiên. Mẻ đang xay hoặc đang chế biến vẫn được giữ và tiếp tục chạy.
+- Tấm bảng ở 3 lô gợi ý vẫn còn cho lần xây đầu tiên.
+- Save v3.7 có công trình đã xây được tự chuyển sang hệ thống mới.
+
 ## v3.7 (17/12/2026): Máy xay thức ăn, xưởng chế biến, sạp thu mua
 
 Ba công trình mới. Mỗi lô đất có một tấm bảng, bấm vào để xem giá rồi bỏ tiền xây. Tường và mái của công trình không đập được.

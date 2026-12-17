@@ -28,6 +28,7 @@ let hintKey='';
 function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   if(flight){ if(hintKey!=='flight'){ hintKey='flight'; hintEl.hidden=true; chipEl.hidden=true; } return; }
   if(fish){ txt=fish.state==='bite'?'Giật cần ngay!':'Đang chờ cá cắn câu… bấm để thu cần'; act=fish.state==='bite'?'Giật!':'Thu cần'; }
+  else if(mode==='build' && placingBld){ const h=buildHint(); txt=h.txt||'Quay mặt về chỗ muốn xây'; bad=h.bad; act=bld[placingBld].st===0?'Xây':'Đặt'; chip={c:BUILD[placingBld].c,t:`Công trình: ${BUILD[placingBld].n}`,fn:openMats}; }
   else if(mode==='build'){ const M=MATB[mat]; txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act='Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
   else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
@@ -41,7 +42,7 @@ function paintHL(){ hl.visible=false; ghost.visible=false; if(!started || fish |
   if(placeAt){ ghost.position.set(placeAt[0]+.5,placeAt[1]+.5,placeAt[2]+.5); ghost.material.color.set(have(MATB[mat].item)>0?0xffffff:0xff6b5b); ghost.visible=true; return; }
   if(!target) return; const inf=info(target); if(!inf) return;
   hl.position.set(target.x+.5,target.y+.5,target.z+.5); hl.material.color.set(inf.bad?0xff6b5b:inf.wait?0xbfe3ff:0xffffff); hl.visible=true; }
-function setMode(m){ if(m!==mode && fish) cancelFish(); mode=m; document.querySelectorAll('[data-mode]').forEach(b=>{ const on=b.dataset.mode===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); hintKey=''; }
+function setMode(m){ if(m!==mode && fish) cancelFish(); if(m!=='build') placingBld=null; mode=m; document.querySelectorAll('[data-mode]').forEach(b=>{ const on=b.dataset.mode===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); hintKey=''; }
 
 /* ================= minimap (around Momo) and the big map ================= */
 const mmc=$('#mmc'), mmx=mmc.getContext('2d'), base=document.createElement('canvas'); base.width=SX; base.height=SZ;
@@ -127,10 +128,10 @@ function openSeeds(){ openPanel('Chọn hạt giống',b=>{
   const g=el('div','grid'); b.append(g);
   for(const c in CROP){ const Cc=CROP[c]; card(g,{hot:c===seed,c:ITEM[c].c,name:Cc.n,lines:['Lớn trong '+fmtDur(Cc.t),'Pip mua '+ITEM[c].p+' lá mỗi cái'],btn:(c===seed?'Đang chọn · ':'Chọn · ')+seedCost(c)+' lá',
     onClick:()=>{ seed=c; closePanel(); hintKey=''; dirtySave=true; toast(`Đang cầm hạt ${Cc.n}. Bấm vào ô ruộng trống để gieo.`); }}); } }); }
-function openMats(){ openPanel('Chọn khối để xây',b=>{
+function openMats(){ openPanel('Chọn khối hoặc công trình để xây',b=>{
   b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
   const g=el('div','grid'); b.append(g);
-  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat?'Đang chọn':'Chọn',onClick:()=>{ mat=k; closePanel(); hintKey=''; dirtySave=true; }}); } }); }
+  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat&&!placingBld?'Đang chọn':'Chọn',onClick:()=>{ mat=k; placingBld=null; closePanel(); hintKey=''; dirtySave=true; }}); } bldCards(b); }); }
 function openStall(){ openPanel('Cửa hàng của Pip',b=>{ const deals=bld.market?[]:hotDeals(), per=stallPer();
   b.append(el('p',null,bld.market ? 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và vẫn mua đồ thô giá thường. Muốn bán giá cao hơn, đơn hàng giá hời và thành phẩm, hãy mang tới Sạp thu mua cạnh nhà.' : 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và mua đồ thô bạn mang về. Xây Sạp thu mua (tấm bảng phía bắc nhà) để bán giá cao hơn 20% và bán được thành phẩm từ xưởng.'));
   const tl=el('p','note'); if(!bld.market){ b.append(el('h3',null,'Pip đang cần')); b.append(tl); }

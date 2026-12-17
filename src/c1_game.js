@@ -216,6 +216,7 @@ function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(id===CHS) return {v:'Mở rương vàng',tool:'hand'};
   if(id===CHO) return {v:'Rương đã mở',wait:1};
   if(id===SPK) return {v:'Đào điểm lấp lánh',tool:'hoe'};
+  if(BPARTS.has(id)) return wallInfo(t);
   if(id===WTR && inPond(t.x,t.z)) return pondInfo();
   if(id===WTR){ const tf=fishTime(); return (have('bait')<1 ? {v:'Câu cá',bad:'Hết mồi câu. Mua ở sạp của Pip.'} : {v:`Câu cá · còn ${have('bait')} mồi`+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}); }
   if(id===BAR) return {v:'Gặp Pip · mua bán',tool:null};
@@ -247,6 +248,7 @@ function pickAt(cx,cy,quiet){ NDC.set(cx/W_*2-1,-(cy/H_)*2+1); ray.setFromCamera
   if(far){ if(!quiet) toast('Xa quá. Đi lại gần hơn một chút nhé.',1600); return null; } return h; }
 let target=null, placeAt=null, hover=null;
 function updateTarget(){
+  if(mode==='build' && placingBld){ placeAt=null; target=null; AT=null; return; }
   if(mode==='build'){ let c=null; if(hover && (hover.nx||hover.ny||hover.nz)){ const a=[hover.x+hover.nx,hover.y+hover.ny,hover.z+hover.nz]; if(canPlace(...a)) c=a; } placeAt=c||frontPlace(); target=null; return; }
   placeAt=null; target=(hover && info(hover)) ? hover : frontTarget();
   AT=mode==='work' ? animalTarget() : null; if(AT) target=null; }
@@ -258,6 +260,7 @@ function faceTo(t){ P.face=Math.atan2(t.x+.5-P.x,t.z+.5-P.z); }
 function doAction(first,tg){
   if(!started || !panelEl.hidden || flight) return;
   if(fish){ if(first) reel(); return; }
+  if(mode==='build' && placingBld){ if(first) placeHere(); return; }
   if(mode==='build'){ const c=tg ? ((tg.nx||tg.ny||tg.nz) ? [tg.x+tg.nx,tg.y+tg.ny,tg.z+tg.nz] : null) : placeAt; doBuild(c,first); return; }
   if(mode==='work'){ const ta=tg ? (animalNearPoint(tg.x+.5,tg.z+.5) || (info(tg) ? null : AT)) : AT; if(ta) return animalAct(ta,first); }
   const t=tg||target; if(!t){ if(first) swing(mode==='hoe'?'hoe':null); return; }
@@ -267,6 +270,7 @@ function doAction(first,tg){
   faceTo(t); const id=t.id, i=I(t.x,t.y,t.z);
   if(t.fo){ if(first) pickForage(i,t); return; }
   if(mode==='hoe'){ if(id===GRS){ if(coins<HOE_COST){ if(first){ toast(`Không đủ lá để cuốc ruộng (${HOE_COST} lá một ô).`,3000); sfx('err'); } return; } coins-=HOE_COST; hud(); float('−'+HOE_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
+  if(BPARTS.has(id)){ if(first) wallAct(t); return; }
   if(BL[id].tree) return chop(t);
   if(BL[id].mine) return mine(t);
   if(id===FLD) return rakeAct(t);
