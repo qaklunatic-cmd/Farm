@@ -2,6 +2,11 @@
 
 Bản mới nhất ở trên cùng.
 
+## v1.0 (17/12/2026): Bản phát hành đầu tiên
+
+- Đóng gói bản v4.3.1 thành Little Island v1.0, chỉ giữ những file game dùng: `index.html`, 2 file nhân vật `.js`, thư mục `sounds`, mã nguồn `src`.
+- Các mục bên dưới là lịch sử phát triển trước khi phát hành.
+
 ## v4.3.1 (17/12/2026): Sửa nhân vật bị nhỏ đi
 
 - Sau khi nén model ở v4.3, nhân vật hiện nhỏ còn một nửa (thấp hơn cả hàng rào). Nguyên nhân: game đo chiều cao nhân vật bằng toạ độ lưới thô, mà bản nén lưu kích thước thật trong xương. Giờ game đo theo dáng thật của nhân vật nên cao đúng 1,6 khối như trước, file nén vẫn nhẹ.
