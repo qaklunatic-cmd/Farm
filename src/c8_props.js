@@ -2,18 +2,20 @@
    Each FNC block shows one fence piece along X and/or Z (it follows its fence neighbours). Gates swing open on a hinge. */
 const GATE_S=[1.5,1,1.3];
 const isFence=t=>t===FNC||t===GAT||t===GTO;
-// Keep the old door silhouette and hinge, with a single timber finish.
-const gateGeo=new T.BufferGeometry();
-{
-  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
-  gateGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(decode(GATE_M.p)),3));
-  gateGeo.setIndex(new T.BufferAttribute(new Uint16Array(decode(GATE_M.f)),1));
-  gateGeo.translate(.33,0,0);
-  gateGeo.computeVertexNormals();
-}
+function propGeo(M){ const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+  const P=new Float32Array(dec(M.p)), F=new Uint16Array(dec(M.f)), C=new Uint8Array(dec(M.c)), n=F.length;
+  const pos=new Float32Array(n*3), col=new Float32Array(n*3);
+  for(let i=0;i<n;i+=3){ const a=F[i],b=F[i+1],c=F[i+2]; let r=0,g=0,bl=0;
+    for(const v of [a,b,c]){ r+=C[v*3]; g+=C[v*3+1]; bl+=C[v*3+2]; }
+    r/=3; g/=3; bl/=3; const lum=.3*r+.59*g+.11*bl;                                          // soften: 40% towards grey, a little darker
+    const lc=lin('#'+[r,g,bl].map(x=>Math.round(Math.min(255,(x+(lum-x)*.4)*.88)).toString(16).padStart(2,'0')).join(''));   // one colour per face: crisp low-poly look
+    for(let k=0;k<3;k++){ const v=F[i+k]; pos.set([P[v*3],P[v*3+1],P[v*3+2]],(i+k)*3); col.set(lc,(i+k)*3); } }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('color',new T.BufferAttribute(col,3)); g.computeVertexNormals(); return g; }
+const gateGeo=propGeo(GATE_M);
+gateGeo.translate(.33,0,0);
 // Three display-space shades centred on 70% of the previous colour.
 const timber=[.63,.70,.77].map(f=>new T.Color(0xa66e43).convertLinearToSRGB().multiplyScalar(f).convertSRGBToLinear());
-const gateMat=new T.MeshLambertMaterial({color:timber[1]});
+const gateMat=new T.MeshLambertMaterial({vertexColors:true});
 const propMat=new T.MeshLambertMaterial();
 let fenceIM=null, propsDirty=true, propIsland='', gates=new Map();          // i -> {g,ang}
 const propG=new T.Group(); scene.add(propG);
