@@ -2,6 +2,12 @@
 
 Bản mới nhất ở trên cùng.
 
+## v4.1.1 (17/12/2026): Sửa hàng rào ở góc, màu gỗ dịu hơn
+
+- Hàng rào ở góc, ngã ba hay chạy chéo kiểu bậc thang không còn hai thanh đan chéo nhau. Mỗi ô góc giờ vẽ nửa đoạn hàng rào hướng về từng ô bên cạnh, nối thành góc chữ L gọn gàng.
+- Hai đoạn hàng rào nằm cạnh nhau dùng chung một cột ở chỗ nối (trước đây có hai cột đứng sát nhau).
+- Màu gỗ của hàng rào và cổng bớt rực: kéo về màu xám 40% và tối đi một chút.
+
 ## v4.1 (17/12/2026): Đi bộ thật, GLB mới nhất, hàng rào và cổng bằng model
 
 **Đi bộ và chạy**
