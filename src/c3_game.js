@@ -283,7 +283,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }
-  cloudG.rotation.y+=dt*.004; waterMat.emissiveIntensity=.18+Math.sin(clock*1.6)*.04;
+  if(!reduce) cloudG.rotation.y+=dt*(.002+.004*wAmt.rain);
   renderer.render(scene,cam); requestAnimationFrame(frame); }
 
 /* ================= boot ================= */

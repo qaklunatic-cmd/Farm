@@ -10,18 +10,18 @@ let saved=null; try{ const s=localStorage.getItem(SKEY), d=s?JSON.parse(s):null;
 const opt={light:touchUI, muted:false, music:true};
 if(saved && saved.opt){ opt.light=!!saved.opt.light; opt.muted=!!saved.opt.muted; opt.music=saved.opt.music!==false; }
 
-/* ---------- renderer, scene, fixed sun ---------- */
+/* ---------- renderer, scene, moving sun ---------- */
 const cv=$('#cv');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:!opt.light,alpha:true,powerPreference:'high-performance'});
 renderer.outputEncoding=T.sRGBEncoding; renderer.setClearColor(0x000000,0);
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap;
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xd6edf6,52,130);
 const cam=new T.PerspectiveCamera(52,1,.1,600);
 const hemi=new T.HemisphereLight(0xcfe6ff,0xa08c6e,.55); scene.add(hemi);                     // sky light + warm bounce
 const SUNDIR=new T.Vector3(-.55,1,.42).normalize();
 const sun=new T.DirectionalLight(0xffe7c2,.75);                             // warm key light, fixed upper-left
-sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0005; sun.shadow.normalBias=.03;
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.00018; sun.shadow.normalBias=.018; sun.shadow.radius=1.6;
 Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:170}); sun.shadow.camera.updateProjectionMatrix();
 scene.add(sun,sun.target);
 const fillL=new T.DirectionalLight(0x9cc6ff,.2); fillL.position.set(1,.35,.25); scene.add(fillL);   // cool fill so shade reads blue
@@ -89,7 +89,7 @@ function rebuildDeco(){ for(const m of decoMeshes){ scene.remove(m); if(m.dispos
   const byK={}; for(const [i,k] of W.deco) (byK[k]||(byK[k]=[])).push(i);
   for(const D of DECO_PARTS){ const list=byK[D.k]||[]; if(!list.length) continue; const m=new T.InstancedMesh(D.geo,decoMat,list.length);
     list.forEach((i,n)=>{ const [x,y,z]=XYZ(i), s=.85+hash(z,y,x)*.35; Q4.setFromAxisAngle(UPV,hash(x,y,z)*6.28); M4.compose(V1.set(x+.5,y,z+.5),Q4,V2.set(s,s,s)); m.setMatrixAt(n,M4); m.setColorAt(n,TC.fromArray(pickC(D.col,x,y,z))); });
-    m.receiveShadow=true; scene.add(m); decoMeshes.push(m); }
+    m.castShadow=true; m.receiveShadow=true; scene.add(m); decoMeshes.push(m); }
   decoDirty=false; }
 
 /* ---------- clouds around and under the island ---------- */
@@ -176,7 +176,7 @@ function tickCam(dt){ const e=1-Math.exp(-dt*9);
   const hit=voxRay(camT.x,camT.y,camT.z,dx,dy,dz,view.dist,t=>BL[t].opaque && !BL[t].leaf);
   const d=hit ? Math.max(1.1,hit.t-.35) : view.dist;
   cam.position.set(camT.x+dx*d,camT.y+dy*d,camT.z+dz*d); cam.lookAt(camT);
-  V1.set(Math.round(P.x),Math.round(P.y),Math.round(P.z)); sun.target.position.copy(V1); sun.position.copy(V1).addScaledVector(SUNDIR,80); }
+  }
 
 /* ---------- jobs ---------- */
 const JOBS={

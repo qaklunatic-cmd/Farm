@@ -211,8 +211,8 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 .making #top,.making #side,.making #bottom,.making #touch,.making #where,.making #chip,.making #banner{visibility:hidden}
 #creator h2{margin:0;font:800 30px/1.05 "Baloo 2",Nunito,sans-serif}
 #creator p{margin:0;font-size:15px;color:var(--soft)}
-.sexes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sexes button{min-height:64px;border:2px solid var(--edge);border-radius:14px;background:#fffaf0;color:var(--ink);font:800 19px/1.1 Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px}
+.sexes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sexes button{min-width:0;padding:4px 1px;min-height:64px;border:2px solid var(--edge);border-radius:14px;background:#fffaf0;color:var(--ink);font:800 clamp(14px,4vw,17px)/1.1 Nunito,sans-serif;cursor:pointer;display:grid;place-items:center;gap:2px}
 .sexes button small{font:700 13px/1 Nunito,sans-serif;color:var(--soft)}
 .sexes button[aria-pressed=true]{border-color:#4f8a32;background:#eaf6dc;box-shadow:0 3px 0 #4f8a32}
 #creator label{font:800 15px/1 Nunito,sans-serif;display:grid;gap:6px}
@@ -231,6 +231,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
   <div class="sexes" role="group" aria-label="Chọn nhân vật">
     <button type="button" data-sex="f" aria-pressed="false">Nữ<small>Cô bé nông dân</small></button>
     <button type="button" data-sex="m" aria-pressed="false">Nam<small>Cậu bé nông dân</small></button>
+    <button type="button" data-sex="u" aria-pressed="false">Unknown<small>Nhân vật bí ẩn</small></button>
   </div>
   <label for="crName">Tên của bạn<input id="crName" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Ví dụ: Lan, Bin, Mây"></label>
   <p id="crNote" hidden>Chưa tải được model nhân vật, tạm dùng chú thỏ Momo.</p>
