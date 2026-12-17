@@ -31,6 +31,7 @@ function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   else if(mode==='build' && placingBld){ const h=buildHint(); txt=h.txt||'Quay mặt về chỗ muốn xây'; bad=h.bad; act=bld[placingBld].st===0?'Xây':'Đặt'; chip={c:BUILD[placingBld].c,t:`Công trình: ${BUILD[placingBld].n}`,fn:openMats}; }
   else if(mode==='build' && MATB[mat].exp){ const e=expandInfo(placeAt); txt=e.ok?`Mở rộng đảo · ${expandCost()}`:'Mở rộng đảo · '+e.why; bad=!e.ok && !!placeAt; act='Mở rộng'; chip={c:BL[GRS].top[0],t:`Mở rộng đảo · có ${have('dirt')} Đất, ${have('stone')} Đá`,fn:openMats}; }
   else if(mode==='build'){ const M=MATB[mat], pil=!placeAt && pillarOK(); txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:pil?`Kê ${M.n} dưới chân để leo lên · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act=pil?'Kê khối':'Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
+  else if(mode==='work' && nearFly()){ txt='Bắt đom đóm'; act='Bắt'; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
   else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n} × ${have('s_'+seed)}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
   else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc, hoặc cạnh đất trống để gieo cỏ'; act='Cuốc'; }
@@ -41,6 +42,8 @@ function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   actT.textContent=act.length>14?act.split(' ').slice(0,2).join(' '):act;
   chipEl.hidden=!chip; if(chip){ $('#chipDot').style.setProperty('--c',chip.c); $('#chipT').textContent=chip.t; chipEl.onclick=e=>{ if(e.target.closest('button')) chip.fn(); }; } }
 function paintHL(){ hl.visible=false; ghost.visible=false; if(!started || fish || AT) return;
+  const xm=mode==='build' && MATB[mat].xmas; ghost.scale.set(xm?2.6:1,xm?4.9:1,xm?2.6:1);
+  if(placeAt && xm){ ghost.position.set(placeAt[0]+.5,placeAt[1]+2.45,placeAt[2]+.5); ghost.material.color.set(xmasOK(placeAt)&&have('xmastree')>0?0xffffff:0xff6b5b); ghost.visible=true; return; }
   if(placeAt){ ghost.position.set(placeAt[0]+.5,placeAt[1]+.5,placeAt[2]+.5); ghost.material.color.set((MATB[mat].exp?expandInfo(placeAt).ok:have(MATB[mat].item)>0)?0xffffff:0xff6b5b); ghost.visible=true; return; }
   if(!target) return; const inf=info(target); if(!inf) return;
   hl.position.set(target.x+.5,target.y+.5,target.z+.5); hl.material.color.set(inf.bad?0xff6b5b:inf.wait?0xbfe3ff:0xffffff); hl.visible=true; }
@@ -230,7 +233,7 @@ $('#pClose').onclick=closePanel; veil.onclick=closePanel;
 
 /* ================= save / load (v2: one record per island) ================= */
 function serialize(){ return {v:2,island,opt:{light:opt.light,muted:opt.muted,music:opt.music},clk:{base:now(),real:Date.now(),speed:clk.speed},view:[+view.yawT.toFixed(3),+view.pitchT.toFixed(3),+view.distT.toFixed(2)],
-  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,sky:skySave(),seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
+  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,giftXmas:1,sky:skySave(),xmas:xmasList,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
 function saveNow(){ if(!started || flight) return; try{ localStorage.setItem(SKEY,JSON.stringify(serialize())); }catch(e){} dirtySave=false; }
 function applyGlobal(d){
   if(d.clk) clk={base:+d.clk.base||Date.now(),real:+d.clk.real||Date.now(),speed:clamp(+d.clk.speed||1,1,10)};
@@ -238,7 +241,8 @@ function applyGlobal(d){
   xp={}; if(d.xp) for(const k in d.xp) if(JOBS[k]) xp[k]=Math.max(0,+d.xp[k]||0);
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
   if(!d.gift42){ items.s_wheat=(items.s_wheat||0)+6; items.s_corn=(items.s_corn||0)+3; items.f_perch=(items.f_perch||0)+3; }  // v4.2: seeds now come from the bag, start everyone with a few
-  ranchLoad(d.ranch); bldLoad(d.build); skyLoad(d.sky);
+  ranchLoad(d.ranch); bldLoad(d.build); skyLoad(d.sky); xmasLoad(d.xmas);
+  if(!d.giftXmas){ items.xmastree=(items.xmastree||0)+1; xmasGift=true; }
   if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m' || d.pc.sex==='u')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
   if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build','dig'].includes(d.mode)) mode=d.mode;
   if(d.stall && Number.isFinite(+d.stall.per)) stallSt={per:+d.stall.per,got:Object.assign({},d.stall.got||{})};
@@ -247,7 +251,7 @@ function applyGlobal(d){
   else { isl=d.isl && typeof d.isl==='object' ? d.isl : {}; island=ISLANDS[d.island] ? d.island : 'home'; } }
 function placeFromSave(){ const p=(isl[island]||{}).p;
   if(Array.isArray(p) && p.length>=4 && p.every(Number.isFinite)){ Object.assign(P,{x:clamp(p[0],0,SX-1),y:p[1],z:clamp(p[2],0,SZ-1),face:p[3]}); if(boxHit(P.x,P.y,P.z,HW,PH) || P.y<0) respawnHome(); P.visY=P.y; } else respawnHome(); }
-function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); respawnHome(); P.face=Math.PI; }
+function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); give('xmastree',1); xmasGift=true; respawnHome(); P.face=Math.PI; }
 function welcomeBack(){ const ms=Date.now()-(+saved.saved||Date.now()); if(ms<60e3) return;
   const list=island==='home' ? [...farms.values()] : ((isl.home && isl.home.farms)||[]).map(f=>({c:f[1],at:f[2]})).filter(f=>CROP[f.c]);
   let ripe=0, dead=0; for(const f of list){ const st=cropStage(f); if(st===3) ripe++; else if(st===4) dead++; }
@@ -279,7 +283,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); tickNight(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }

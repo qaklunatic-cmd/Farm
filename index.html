@@ -321,6 +321,9 @@ const FNC=def(46,{name:'Hàng rào',opaque:false,invisible:1,top:['#dcae74','#d3
 /* fence gate: closed blocks the way, open lets you (and nothing else) walk through; both drawn with the gate model */
 const GAT=def(52,{name:'Cổng hàng rào',opaque:false,invisible:1,top:['#dcae74'],side:['#b9824f']});
 const GTO=def(53,{name:'Cổng hàng rào (mở)',opaque:false,invisible:1,solid:false,top:['#dcae74'],side:['#b9824f']});
+/* firefly lamp (glows) and the Christmas tree: an invisible solid column under a 3D model, moved or stored as a whole */
+const FFL=def(54,{name:'Đèn đom đóm',all:['#dff28a','#d4ec78','#e8f79e'],glow:1,mine:{hits:1,item:'firefly',xp:0,lvl:1,v:'Gỡ đèn đom đóm'}});
+const XMS=def(55,{name:'Cây thông Noel',opaque:false,invisible:1,top:['#2f7d46'],side:['#2f7d46']});
 const BLD=def(47,{name:'Công trình',opaque:false,invisible:1});
 /* walls, roof and floor of player buildings: own block types so they can be knocked down as a whole */
 const BWL=def(48,{name:'Tường công trình',all:['#f4e7cd','#ede0c4','#f8eed9']});
@@ -879,12 +882,13 @@ function give(k,n){ items[k]=Math.max(0,have(k)+n); dirtySave=true; }
 const EXPAND={c:20,need:{dirt:6,stone:4}};
 const DIGB={[GRS]:{h:1,it:'dirt'},[DRT]:{h:1,it:'dirt'},[FLD]:{h:1,it:'dirt'},[FRM]:{h:1,it:'dirt'},[PTH]:{h:1,it:'dirt'},[SAN]:{h:1,it:'sand'},[SNW]:{h:1,it:null},[MOS]:{h:2,it:'stone'},[SST]:{h:2,it:'sand'},[WAL]:{h:2,it:'stone'},[ROF]:{h:2,it:'wood'},[WIN]:{h:1,it:null}};
 /* things that are never dug, and must not be left floating: nothing may be dug out from under them */
-const NODIG=new Set([BAR,FRG,BLN,BLD,CHS,CHO,SCH,SUN,SUL,SDR,WTR,GAT,GTO]);
-const MATB={dirt:{n:'Khối đất',b:DRT,item:'dirt',c:1},sand:{n:'Khối cát',b:SAN,item:'sand',c:1},stone:{n:'Khối đá',b:STN,item:'stone',c:1},expand:{n:'Mở rộng đảo',b:GRS,item:'dirt',c:EXPAND.c,exp:1},plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},gate:{n:'Cổng hàng rào',b:GAT,item:'wood',c:6},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6}}, HOE_COST=5, GRASS_COST=2;
+const NODIG=new Set([XMS,BAR,FRG,BLN,BLD,CHS,CHO,SCH,SUN,SUL,SDR,WTR,GAT,GTO]);
+const MATB={dirt:{n:'Khối đất',b:DRT,item:'dirt',c:1},sand:{n:'Khối cát',b:SAN,item:'sand',c:1},stone:{n:'Khối đá',b:STN,item:'stone',c:1},expand:{n:'Mở rộng đảo',b:GRS,item:'dirt',c:EXPAND.c,exp:1},plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},gate:{n:'Cổng hàng rào',b:GAT,item:'wood',c:6},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6},ffl:{n:'Đèn đom đóm',b:FFL,item:'firefly',c:2},xmas:{n:'Cây thông Noel',b:XMS,item:'xmastree',c:0,xmas:1}}, HOE_COST=5, GRASS_COST=2;
 const homeDist=(x,z)=>Math.hypot(x+.5-HOME[0],z+.5-HOME[1]);
 function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(t.fo){ const f=forage.get(i); return f && mode==='work' ? {v:'Hái '+ITEM[f.k].n,tool:'hand'} : null; }
   if(id===GAT||id===GTO) return gateInfo(t);
+  if(id===XMS) return mode==='dig' ? {v:'Cây thông Noel',bad:'Cây thông không đập được. Chuyển sang Làm việc để dời chỗ hoặc cất vào túi.'} : {v:'Cây thông Noel · dời chỗ hoặc cất vào túi',tool:'hand'};
   if(mode==='dig') return digInfo(t);
   if(mode==='hoe'){
     if(id===DRT && get(t.x,t.y+1,t.z)===AIR) return {v:`Gieo cỏ · ${GRASS_COST} lá`,tool:'hoe'};
@@ -907,7 +911,7 @@ function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(BPARTS.has(id)) return wallInfo(t);
   if(id===WTR && inPond(t.x,t.z)) return pondInfo();
   if(id===WTR){ const tf=fishTime(); return (have('bait')<1 ? {v:'Câu cá',bad:'Hết mồi câu. Mua ở sạp của Pip.'} : {v:`Câu cá · còn ${have('bait')} mồi`+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}); }
-  if(id===BAR) return {v:'Gặp Pip · mua bán',tool:null};
+  if(id===BAR) return pipOpen() ? {v:'Gặp Pip · mua bán',tool:null} : {v:'Sạp của Pip',bad:`Pip đi ngủ rồi. Sạp mở lại lúc 6 giờ sáng (bây giờ ${hhmm()}).`};
   if(id===BLD) return bldInfo(t);
   if(id===SCH) return {v:'Mở rương nhỏ bí mật',tool:'hand'};
   if(id===SUN) return {v:'Chạm vào đá mặt trời',tool:'hand'};
@@ -950,6 +954,7 @@ function doAction(first,tg){
   if(fish){ if(first) reel(); return; }
   if(mode==='build' && placingBld){ if(first) placeHere(); return; }
   if(mode==='build'){ const c=tg ? ((tg.nx||tg.ny||tg.nz) ? [tg.x+tg.nx,tg.y+tg.ny,tg.z+tg.nz] : null) : placeAt; doBuild(c,first); return; }
+  if(mode==='work'){ const ff=nearFly(); if(ff){ if(first) catchFly(ff); return; } }
   if(mode==='work'){ const ta=tg ? (animalNearPoint(tg.x+.5,tg.z+.5) || (info(tg) ? null : AT)) : AT; if(ta) return animalAct(ta,first); }
   const t=tg||target; if(!t){ if(first) swing(mode==='hoe'?'hoe':null); return; }
   const inf=info(t); if(!inf) return;
@@ -958,6 +963,7 @@ function doAction(first,tg){
   faceTo(t); const id=t.id, i=I(t.x,t.y,t.z);
   if(t.fo){ if(first) pickForage(i,t); return; }
   if(id===GAT||id===GTO) return gateAct(t,first);
+  if(id===XMS){ if(first) openXmas(t); return; }
   if(mode==='dig') return digAct(t,first);
   if(mode==='hoe' && id===DRT){ if(!first) return; if(coins<GRASS_COST){ toast(`Không đủ lá để gieo cỏ (${GRASS_COST} lá một ô).`,3000); sfx('err'); return; } coins-=GRASS_COST; hud(); float('−'+GRASS_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,GRS); swing('plant'); sfx('grass_sow'); burst(t.x+.5,t.y+1,t.z+.5,GRASS,6); return; }
   if(mode==='hoe'){ if(id===GRS){ if(coins<HOE_COST){ if(first){ toast(`Không đủ lá để cuốc ruộng (${HOE_COST} lá một ô).`,3000); sfx('err'); } return; } coins-=HOE_COST; hud(); float('−'+HOE_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
@@ -997,6 +1003,7 @@ function mine(t){ const d=BL[t.id], m=d.mine; swing('pick'); sfx(t.id===CRY||t.i
   if(t.id===CRK && ![...Array(9)].some((_,k)=>get(W.temple.x-5,W.temple.y+1+(k%3),W.temple.z-1+Math.floor(k/3))===CRK)) toast('Cửa đá nứt đã mở! Bên trong đền tối lắm, '+pcName()+' sẽ thắp đèn lồng.',4500); }
 function doBuild(c,first){ const M=MATB[mat];
   if(M.exp) return first && expandAt(c);
+  if(M.xmas) return first && placeXmas(c);
   if(have(M.item)<1){ if(first){ toast(`Hết ${ITEM[M.item].n} để làm ${M.n}. ${M.item==='wood'?'Chặt cây':M.item==='stone'?'Đập đá':M.item==='crystal'?'Đào pha lê trong hang':'Dùng chế độ Đào (phím 4)'} để có thêm.`,3600); sfx('err'); } return; }
   if(!c && first && pillarOK()){ if(coins<M.c){ toast(`Không đủ lá để đặt ${M.n}.`,3000); sfx('err'); return; } const x=Math.floor(P.x), z=Math.floor(P.z), y=Math.round(P.y);
     P.y=y+1; P.visY=P.y; P.vy=0; coins-=M.c; hud(); give(M.item,-1); setB(x,y,z,M.b); swing('hammer'); sfx('place'); return; }
@@ -1022,7 +1029,7 @@ function expandAt(c){ const e=expandInfo(c); if(!e.ok){ toast(e.why,3200); sfx('
   swing('hammer'); sfx('island_grow'); burst(c[0]+.5,e.top+1,c[2]+.5,GRASS,10); float('Đảo rộng thêm 1 ô!',V1.set(c[0]+.5,e.top+1.6,c[2]+.5),'gold'); gainXP('mine',3); }
 /* dig mode: break (almost) anything, one block at a time */
 /* blocks dug in Dig mode since the last fall: falling off the island fills every hole back in */
-const digLog=new Map(), NATSTONE=new Set([RCK,STN,DRK,RS1,RS2,RS3,MOS,SST]), PLACED=new Set([PLK,BRK,LMP,FNC]);  // ores come back as plain stone, placed blocks don't come back
+const digLog=new Map(), NATSTONE=new Set([RCK,STN,DRK,RS1,RS2,RS3,MOS,SST]), PLACED=new Set([PLK,BRK,LMP,FNC,FFL]);  // ores come back as plain stone, placed blocks don't come back
 function refillHoles(){ let n=0; for(const [i,id] of digLog){ if(vox[i]!==AIR) continue; const [x,y,z]=XYZ(i); const r=id===FRM||id===FLD?GRS:DIGB[id]||NATSTONE.has(id)?id:BL[id].mine&&BL[id].mine.item&&BL[id].mine.item!=='stone'&&!PLACED.has(id)?STN:null; if(r==null) continue; setB(x,y,z,r); n++; } digLog.clear(); return n; }
 function digInfo(t){ if(t.fo) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(BPARTS.has(id)) return wallInfo(t);
@@ -1293,16 +1300,17 @@ const WITHER=2*3600*1000;
 const ITEM={
   wheat:{n:'Lúa mì',p:7,c:'#e2b93b',g:0}, corn:{n:'Ngô',p:11,c:'#f2c94c',g:0}, carrot:{n:'Cà rốt',p:16,c:'#f08a2c',g:0}, soy:{n:'Đậu nành',p:20,c:'#9bc45a',g:0}, tomato:{n:'Cà chua',p:24,c:'#e2483a',g:0}, pumpkin:{n:'Bí ngô',p:28,c:'#ef8a2b',g:0}, straw:{n:'Dâu tây',p:36,c:'#e8453c',g:0}, apple:{n:'Táo',p:22,c:'#d93a3a',g:0},
   wood:{n:'Gỗ',p:2,c:'#a8743f',g:1}, stone:{n:'Đá',p:1,c:'#a5a6ab',g:1}, copper:{n:'Quặng đồng',p:8,c:'#d08a5c',g:1}, iron:{n:'Quặng sắt',p:16,c:'#d8bda8',g:1}, crystal:{n:'Pha lê',p:40,c:'#7fe3f0',g:1}, gold:{n:'Quặng vàng',p:30,c:'#f2c94c',g:1}, dirt:{n:'Đất',p:0,c:'#8b5e3c',g:1,ns:1}, sand:{n:'Cát',p:0,c:'#f0dca0',g:1,ns:1},
-  bait:{n:'Mồi câu',p:1,c:'#b87a5a',g:2,ns:1}, perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, tilapia:{n:'Cá rô phi',p:11,c:'#7f9bb0',g:2}, shrimp:{n:'Tôm càng',p:17,c:'#e9845e',g:2}, catfish:{n:'Cá trê',p:20,c:'#6b6356',g:2}, koi:{n:'Cá koi',p:85,c:'#f26b3a',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
+  bait:{n:'Mồi câu',p:1,c:'#b87a5a',g:2,ns:1}, perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, tilapia:{n:'Cá rô phi',p:11,c:'#7f9bb0',g:2}, shrimp:{n:'Tôm càng',p:17,c:'#e9845e',g:2}, catfish:{n:'Cá trê',p:20,c:'#6b6356',g:2}, koi:{n:'Cá koi',p:85,c:'#f26b3a',g:2}, lanternfish:{n:'Cá đèn lồng',p:70,c:'#ffcf5a',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
   boot:{n:'Chiếc ủng cũ',p:1,c:'#6b5240',g:3}, coin:{n:'Đồng xu cổ',p:30,c:'#d9b44a',g:3}, vase:{n:'Bình gốm cổ',p:65,c:'#c97a52',g:3}, gem:{n:'Ngọc lục bảo',p:140,c:'#3fbf7f',g:3}, fossil:{n:'Hóa thạch',p:50,c:'#efe4cc',g:3},
-  starflower:{n:'Hoa sao',p:18,c:'#ffe27a',g:4}, goldshroom:{n:'Nấm vàng',p:24,c:'#f2c14e',g:4}, jfruit:{n:'Quả rừng',p:16,c:'#c2185b',g:4}, snowflower:{n:'Hoa tuyết',p:30,c:'#dfe9f0',g:4}, pearl:{n:'Ngọc trai',p:45,c:'#f3d9e2',g:4}, dates:{n:'Quả chà là',p:14,c:'#b5652d',g:4}, dflower:{n:'Hoa sa mạc',p:22,c:'#e8559a',g:4},
+  starflower:{n:'Hoa sao',p:18,c:'#ffe27a',g:4}, goldshroom:{n:'Nấm vàng',p:24,c:'#f2c14e',g:4}, jfruit:{n:'Quả rừng',p:16,c:'#c2185b',g:4}, snowflower:{n:'Hoa tuyết',p:30,c:'#dfe9f0',g:4}, pearl:{n:'Ngọc trai',p:45,c:'#f3d9e2',g:4}, firefly:{n:'Đom đóm',p:5,c:'#dff28a',g:4}, dates:{n:'Quả chà là',p:14,c:'#b5652d',g:4}, dflower:{n:'Hoa sa mạc',p:22,c:'#e8559a',g:4},
   feed:{n:'Thức ăn chăn nuôi',p:1,c:'#c9a45c',g:5}, egg:{n:'Trứng gà',p:10,c:'#f3e0bd',g:5}, duckegg:{n:'Trứng vịt',p:16,c:'#cfe6d2',g:5}, wool:{n:'Len cừu',p:30,c:'#f1eee6',g:5}, milk:{n:'Sữa bò',p:44,c:'#dfeaf7',g:5}, truffle:{n:'Nấm cục',p:60,c:'#7a5a44',g:5},
   bread:{n:'Bánh mì',p:48,c:'#d9a05b',g:6}, popcorn:{n:'Bỏng ngô',p:34,c:'#fff1b8',g:6}, tofu:{n:'Đậu phụ',p:55,c:'#f4efdc',g:6}, carrotcake:{n:'Bánh cà rốt',p:70,c:'#e89a4e',g:6}, sauce:{n:'Sốt cà chua',p:105,c:'#c8352b',g:6},
   juice:{n:'Nước táo',p:95,c:'#f2b84b',g:6}, jam:{n:'Mứt dâu',p:140,c:'#b8233a',g:6}, cloth:{n:'Vải len',p:85,c:'#c9d6f0',g:6}, cheese:{n:'Phô mai',p:120,c:'#f6d35a',g:6}, pie:{n:'Bánh bí ngô',p:165,c:'#d9792b',g:6}};
 /* seeds and fish fry are bought into the bag first, then sown / stocked whenever you like */
 for(const k of ['perch','tilapia','carp','shrimp','catfish','goldfish','koi']) ITEM['f_'+k]={n:'Giống '+ITEM[k].n.toLowerCase(),p:0,c:ITEM[k].c,g:7,ns:1};
 for(const c in CROP) ITEM['s_'+c]={n:'Hạt '+CROP[c].n.toLowerCase(),p:0,c:ITEM[c].c,g:7,ns:1};
-const ORDER=Object.keys(ITEM), GROUPS=['Nông sản','Gỗ và khoáng','Cá','Đồ cổ và đồ nhặt được','Đồ hái lượm','Chăn nuôi','Thành phẩm','Hạt giống và cá giống'];
+ITEM.xmastree={n:'Cây thông Noel',p:0,c:'#2f7d46',g:8,ns:1};
+const ORDER=Object.keys(ITEM), GROUPS=['Nông sản','Gỗ và khoáng','Cá','Đồ cổ và đồ nhặt được','Đồ hái lượm','Chăn nuôi','Thành phẩm','Hạt giống và cá giống','Đồ trang trí'];
 const seedCost=c=>Math.max(1,Math.round(CROP[c].cost*(level('farm')>=5?.7:1)));
 function fmtLeft(ms){ const s=Math.max(1,Math.ceil(ms/clk.speed/1000)), m=Math.floor(s/60), h=Math.floor(m/60); return h ? h+' giờ '+String(m%60).padStart(2,'0')+' phút' : m ? m+':'+String(s%60).padStart(2,'0') : s+' giây'; }
 function fmtDur(t){ const s=Math.max(1,Math.round(t/clk.speed)); if(s<60) return s+' giây'; const m=Math.floor(s/60), r=s%60; return r ? m+' phút '+r+' giây' : m+' phút'; }
@@ -1375,8 +1383,13 @@ function buildStall(){ const s=STALL, g=stallG; g.position.set(s.x+1.5,s.y,s.z+1
   vb(g,1.5,.42,.08,'#f6e7c1',0,2.78,-.88); vb(g,.26,.26,.04,'#f2b51e',0,2.78,-.82);
   for(const [x,c] of [[-.65,'#f08a2c'],[.55,'#e8453c']]){ vb(g,.6,.22,.42,'#a0703f',x,.99,.35); for(let q=0;q<5;q++) vb(g,.13,.12,.13,c,x+(q%3-1)*.17,1.14+(q>2?.08:0),.35+(q>2?0:(q%2?.09:-.09))); }
   vb(g,.5,.5,.5,'#a0703f',1.05,.25,-.55); vb(g,.4,.14,.4,'#f2c94c',1.05,.55,-.55);
-  pip=makePip(); pip.position.set(-.2,.04,-.35); g.add(pip); }
-function tickPip(){ if(!pip) return; const hp=clock-pipHappy, hop=hp<1.2?Math.abs(Math.sin(hp*9))*.18:0; pip.position.y=.04+hop+(reduce?0:Math.sin(clock*2)*.015);
+  pip=makePip(); pip.position.set(-.2,.04,-.35); g.add(pip);
+  /* closed at night: a sleepy sign hangs over the counter */
+  closedSign=new T.Group(); vb(closedSign,1.1,.42,.06,'#5b3a26',0,0,0); vb(closedSign,.9,.28,.02,'#f4e3c0',0,0,.04); for(const [x,s] of [[-.2,.12],[.05,.09],[.25,.07]]) vb(closedSign,s,s,.03,'#4a6fb0',x,.02,.06);
+  closedSign.position.set(0,1.5,.8); closedSign.visible=false; g.add(closedSign); }
+let closedSign=null;
+const pipOpen=()=>{ const h=gameHour(); return h>=6 && h<20; };
+function tickPip(){ if(!pip) return; const op=pipOpen(); pip.visible=op; if(closedSign) closedSign.visible=!op; if(!op) return; const hp=clock-pipHappy, hop=hp<1.2?Math.abs(Math.sin(hp*9))*.18:0; pip.position.y=.04+hop+(reduce?0:Math.sin(clock*2)*.015);
   pip.userData.tail.rotation.y=Math.sin(clock*2.4)*.35; pip.userData.head.rotation.y=Math.sin(clock*.7)*.3; }
 const STALL_T=600, WANT=['wheat','corn','carrot','soy','tomato','pumpkin','straw','apple','wood','copper','iron','perch','carp','salmon','goldshroom','pearl','dates','egg','duckegg','wool','milk','bread','cheese','jam','juice','cloth','pie'];
 const stallPer=()=>Math.floor(now()/(STALL_T*1000));
@@ -1415,12 +1428,13 @@ function reel(){ if(fish.state==='bite') catchFish(); else { toast('Chưa có c�
 function fishTime(){ const h=gameHour(); return h>=5 && h<11 ? 'dawnfish' : (h>=18 || h<5) ? 'moonfish' : null; }
 function catchFish(){ const L=level('fish'), R=tools.rod, tf=fishTime();
   const tbl = island==='desert' ? [['oasisfish',30],['carp',22],['perch',14],['boot',Math.max(1,5-R)],['vase',3]] : [['perch',40],['carp',30],['salmon',(fish.river?24:9)+L*2+R*2],['boot',Math.max(1,7-R*2)],['vase',2]];
-  if(R>=2 || L>=3) tbl.push(['goldfish',5+L*2+R*2]); if(R>=3) tbl.push(['starfish',2+L]); if(tf) tbl.push([tf,14+R*2]);
+  if(R>=2 || L>=3) tbl.push(['goldfish',5+L*2+R*2]); if(R>=3) tbl.push(['starfish',2+L]); if(tf) tbl.push([tf,14+R*2]); if(island!=='desert' && (gameHour()>=20 || gameHour()<4)) tbl.push(['lanternfish',6+R*2+L]);
   let sum=0; for(const e of tbl) sum+=e[1]; let r=Math.random()*sum, k=tbl[0][0]; for(const [n,w] of tbl){ if((r-=w)<0){ k=n; break; } }
-  give(k,1); const x={perch:4,carp:5,salmon:8,goldfish:14,starfish:25,boot:1,vase:6,dawnfish:12,moonfish:12,oasisfish:8}[k]||4; gainXP('fish',x); sfx('catch'); swing('rod');
+  give(k,1); const x={perch:4,carp:5,salmon:8,goldfish:14,starfish:25,boot:1,vase:6,dawnfish:12,moonfish:12,lanternfish:18,oasisfish:8}[k]||4; gainXP('fish',x); sfx('catch'); swing('rod');
   burst(fish.x,fish.y+.2,fish.z,['#bdeef3','#ffffff',ITEM[k].c],10,3); float('+1 '+ITEM[k].n,V1.set(fish.x,fish.y+1,fish.z),k==='starfish'||k==='goldfish'?'gold':null);
   if(k==='boot') toast('Câu được… một chiếc ủng cũ. Thôi thì cũng là kỷ niệm!'); else if(k==='starfish'||k==='goldfish') toast(`Tuyệt vời! ${ITEM[k].n} hiếm lắm đó!`,4000);
-  else if(k==='dawnfish') toast('Cá hồng bình minh! Loài này chỉ cắn câu buổi sáng (5 giờ tới 11 giờ).',4500); else if(k==='moonfish') toast('Cá trăng! Loài này chỉ cắn câu buổi tối (18 giờ tới 5 giờ sáng).',4500); }
+  else if(k==='dawnfish') toast('Cá hồng bình minh! Loài này chỉ cắn câu buổi sáng (5 giờ tới 11 giờ).',4500); else if(k==='moonfish') toast('Cá trăng! Loài này chỉ cắn câu buổi tối (18 giờ tới 5 giờ sáng).',4500);
+  else if(k==='lanternfish') toast('Cá đèn lồng! Thân nó phát sáng, chỉ cắn câu lúc nửa đêm (20 giờ tới 4 giờ sáng).',4500); }
 const RODTIP=new T.Vector3();
 function tickFish(dt){ if(!fish) return; fish.t+=dt;
   if(Math.hypot(P.x-fish.px,P.z-fish.pz)>.7 || mode!=='work'){ cancelFish(); return; }
@@ -1489,6 +1503,8 @@ const SOUND_LIST=[
   ['harvest_low','Làm việc','Thu hoạch cây thấp (lúa mì, cà rốt, đậu nành, bí, dâu)',{len:'0,3–0,6 giây'}],
   ['wither','Làm việc','Thu dọn cây héo',{len:'0,3–0,6 giây'}],
   ['forage','Làm việc','Hái hoa, nấm, quả dại',{len:'0,2–0,4 giây'}],
+  ['firefly_catch','Làm việc','Bắt được một con đom đóm',{len:'0,3–0,6 giây'}],
+  ['xmas_place','Làm việc','Đặt cây thông Noel xuống',{len:'1–2 giây'}],
   ['place','Làm việc','Đặt một khối ở chế độ Xây',{len:'0,1–0,2 giây'}],
   ['dig_soil','Đào và mở rộng','Đào một khối đất hoặc cỏ (chế độ Đào)',{v:3,len:'0,2–0,4 giây'}],
   ['dig_sand','Đào và mở rộng','Đào một khối cát',{v:2,len:'0,2–0,4 giây'}],
@@ -1508,6 +1524,7 @@ const SOUND_LIST=[
   ['quack','Chăn nuôi','Tiếng vịt',{v:3,len:'0,3–0,8 giây'}],
   ['baa','Chăn nuôi','Tiếng cừu',{v:3,len:'0,5–1 giây'}],
   ['moo','Chăn nuôi','Tiếng bò',{v:3,len:'0,8–1,5 giây'}],
+  ['owl','Chăn nuôi','Tiếng cú mèo kêu trên ngọn cây ban đêm',{v:3,len:'0,8–1,5 giây'}],
   ['oink','Chăn nuôi','Tiếng heo',{v:3,len:'0,3–0,8 giây'}],
   ['gate_open','Công trình','Mở cổng hàng rào',{len:'0,3–0,8 giây'}],
   ['gate_close','Công trình','Đóng cổng hàng rào',{len:'0,3–0,8 giây'}],
@@ -1551,7 +1568,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={firefly_catch:'forage',xmas_place:'build_done',rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants
@@ -1656,7 +1673,7 @@ function tone(f,t,d,type,v,dest,wet){ const o=ac.createOscillator(), g=ac.create
 function chimes(){ if(!ac || !opt.music || opt.muted || document.hidden || wind.on || curRegion!==1) return; const t=ac.currentTime; if(t<chimeAt) return;
   const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const f=PENTA[3+Math.floor(Math.random()*7)]; if(hasSnd('chime')) setTimeout(()=>playSnd('chime',.35,f/293.66,(Math.random()-.5)*.8,.6,musicG),50+i*240); else tone(f,t+.05+i*.24,1.6,'sine',.04,musicG,.6); } chimeAt=t+2+Math.random()*3; }
 const STONY=new Set([STN,RCK,DRK,MOS,BRK,CPR,IRN,CRY,CRK,SNW]);
-const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','oink','thunder','jump','land','step']);
+const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','oink','thunder','owl','jump','land','step']);
 const STEP_OF=t=>P.water?'step_water':t===GRS?'step_grass':t===SAN?'step_sand':t===SNW?'step_snow':(t===PLK||t===BPK)?'step_wood':(t===PTH||t===DRT||t===FRM||t===FLD)?'step_dirt':'step_stone';
 function sfx(k,arg){ if(!ac || opt.muted) return;
   if(k==='step'){ const sk=STEP_OF(arg); if(hasSnd(sk)){ playSnd(sk,.45); return; } }
@@ -1687,6 +1704,7 @@ function sfx(k,arg){ if(!ac || opt.muted) return;
     case 'baa':{ const o=tone(330,t,.55,'sawtooth',.045,null,.3); o.frequency.linearRampToValueAtTime(290,t+.5); tone(335,t,.55,'sine',.03,null,.3); break; }
     case 'oink':[0,.16].forEach(d=>{ const o=tone(260,t+d,.12,'sawtooth',.05,null,.15); o.frequency.exponentialRampToValueAtTime(180,t+d+.1); nz(t+d,.1,'bandpass',500,2,.06,.1); }); break;
     case 'thunder':{ const b=nz(t,2.6,'lowpass',260,0,.5,.4); b.frequency.exponentialRampToValueAtTime(70,t+2.4); nz(t,.25,'bandpass',900,.7,.25,.3); break; }
+    case 'owl':[0,.32].forEach((d,i)=>{ const o=tone(i?380:430,t+d,.28,'sine',.06,null,.5); o.frequency.exponentialRampToValueAtTime(i?350:400,t+d+.25); }); break;
     case 'moo':{ const o=tone(135,t,.9,'sawtooth',.06,null,.35); o.frequency.exponentialRampToValueAtTime(100,t+.8); tone(270,t,.8,'sine',.025,null,.35); break; }
     case 'jump':{ const o=tone(330,t,.12,'sine',.06); o.frequency.exponentialRampToValueAtTime(560,t+.1); break; }
     case 'land':{ const o=tone(130,t,.14,'sine',.18); o.frequency.exponentialRampToValueAtTime(60,t+.12); break; }
@@ -2459,6 +2477,79 @@ function tickSky(dt){
   const hud=hhmm()+'|'+k+'|'+(f>.3)+'|'+dayNum(); if(hud!==skyHud){ skyHud=hud; clockEl.textContent=hhmm(); wxIco.textContent=f>.3?WEATHER[k].ico:WEATHER[k].nico; wxEl.textContent=`Ngày ${dayNum()} · ${f>.3||!WEATHER[k].nn?WEATHER[k].n:WEATHER[k].nn}`; } }
 function skySave(){ return {e:skyEpoch,k:wx.k,u:wx.until}; }
 function skyLoad(d){ if(d && Number.isFinite(+d.e)){ skyEpoch=+d.e; if(WEATHER[d.k]) wx={k:d.k,until:Math.min(+d.u||0,Date.now()+10*60e3)}; } }
+/* ================= night life: fireflies, owls · and the Christmas tree ================= */
+/* ---------- fireflies: drift above the grass at night, walk up and catch them ---------- */
+const FLY_N=opt.light?10:16, flies=[], flyMat=new T.MeshBasicMaterial({color:0xe8ff8a,transparent:true,opacity:1,depthWrite:false,blending:T.AdditiveBlending});
+const FLYG=new T.SphereGeometry(.09,6,4), haloMat=new T.MeshBasicMaterial({color:0xd9ff6a,transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending}), HALOG=new T.SphereGeometry(.32,8,6);
+let flyShown=0, flyCaught=0;
+function spawnFly(f){ for(let k=0;k<12;k++){ const a=Math.random()*6.283, r=4+Math.random()*12, x=Math.floor(P.x+Math.cos(a)*r), z=Math.floor(P.z+Math.sin(a)*r); if(x<1||z<1||x>=SX-1||z>=SZ-1) continue;
+    const c=C(x,z), y=topH[c]; if(y<0 || vox[I(x,y,z)]!==GRS || Math.abs(y-P.y)>6) continue;
+    f.hx=x+.5; f.hz=z+.5; f.hy=y+1.3+Math.random()*1.1; f.ph=Math.random()*6.28; f.sp=.5+Math.random()*.6; f.g.visible=true; f.on=1; f.life=20+Math.random()*30; return; } f.g.visible=false; f.on=0; }
+for(let i=0;i<FLY_N;i++){ const g=new T.Group(); g.add(new T.Mesh(FLYG,flyMat),new T.Mesh(HALOG,haloMat)); g.visible=false; scene.add(g); flies.push({g,on:0,x:0,y:0,z:0,life:0}); }
+function nearFly(){ if(!flyShown) return null; let best=null, bd=1.5; for(const f of flies){ if(!f.on) continue; const d=Math.hypot(f.x-P.x,f.z-P.z), dy=f.y-(P.y+1); if(d<bd && dy>-1 && dy<2.2){ bd=d; best=f; } } return best; }
+function catchFly(f){ f.on=0; f.g.visible=false; give('firefly',1); swing('pickup'); sfx('firefly_catch'); burst(f.x,f.y,f.z,['#e8ff8a','#ffffff'],6,1); float('+1 Đom đóm',V1.set(f.x,f.y+.6,f.z));
+  if(++flyCaught===1) toast('Bắt được đom đóm! Vào chế độ Xây, chọn "Đèn đom đóm" để làm đèn sáng ban đêm (1 đom đóm + 2 lá).',5200); dirtySave=true; }
+function tickFlies(dt,want){ flyShown=0; const blink=.55+.45*Math.sin(clock*3.1);
+  flyMat.opacity=.5+.5*blink; haloMat.opacity=.12+.14*blink;
+  for(const f of flies){ if(!f.on){ if(want && Math.random()<dt*.6) spawnFly(f); continue; }
+    f.life-=dt; if(!want || f.life<=0 || Math.hypot(f.hx-P.x,f.hz-P.z)>24){ f.on=0; f.g.visible=false; continue; }
+    f.ph+=dt*f.sp; f.x=f.hx+Math.sin(f.ph*1.3)*1.2; f.z=f.hz+Math.cos(f.ph)*1.2; f.y=f.hy+Math.sin(f.ph*2.1)*.35; f.g.position.set(f.x,f.y,f.z); flyShown++; } }
+
+/* ---------- owls: sit on tree tops near the house at night and hoot now and then ---------- */
+const owls=[]; let owlT=8;
+function makeOwl(){ const g=new T.Group(), head=new T.Group(); vb(g,.34,.4,.3,'#7a5a3e',0,.2,0); vb(g,.26,.24,.04,'#d9c3a0',0,.2,.15);
+  for(const s of [-1,1]) vb(g,.06,.26,.24,'#62472f',s*.19,.22,-.01);
+  head.position.set(0,.5,0); g.add(head); vb(head,.32,.26,.28,'#7a5a3e',0,0,0); vb(head,.26,.18,.04,'#e6d3b0',0,0,.14); for(const s of [-1,1]){ vb(head,.06,.1,.06,'#5a3f28',s*.11,.17,-.02);
+    const e=new T.Mesh(BOXG,new T.MeshBasicMaterial({color:0xffd23e})); e.scale.set(.07,.07,.03); e.position.set(s*.065,.02,.165); head.add(e); }
+  vb(head,.04,.05,.04,'#e0a030',0,-.06,.17); g.userData.head=head; g.scale.setScalar(.9); return g; }
+function placeOwls(){ owls.forEach(o=>scene.remove(o.g)); owls.length=0; if(island!=='home') return;
+  const cand=W.trees.map((tr,id)=>({tr,id})).filter(({tr})=>Math.hypot(tr.x-HOME[0],tr.z-HOME[1])<34);
+  for(let k=0;k<3 && cand.length;k++){ const {tr,id}=cand.splice(Math.floor(hash(k,7,9)*cand.length),1)[0]; let top=-1, tx=tr.x, tz=tr.z;
+    for(let q=0;q<tr.cells.length;q+=2){ const [x,y,z]=XYZ(tr.cells[q]); if(y>top){ top=y; tx=x; tz=z; } }
+    const g=makeOwl(); g.position.set(tx+.5,top+1,tz+.5); g.visible=false; scene.add(g); owls.push({g,id,top,cell:I(tx,top,tz),ph:Math.random()*6}); } }
+function tickOwls(dt,night){ for(const o of owls){ const alive=vox[o.cell]!==AIR; o.g.visible=night && alive; if(!o.g.visible) continue;
+    o.ph+=dt; o.g.userData.head.rotation.y=Math.sin(o.ph*.4)>0.6?Math.sin(o.ph*2)*.9:Math.sin(o.ph*.4)*.5; o.g.rotation.y=Math.atan2(P.x-o.g.position.x,P.z-o.g.position.z)*.4; }
+  if(night && owls.length && (owlT-=dt)<=0){ owlT=9+Math.random()*14; const o=owls.find(o=>o.g.visible && Math.hypot(o.g.position.x-P.x,o.g.position.z-P.z)<22); if(o){ sfx('owl',panOf(o.g.position.x,o.g.position.z)); } } }
+let owlIsland='';
+
+/* ---------- Christmas tree: one solid column of invisible blocks under a model, about 3× as tall as you ---------- */
+let xmasList=[], xmasGift=false; const xmasVis=new Map(), xmasLights=[];
+const XLC=[0xff4a4a,0xffd447,0x5ad1ff,0x8bff6a].map(c=>new T.MeshBasicMaterial({color:c}));
+function makeXmas(){ const g=new T.Group(); vb(g,.42,1,.42,'#6b4a2e',0,.5,0);
+  const tiers=6; for(let i=0;i<tiers;i++){ const w=2.7-i*.42, y=1.05+i*.6, col=i%2?'#2f7d46':'#367f4c';
+    vb(g,w,.66,w,col,0,y,0,i%2?Math.PI/4:0); vb(g,w*.74,.08,w*.74,'#eef5f8',0,y+.36,0,i%2?Math.PI/4:0);
+    const n=Math.max(4,8-i); for(let q=0;q<n;q++){ const a=q/n*6.283+i*.5, r=w*.5;
+      const m=new T.Mesh(BOXG,XLC[(q+i)%4]); m.scale.setScalar(.15); m.position.set(Math.cos(a)*r*1.02,y-.22,Math.sin(a)*r*1.02); g.add(m); xmasLights.push(m);
+      if(q%2===0) vb(g,.16,.16,.16,['#d8342f','#f2c94c','#3f7fd8'][(q+i)%3],Math.cos(a+.4)*r*.82,y-.05,Math.sin(a+.4)*r*.82); } }
+  const starM=new T.MeshBasicMaterial({color:0xffe06a}); for(const r of [0,Math.PI/4]){ const s=new T.Mesh(BOXG,starM); s.scale.set(.42,.42,.1); s.position.y=1.05+tiers*.6+.12; s.rotation.set(0,0,r); g.add(s); g.userData.star=s; }
+  for(const [x,z,w,c,rb] of [[.75,.55,.42,'#d8342f','#f2c94c'],[-.7,.6,.34,'#3f7fd8','#ffffff'],[.1,-.85,.38,'#f2c94c','#d8342f']]){ vb(g,w,w*.8,w,c,x,w*.4,z); vb(g,w*1.02,w*.82,.07,rb,x,w*.4,z); vb(g,.07,w*.82,w*1.02,rb,x,w*.4,z); }
+  return g; }
+function xmasOK(c){ if(!c || !inB(c[0],c[1]+4,c[2])) return false; for(let dy=0;dy<5;dy++) if(get(c[0],c[1]+dy,c[2])!==AIR) return false;
+  if(!solidAt(c[0],c[1]-1,c[2])) return false; if(island==='home' && inRanch(c[0],c[2])) return false; if(Math.floor(P.x)===c[0] && Math.floor(P.z)===c[2] && P.y<c[1]+5 && P.y+1.65>c[1]) return false; return true; }
+function placeXmas(c){ if(have('xmastree')<1){ toast('Túi không có cây thông. Cất cây đang đặt vào túi trước, hoặc chờ dịp sau nhé.',3400); sfx('err'); return; }
+  if(!xmasOK(c)){ toast('Cần chỗ đất bằng, phía trên trống cao 5 ô.',3000); sfx('err'); return; }
+  for(let dy=0;dy<5;dy++) setB(c[0],c[1]+dy,c[2],XMS); give('xmastree',-1); xmasList.push({isl:island,x:c[0],y:c[1],z:c[2]});
+  swing('hammer'); sfx('xmas_place'); burst(c[0]+.5,c[1]+1,c[2]+.5,['#ffffff','#2f7d46','#ffd447'],14,2); toast('Đã dựng cây thông Noel! Bấm vào cây (chế độ Làm việc) để dời chỗ hoặc cất vào túi.',4200);
+  setMode('work'); dirtySave=true; }
+function xmasAt(t){ return xmasList.find(e=>e.isl===island && e.x===t.x && e.z===t.z && t.y>=e.y && t.y<e.y+5); }
+function packXmas(e){ for(let dy=0;dy<5;dy++) if(get(e.x,e.y+dy,e.z)===XMS) setB(e.x,e.y+dy,e.z,AIR); xmasList=xmasList.filter(q=>q!==e); give('xmastree',1); sfx('pack'); dirtySave=true; }
+function openXmas(t){ const e=xmasAt(t); if(!e) return; faceTo(t); openPanel('Cây thông Noel',b=>{
+  b.append(el('p',null,'Cây thông không đập thành từng khối được. Bạn có thể dời sang chỗ khác hoặc cất vào túi để đặt lại sau.'));
+  const r=el('div','row2'), mv=el('button','go','Dời chỗ'), st=el('button','go alt','Cất vào túi'); mv.type=st.type='button'; r.append(mv,st); b.append(r);
+  mv.addEventListener('click',()=>{ packXmas(e); closePanel(); setMode('build'); mat='xmas'; placingBld=null; hintKey=''; toast('Đang cầm cây thông. Quay mặt về chỗ trống rồi bấm Đặt.',3600); });
+  st.addEventListener('click',()=>{ packXmas(e); closePanel(); toast('Đã cất cây thông vào túi. Vào chế độ Xây, chọn "Cây thông Noel" để đặt lại.',3800); }); }); }
+function xmasLoad(d){ xmasList=Array.isArray(d)?d.filter(e=>e && ISLANDS[e.isl] && [e.x,e.y,e.z].every(Number.isFinite)).map(e=>({isl:e.isl,x:e.x|0,y:e.y|0,z:e.z|0})):[]; }
+function syncXmas(){ const want=new Set(xmasList.filter(e=>e.isl===island && get(e.x,e.y,e.z)===XMS).map(e=>e.x+','+e.y+','+e.z));
+  for(const [k,g] of xmasVis) if(!want.has(k)){ scene.remove(g); xmasVis.delete(k); }
+  for(const k of want) if(!xmasVis.has(k)){ const [x,y,z]=k.split(',').map(Number), g=makeXmas(); g.position.set(x+.5,y,z+.5); scene.add(g); xmasVis.set(k,g); } }
+function tickXmas(dt,night){ syncXmas(); if(!xmasVis.size) return; const k=Math.floor(clock*2.2);
+  XLC.forEach((m,i)=>{ const on=(k+i)%4!==0; m.color.setHex([0xff4a4a,0xffd447,0x5ad1ff,0x8bff6a][i]).multiplyScalar(on?(night?1.25:1):.35); });
+  for(const g of xmasVis.values()) if(g.userData.star) g.userData.star.rotation.y+=dt*.8; }
+
+function tickNight(dt){ const f=dayF(), night=f<.35;
+  if(owlIsland!==island+W.trees.length){ owlIsland=island+W.trees.length; placeOwls(); }
+  tickFlies(dt,night && !flight && under<.5 && wAmt.rain<.4 && island!=='desert'); tickOwls(dt,night && !flight); tickXmas(dt,night);
+  if(xmasGift && started){ xmasGift=false; setTimeout(()=>toast('Quà Giáng sinh: 1 cây thông Noel đã vào túi! Vào chế độ Xây, chọn "Cây thông Noel" để dựng.',6000),2500); } }
 
 /* ================= HUD: coins, hints, floating numbers, region banner ================= */
 const coinsEl=$('#coins'), hintEl=$('#hint'), chipEl=$('#chip'), toastEl=$('#toast'), bubEl=$('#bub'), panelEl=$('#panel'), pTitle=$('#pTitle'), pBody=$('#pBody'), veil=$('#veil'), actT=$('#actT');
@@ -2492,6 +2583,7 @@ function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   else if(mode==='build' && placingBld){ const h=buildHint(); txt=h.txt||'Quay mặt về chỗ muốn xây'; bad=h.bad; act=bld[placingBld].st===0?'Xây':'Đặt'; chip={c:BUILD[placingBld].c,t:`Công trình: ${BUILD[placingBld].n}`,fn:openMats}; }
   else if(mode==='build' && MATB[mat].exp){ const e=expandInfo(placeAt); txt=e.ok?`Mở rộng đảo · ${expandCost()}`:'Mở rộng đảo · '+e.why; bad=!e.ok && !!placeAt; act='Mở rộng'; chip={c:BL[GRS].top[0],t:`Mở rộng đảo · có ${have('dirt')} Đất, ${have('stone')} Đá`,fn:openMats}; }
   else if(mode==='build'){ const M=MATB[mat], pil=!placeAt && pillarOK(); txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:pil?`Kê ${M.n} dưới chân để leo lên · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act=pil?'Kê khối':'Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
+  else if(mode==='work' && nearFly()){ txt='Bắt đom đóm'; act='Bắt'; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
   else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n} × ${have('s_'+seed)}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
   else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc, hoặc cạnh đất trống để gieo cỏ'; act='Cuốc'; }
@@ -2502,6 +2594,8 @@ function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   actT.textContent=act.length>14?act.split(' ').slice(0,2).join(' '):act;
   chipEl.hidden=!chip; if(chip){ $('#chipDot').style.setProperty('--c',chip.c); $('#chipT').textContent=chip.t; chipEl.onclick=e=>{ if(e.target.closest('button')) chip.fn(); }; } }
 function paintHL(){ hl.visible=false; ghost.visible=false; if(!started || fish || AT) return;
+  const xm=mode==='build' && MATB[mat].xmas; ghost.scale.set(xm?2.6:1,xm?4.9:1,xm?2.6:1);
+  if(placeAt && xm){ ghost.position.set(placeAt[0]+.5,placeAt[1]+2.45,placeAt[2]+.5); ghost.material.color.set(xmasOK(placeAt)&&have('xmastree')>0?0xffffff:0xff6b5b); ghost.visible=true; return; }
   if(placeAt){ ghost.position.set(placeAt[0]+.5,placeAt[1]+.5,placeAt[2]+.5); ghost.material.color.set((MATB[mat].exp?expandInfo(placeAt).ok:have(MATB[mat].item)>0)?0xffffff:0xff6b5b); ghost.visible=true; return; }
   if(!target) return; const inf=info(target); if(!inf) return;
   hl.position.set(target.x+.5,target.y+.5,target.z+.5); hl.material.color.set(inf.bad?0xff6b5b:inf.wait?0xbfe3ff:0xffffff); hl.visible=true; }
@@ -2691,7 +2785,7 @@ $('#pClose').onclick=closePanel; veil.onclick=closePanel;
 
 /* ================= save / load (v2: one record per island) ================= */
 function serialize(){ return {v:2,island,opt:{light:opt.light,muted:opt.muted,music:opt.music},clk:{base:now(),real:Date.now(),speed:clk.speed},view:[+view.yawT.toFixed(3),+view.pitchT.toFixed(3),+view.distT.toFixed(2)],
-  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,sky:skySave(),seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
+  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,giftXmas:1,sky:skySave(),xmas:xmasList,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
 function saveNow(){ if(!started || flight) return; try{ localStorage.setItem(SKEY,JSON.stringify(serialize())); }catch(e){} dirtySave=false; }
 function applyGlobal(d){
   if(d.clk) clk={base:+d.clk.base||Date.now(),real:+d.clk.real||Date.now(),speed:clamp(+d.clk.speed||1,1,10)};
@@ -2699,7 +2793,8 @@ function applyGlobal(d){
   xp={}; if(d.xp) for(const k in d.xp) if(JOBS[k]) xp[k]=Math.max(0,+d.xp[k]||0);
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
   if(!d.gift42){ items.s_wheat=(items.s_wheat||0)+6; items.s_corn=(items.s_corn||0)+3; items.f_perch=(items.f_perch||0)+3; }  // v4.2: seeds now come from the bag, start everyone with a few
-  ranchLoad(d.ranch); bldLoad(d.build); skyLoad(d.sky);
+  ranchLoad(d.ranch); bldLoad(d.build); skyLoad(d.sky); xmasLoad(d.xmas);
+  if(!d.giftXmas){ items.xmastree=(items.xmastree||0)+1; xmasGift=true; }
   if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m' || d.pc.sex==='u')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
   if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build','dig'].includes(d.mode)) mode=d.mode;
   if(d.stall && Number.isFinite(+d.stall.per)) stallSt={per:+d.stall.per,got:Object.assign({},d.stall.got||{})};
@@ -2708,7 +2803,7 @@ function applyGlobal(d){
   else { isl=d.isl && typeof d.isl==='object' ? d.isl : {}; island=ISLANDS[d.island] ? d.island : 'home'; } }
 function placeFromSave(){ const p=(isl[island]||{}).p;
   if(Array.isArray(p) && p.length>=4 && p.every(Number.isFinite)){ Object.assign(P,{x:clamp(p[0],0,SX-1),y:p[1],z:clamp(p[2],0,SZ-1),face:p[3]}); if(boxHit(P.x,P.y,P.z,HW,PH) || P.y<0) respawnHome(); P.visY=P.y; } else respawnHome(); }
-function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); respawnHome(); P.face=Math.PI; }
+function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); give('xmastree',1); xmasGift=true; respawnHome(); P.face=Math.PI; }
 function welcomeBack(){ const ms=Date.now()-(+saved.saved||Date.now()); if(ms<60e3) return;
   const list=island==='home' ? [...farms.values()] : ((isl.home && isl.home.farms)||[]).map(f=>({c:f[1],at:f[2]})).filter(f=>CROP[f.c]);
   let ripe=0, dead=0; for(const f of list){ const st=cropStage(f); if(st===3) ripe++; else if(st===4) dead++; }
@@ -2740,7 +2835,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); tickNight(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }

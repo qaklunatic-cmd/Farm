@@ -70,6 +70,9 @@ const FNC=def(46,{name:'Hàng rào',opaque:false,invisible:1,top:['#dcae74','#d3
 /* fence gate: closed blocks the way, open lets you (and nothing else) walk through; both drawn with the gate model */
 const GAT=def(52,{name:'Cổng hàng rào',opaque:false,invisible:1,top:['#dcae74'],side:['#b9824f']});
 const GTO=def(53,{name:'Cổng hàng rào (mở)',opaque:false,invisible:1,solid:false,top:['#dcae74'],side:['#b9824f']});
+/* firefly lamp (glows) and the Christmas tree: an invisible solid column under a 3D model, moved or stored as a whole */
+const FFL=def(54,{name:'Đèn đom đóm',all:['#dff28a','#d4ec78','#e8f79e'],glow:1,mine:{hits:1,item:'firefly',xp:0,lvl:1,v:'Gỡ đèn đom đóm'}});
+const XMS=def(55,{name:'Cây thông Noel',opaque:false,invisible:1,top:['#2f7d46'],side:['#2f7d46']});
 const BLD=def(47,{name:'Công trình',opaque:false,invisible:1});
 /* walls, roof and floor of player buildings: own block types so they can be knocked down as a whole */
 const BWL=def(48,{name:'Tường công trình',all:['#f4e7cd','#ede0c4','#f8eed9']});

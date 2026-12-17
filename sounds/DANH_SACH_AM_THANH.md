@@ -1,6 +1,6 @@
 # Danh sách âm thanh của Little Island
 
-Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (105 âm thanh).
+Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (108 âm thanh).
 
 ## Cách cắm file
 
@@ -89,6 +89,8 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `harvest_low.mp3` | Thu hoạch cây thấp (lúa mì, cà rốt, đậu nành, bí, dâu) | 0,3–0,6 giây |  | Mượn âm tạm của `harvest` |
 | `wither.mp3` | Thu dọn cây héo | 0,3–0,6 giây |  | Mượn âm tạm của `dig` |
 | `forage.mp3` | Hái hoa, nấm, quả dại | 0,2–0,4 giây |  | Mượn âm tạm của `harvest` |
+| `firefly_catch.mp3` | Bắt được một con đom đóm | 0,3–0,6 giây |  | Mượn âm tạm của `forage` |
+| `xmas_place.mp3` | Đặt cây thông Noel xuống | 1–2 giây |  | Mượn âm tạm của `build_done` |
 | `place.mp3` | Đặt một khối ở chế độ Xây | 0,1–0,2 giây |  | Âm tổng hợp sẵn |
 
 ## Đào và mở rộng
@@ -131,6 +133,7 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `quack.mp3` | Tiếng vịt | 0,3–0,8 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `baa.mp3` | Tiếng cừu | 0,5–1 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `moo.mp3` | Tiếng bò | 0,8–1,5 giây | 3 biến thể | Âm tổng hợp sẵn |
+| `owl.mp3` | Tiếng cú mèo kêu trên ngọn cây ban đêm | 0,8–1,5 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `oink.mp3` | Tiếng heo | 0,3–0,8 giây | 3 biến thể | Âm tổng hợp sẵn |
 
 ## Công trình

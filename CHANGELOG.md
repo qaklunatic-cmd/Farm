@@ -2,6 +2,23 @@
 
 Bản mới nhất ở trên cùng.
 
+## v1.2 (18/12/2026): Đêm có ý nghĩa và cây thông Noel
+
+**Ban đêm**
+- **Pip đóng sạp từ 20 giờ tới 6 giờ sáng** (giờ trong game). Ban đêm Pip đi ngủ, trên quầy treo biển "zzz".
+- **Đom đóm** bay trên bãi cỏ ban đêm (trừ lúc mưa và trên Đảo Sa Mạc). Lại gần rồi bấm E để bắt.
+- **Đèn đom đóm**: khối mới trong chế độ Xây (1 đom đóm + 2 lá), tự phát sáng. Gỡ ra thì nhận lại đom đóm.
+- **Cú mèo** đậu trên ngọn cây quanh nhà, mắt vàng sáng, thỉnh thoảng kêu.
+- **Cá đèn lồng** (bán 70 lá): chỉ cắn câu lúc nửa đêm, từ 20 giờ tới 4 giờ sáng.
+
+**Cây thông Noel**
+- Mỗi người chơi được tặng 1 cây thông trong túi (nhóm mới "Đồ trang trí").
+- Cao khoảng 3 lần nhân vật, có đèn nhấp nháy (ban đêm sáng hơn), ngôi sao xoay trên đỉnh và hộp quà dưới gốc.
+- Đặt cây: vào chế độ Xây, chọn "Cây thông Noel", đứng trước chỗ đất trống cao 5 ô (không đặt trong chuồng trại được).
+- **Không đập thành từng khối được.** Bấm vào cây ở chế độ Làm việc để **Dời chỗ** hoặc **Cất vào túi**.
+
+**Âm thanh**: 3 chỗ cắm mới: `owl` (cú mèo), `firefly_catch` (bắt đom đóm), `xmas_place` (dựng cây thông).
+
 ## v1.1 (18/12/2026): Ngày đêm và thời tiết
 
 **Ngày và đêm**
