@@ -5,8 +5,8 @@ const CROP={wheat:{n:'Lúa mì',cost:3,t:180},corn:{n:'Ngô',cost:5,t:240,high:1
 const WITHER=2*3600*1000;
 const ITEM={
   wheat:{n:'Lúa mì',p:7,c:'#e2b93b',g:0}, corn:{n:'Ngô',p:11,c:'#f2c94c',g:0}, carrot:{n:'Cà rốt',p:16,c:'#f08a2c',g:0}, soy:{n:'Đậu nành',p:20,c:'#9bc45a',g:0}, tomato:{n:'Cà chua',p:24,c:'#e2483a',g:0}, pumpkin:{n:'Bí ngô',p:28,c:'#ef8a2b',g:0}, straw:{n:'Dâu tây',p:36,c:'#e8453c',g:0}, apple:{n:'Táo',p:22,c:'#d93a3a',g:0},
-  wood:{n:'Gỗ',p:2,c:'#a8743f',g:1}, stone:{n:'Đá',p:1,c:'#a5a6ab',g:1}, copper:{n:'Quặng đồng',p:8,c:'#d08a5c',g:1}, iron:{n:'Quặng sắt',p:16,c:'#d8bda8',g:1}, crystal:{n:'Pha lê',p:40,c:'#7fe3f0',g:1}, gold:{n:'Quặng vàng',p:30,c:'#f2c94c',g:1},
-  bait:{n:'Mồi câu',p:1,c:'#b87a5a',g:2}, perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
+  wood:{n:'Gỗ',p:2,c:'#a8743f',g:1}, stone:{n:'Đá',p:1,c:'#a5a6ab',g:1}, copper:{n:'Quặng đồng',p:8,c:'#d08a5c',g:1}, iron:{n:'Quặng sắt',p:16,c:'#d8bda8',g:1}, crystal:{n:'Pha lê',p:40,c:'#7fe3f0',g:1}, gold:{n:'Quặng vàng',p:30,c:'#f2c94c',g:1}, dirt:{n:'Đất',p:0,c:'#8b5e3c',g:1,ns:1}, sand:{n:'Cát',p:0,c:'#f0dca0',g:1,ns:1},
+  bait:{n:'Mồi câu',p:1,c:'#b87a5a',g:2,ns:1}, perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
   boot:{n:'Chiếc ủng cũ',p:1,c:'#6b5240',g:3}, coin:{n:'Đồng xu cổ',p:30,c:'#d9b44a',g:3}, vase:{n:'Bình gốm cổ',p:65,c:'#c97a52',g:3}, gem:{n:'Ngọc lục bảo',p:140,c:'#3fbf7f',g:3}, fossil:{n:'Hóa thạch',p:50,c:'#efe4cc',g:3},
   starflower:{n:'Hoa sao',p:18,c:'#ffe27a',g:4}, goldshroom:{n:'Nấm vàng',p:24,c:'#f2c14e',g:4}, jfruit:{n:'Quả rừng',p:16,c:'#c2185b',g:4}, snowflower:{n:'Hoa tuyết',p:30,c:'#dfe9f0',g:4}, pearl:{n:'Ngọc trai',p:45,c:'#f3d9e2',g:4}, dates:{n:'Quả chà là',p:14,c:'#b5652d',g:4}, dflower:{n:'Hoa sa mạc',p:22,c:'#e8559a',g:4},
   feed:{n:'Thức ăn chăn nuôi',p:1,c:'#c9a45c',g:5}, egg:{n:'Trứng gà',p:10,c:'#f3e0bd',g:5}, duckegg:{n:'Trứng vịt',p:16,c:'#cfe6d2',g:5}, wool:{n:'Len cừu',p:30,c:'#f1eee6',g:5}, milk:{n:'Sữa bò',p:44,c:'#dfeaf7',g:5},
@@ -197,6 +197,11 @@ const SOUND_LIST=[
   ['wither','Làm việc','Thu dọn cây héo',{len:'0,3–0,6 giây'}],
   ['forage','Làm việc','Hái hoa, nấm, quả dại',{len:'0,2–0,4 giây'}],
   ['place','Làm việc','Đặt một khối ở chế độ Xây',{len:'0,1–0,2 giây'}],
+  ['dig_soil','Đào và mở rộng','Đào một khối đất hoặc cỏ (chế độ Đào)',{v:3,len:'0,2–0,4 giây'}],
+  ['dig_sand','Đào và mở rộng','Đào một khối cát',{v:2,len:'0,2–0,4 giây'}],
+  ['grass_sow','Đào và mở rộng','Gieo cỏ lên đất trống',{len:'0,3–0,6 giây'}],
+  ['island_grow','Đào và mở rộng','Đảo mọc thêm một ô đất ở mép',{len:'0,8–1,5 giây'}],
+  ['fall_void','Đào và mở rộng','Rơi khỏi đảo, mây đỡ về chỗ xuất phát',{len:'1–2 giây'}],
   ['cast','Câu cá','Quăng cần câu',{len:'0,4 giây'}],
   ['plop','Câu cá','Phao rơi xuống nước',{len:'0,2 giây'}],
   ['bite','Câu cá','Cá cắn câu (tín hiệu báo giật cần)',{len:'0,2–0,4 giây'}],
@@ -252,7 +257,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants
@@ -352,7 +357,7 @@ function chimes(){ if(!ac || !opt.music || opt.muted || document.hidden || wind.
   const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const f=PENTA[3+Math.floor(Math.random()*7)]; if(hasSnd('chime')) setTimeout(()=>playSnd('chime',.35,f/293.66,(Math.random()-.5)*.8,.6,musicG),50+i*240); else tone(f,t+.05+i*.24,1.6,'sine',.04,musicG,.6); } chimeAt=t+2+Math.random()*3; }
 const STONY=new Set([STN,RCK,DRK,MOS,BRK,CPR,IRN,CRY,CRK,SNW]);
 const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','jump','land','step']);
-const STEP_OF=t=>P.water?'step_water':t===GRS?'step_grass':t===SND?'step_sand':t===SNW?'step_snow':(t===PLK||t===BPK)?'step_wood':(t===PTH||t===DRT||t===FRM||t===FLD)?'step_dirt':'step_stone';
+const STEP_OF=t=>P.water?'step_water':t===GRS?'step_grass':t===SAN?'step_sand':t===SNW?'step_snow':(t===PLK||t===BPK)?'step_wood':(t===PTH||t===DRT||t===FRM||t===FLD)?'step_dirt':'step_stone';
 function sfx(k,arg){ if(!ac || opt.muted) return;
   if(k==='step'){ const sk=STEP_OF(arg); if(hasSnd(sk)){ playSnd(sk,.45); return; } }
   else { const pan=typeof arg==='number'?arg:0; if(hasSnd(k)){ playSnd(k,.9,0,pan); return; } if(SND_FALLBACK[k] && !SYN.has(k)) return sfx(SND_FALLBACK[k],arg); if(!SYN.has(k)) return; }
@@ -384,7 +389,7 @@ function sfx(k,arg){ if(!ac || opt.muted) return;
     case 'jump':{ const o=tone(330,t,.12,'sine',.06); o.frequency.exponentialRampToValueAtTime(560,t+.1); break; }
     case 'land':{ const o=tone(130,t,.14,'sine',.18); o.frequency.exponentialRampToValueAtTime(60,t+.12); break; }
     case 'step':{ const s=arg; if(P.water){ nz(t,.12,'bandpass',1100,.8,.06,.1); break; }
-      if(STONY.has(s)) nz(t,.04,'bandpass',2300,2.5,.05,.12); else if(s===SND) nz(t,.07,'highpass',2200,0,.035,.05);
+      if(STONY.has(s)) nz(t,.04,'bandpass',2300,2.5,.05,.12); else if(s===SAN) nz(t,.07,'highpass',2200,0,.035,.05);
       else if(s===PLK){ tone(170,t,.06,'sine',.07); nz(t,.04,'bandpass',900,1,.03); } else nz(t,.06,'lowpass',800,0,.06,.04); break; } } }
 function ambience(){ if(!ac || opt.muted || !opt.music || document.hidden || !started || sndAmbOn) return; const t=ac.currentTime; if(t<ambAt) return; const r=curRegion; PAN=(Math.random()-.5)*1.4;
   try{

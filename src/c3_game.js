@@ -29,17 +29,19 @@ function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   if(flight){ if(hintKey!=='flight'){ hintKey='flight'; hintEl.hidden=true; chipEl.hidden=true; } return; }
   if(fish){ txt=fish.state==='bite'?'Giật cần ngay!':'Đang chờ cá cắn câu… bấm để thu cần'; act=fish.state==='bite'?'Giật!':'Thu cần'; }
   else if(mode==='build' && placingBld){ const h=buildHint(); txt=h.txt||'Quay mặt về chỗ muốn xây'; bad=h.bad; act=bld[placingBld].st===0?'Xây':'Đặt'; chip={c:BUILD[placingBld].c,t:`Công trình: ${BUILD[placingBld].n}`,fn:openMats}; }
-  else if(mode==='build'){ const M=MATB[mat]; txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act='Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
+  else if(mode==='build' && MATB[mat].exp){ const e=expandInfo(placeAt); txt=e.ok?`Mở rộng đảo · ${expandCost()}`:'Mở rộng đảo · '+e.why; bad=!e.ok && !!placeAt; act='Mở rộng'; chip={c:BL[GRS].top[0],t:`Mở rộng đảo · có ${have('dirt')} Đất, ${have('stone')} Đá`,fn:openMats}; }
+  else if(mode==='build'){ const M=MATB[mat], pil=!placeAt && pillarOK(); txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:pil?`Kê ${M.n} dưới chân để leo lên · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act=pil?'Kê khối':'Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
   else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
-  else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc'; act='Cuốc'; }
+  else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc, hoặc cạnh đất trống để gieo cỏ'; act='Cuốc'; }
+  else if(mode==='dig'){ txt='Quay mặt về khối muốn đào. Đào thủng đáy đảo thì sẽ rơi đó!'; act='Đào'; }
   const key=[txt,bad,chip&&chip.t,act].join('|'); if(key===hintKey) return; hintKey=key;
   hintEl.hidden=!txt; hintEl.classList.toggle('bad',bad); hintEl.textContent='';
   if(txt){ if(!touchUI && !bad && !fish){ const k=document.createElement('kbd'); k.textContent='E'; hintEl.append(k); } hintEl.append(txt); }
   actT.textContent=act.length>14?act.split(' ').slice(0,2).join(' '):act;
   chipEl.hidden=!chip; if(chip){ $('#chipDot').style.setProperty('--c',chip.c); $('#chipT').textContent=chip.t; chipEl.onclick=e=>{ if(e.target.closest('button')) chip.fn(); }; } }
 function paintHL(){ hl.visible=false; ghost.visible=false; if(!started || fish || AT) return;
-  if(placeAt){ ghost.position.set(placeAt[0]+.5,placeAt[1]+.5,placeAt[2]+.5); ghost.material.color.set(have(MATB[mat].item)>0?0xffffff:0xff6b5b); ghost.visible=true; return; }
+  if(placeAt){ ghost.position.set(placeAt[0]+.5,placeAt[1]+.5,placeAt[2]+.5); ghost.material.color.set((MATB[mat].exp?expandInfo(placeAt).ok:have(MATB[mat].item)>0)?0xffffff:0xff6b5b); ghost.visible=true; return; }
   if(!target) return; const inf=info(target); if(!inf) return;
   hl.position.set(target.x+.5,target.y+.5,target.z+.5); hl.material.color.set(inf.bad?0xff6b5b:inf.wait?0xbfe3ff:0xffffff); hl.visible=true; }
 function setMode(m){ if(m!==mode && fish) cancelFish(); if(m!=='build') placingBld=null; mode=m; document.querySelectorAll('[data-mode]').forEach(b=>{ const on=b.dataset.mode===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); hintKey=''; }
@@ -112,7 +114,7 @@ function openBag(){ openPanel('Túi đồ',b=>{ const list=ORDER.filter(k=>have(
   b.append(el('h3',null,'Công cụ')); const gt=el('div','grid'); b.append(gt); for(const k in TOOLDEF) card(gt,{c:TIERC[tools[k]],name:toolName(k),lines:[TOOLDEF[k].fx[tools[k]]]});
   if(!list.length){ b.append(el('p','note','Túi đang trống. Thu hoạch ruộng, chặt cây, đập đá hoặc câu cá để có đồ.')); return; }
   GROUPS.forEach((gn,gi)=>{ const ks=list.filter(k=>ITEM[k].g===gi); if(!ks.length) return; b.append(el('h3',null,gn)); const g=el('div','grid'); b.append(g);
-    for(const k of ks) card(g,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[`Pip mua ${ITEM[k].p} lá một cái`]}); }); }); }
+    for(const k of ks) card(g,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[ITEM[k].ns?'Dùng để xây, không bán được':`Pip mua ${ITEM[k].p} lá một cái`]}); }); }); }
 function openJobs(){ openPanel('Nghề và sổ tay',b=>{
   b.append(el('p',null,'Làm việc gì thì giỏi nghề đó: mỗi lần chặt, đào, gieo hay câu đều cho điểm nghề. Lên cấp sẽ mở thêm việc mới.'));
   const g=el('div','grid'); b.append(g);
@@ -129,15 +131,15 @@ function openSeeds(){ openPanel('Chọn hạt giống',b=>{
   for(const c in CROP){ const Cc=CROP[c]; card(g,{hot:c===seed,c:ITEM[c].c,name:Cc.n,lines:['Lớn trong '+fmtDur(Cc.t),'Pip mua '+ITEM[c].p+' lá mỗi cái'],btn:(c===seed?'Đang chọn · ':'Chọn · ')+seedCost(c)+' lá',
     onClick:()=>{ seed=c; closePanel(); hintKey=''; dirtySave=true; toast(`Đang cầm hạt ${Cc.n}. Bấm vào ô ruộng trống để gieo.`); }}); } }); }
 function openMats(){ openPanel('Chọn khối hoặc công trình để xây',b=>{
-  b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
+  b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Đào (phím 4) để đập bất kỳ khối nào và nhận lại vật liệu. Đất và cát có được khi đào đất, cát. Mở rộng đảo: đứng ở mép đảo, quay mặt ra ngoài.'));
   const g=el('div','grid'); b.append(g);
-  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat&&!placingBld?'Đang chọn':'Chọn',onClick:()=>{ mat=k; placingBld=null; closePanel(); hintKey=''; dirtySave=true; }}); } bldCards(b); }); }
+  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[M.exp?`Tốn ${expandCost()} · đảo mọc thêm 1 ô đất ở mép`:`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat&&!placingBld?'Đang chọn':'Chọn',onClick:()=>{ mat=k; placingBld=null; closePanel(); hintKey=''; dirtySave=true; }}); } bldCards(b); }); }
 function openStall(){ setTimeout(()=>sfx('pip'),120); openPanel('Cửa hàng của Pip',b=>{ const deals=bld.market?[]:hotDeals(), per=stallPer();
   b.append(el('p',null,bld.market ? 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và vẫn mua đồ thô giá thường. Muốn bán giá cao hơn, đơn hàng giá hời và thành phẩm, hãy mang tới Sạp thu mua cạnh nhà.' : 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và mua đồ thô bạn mang về. Xây Sạp thu mua (tấm bảng phía bắc nhà) để bán giá cao hơn 20% và bán được thành phẩm từ xưởng.'));
   const tl=el('p','note'); if(!bld.market){ b.append(el('h3',null,'Pip đang cần')); b.append(tl); }
   const g=el('div','grid'); b.append(g);
   for(const d of deals){ const left=d.need-d.got; card(g,{hot:1,c:ITEM[d.k].c,name:ITEM[d.k].n,lines:[`Giá ${d.price} lá (thường ${ITEM[d.k].p})`,left?`Còn cần ${left}/${d.need} · bạn có ${have(d.k)}`:`Đã đủ ${d.need}, cảm ơn bạn!`],btns:sellRow(d.k,left,'Bán '+Math.min(have(d.k),left))}); }
-  b.append(el('h3',null,'Pip mua đồ thô giá thường')); const list=ORDER.filter(k=>have(k)>0 && ITEM[k].g!==6 && k!=='bait');
+  b.append(el('h3',null,'Pip mua đồ thô giá thường')); const list=ORDER.filter(k=>have(k)>0 && ITEM[k].g!==6 && !ITEM[k].ns);
   if(!list.length) b.append(el('p',null,'Túi đang trống, chưa có gì để bán.'));
   else { const g2=el('div','grid'); b.append(g2); for(const k of list) card(g2,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[`Giá ${ITEM[k].p} lá một cái`],btns:sellRow(k,null,'Bán hết '+have(k))}); }
   const sb=el('button','go alt','Mua hạt giống'); sb.type='button'; sb.style.marginTop='12px'; sb.addEventListener('click',openSeeds);
@@ -179,7 +181,7 @@ window.addEventListener('keydown',e=>{ if(e.ctrlKey || e.metaKey || e.altKey) re
   if(!started){ if(k==='enter' && !$('#startB').disabled) $('#startB').click(); return; }
   if(k===' ' || k.startsWith('arrow')) e.preventDefault();
   keys.add(k); if(e.repeat) return;
-  if(k==='1') setMode('work'); else if(k==='2') setMode('hoe'); else if(k==='3') setMode('build');
+  if(k==='1') setMode('work'); else if(k==='2') setMode('hoe'); else if(k==='3') setMode('build'); else if(k==='4') setMode('dig');
   else if(k==='t') openEmotes();
   else if(k==='m') openMap(); else if(k==='b' || k==='i') openBag(); else if(k==='n') openJobs();
   else if(k==='q') view.yawT+=Math.PI/4; else if(k==='r') view.yawT-=Math.PI/4;
@@ -232,7 +234,7 @@ function applyGlobal(d){
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
   ranchLoad(d.ranch); bldLoad(d.build);
   if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
-  if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build'].includes(d.mode)) mode=d.mode;
+  if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build','dig'].includes(d.mode)) mode=d.mode;
   if(d.stall && Number.isFinite(+d.stall.per)) stallSt={per:+d.stall.per,got:Object.assign({},d.stall.got||{})};
   if(Array.isArray(d.view)){ view.yaw=view.yawT=+d.view[0]||.35; view.pitch=view.pitchT=clamp(+d.view[1]||.58,.16,1.32); view.dist=view.distT=clamp(+d.view[2]||13,5,26); }
   if(d.v===1){ island='home'; isl={home:{edits:d.edits,spark:d.spark,felled:d.felled,farms:d.farms,p:d.p}}; }

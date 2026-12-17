@@ -55,7 +55,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
       <li><kbd>W A S D</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy</li>
       <li><kbd>E</kbd> hoặc bấm chuột: chặt, đào, cào đất, gieo, tưới, thu hoạch, cho vật nuôi ăn, câu cá, mở rương</li>
       <li><kbd>Kéo chuột</kbd> xoay camera · <kbd>Lăn chuột</kbd> phóng to</li>
-      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề · <kbd>T</kbd> biểu cảm</li>
+      <li><kbd>1</kbd> Làm · <kbd>2</kbd> Cuốc đất · <kbd>3</kbd> Xây · <kbd>4</kbd> Đào · <kbd>M</kbd> bản đồ · <kbd>B</kbd> túi · <kbd>N</kbd> nghề · <kbd>T</kbd> biểu cảm</li>
     </ul>
     <ul class="tonly">
       <li>Cần điều khiển bên trái để đi, nút tròn lớn bên phải để làm việc</li>
@@ -129,7 +129,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 #chip[hidden]{display:none}
 #chip button{min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--edge);background:#fff;font-weight:800;cursor:pointer}
 .dotc{width:14px;height:14px;border-radius:4px;flex:none;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-@media(max-width:520px){.modes button span{display:none}.modes button{padding:0 12px}.modes i{display:none}}
+@media(max-width:520px){.modes button span{display:none}.modes button{padding:0 10px}.modes i{display:none}}
 </style>
 <footer id="bottom">
   <div id="hint" hidden></div>
@@ -138,6 +138,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
       <button type="button" data-mode="work" class="on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z"/><path d="M12.5 8.5L4 17l3 3 8.5-8.5"/></svg><span>Làm việc</span><i class="donly">1</i></button>
       <button type="button" data-mode="hoe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 20L15 10"/><path d="M13 5h6v4l-4 1z"/></svg><span>Cuốc đất</span><i class="donly">2</i></button>
       <button type="button" data-mode="build" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Xây</span><i class="donly">3</i></button>
+      <button type="button" data-mode="dig" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14 10L5 19"/><path d="M13 5l6 6-3 3-6-6z"/><path d="M4 18l2 2"/></svg><span>Đào</span><i class="donly">4</i></button>
     </div>
     <div id="chip" class="card" hidden><span class="dotc" id="chipDot"></span><span id="chipT"></span><button id="chipB" type="button">Đổi</button></div>
   </div>

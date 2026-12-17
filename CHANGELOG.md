@@ -2,6 +2,33 @@
 
 Bản mới nhất ở trên cùng.
 
+## v4.2 (17/12/2026): Cuốc đất làm lại, chế độ Đào, mở rộng đảo
+
+**Động tác cuốc đất (clip `dig`)**
+- Làm lại từ đầu cho cả nhân vật nam và nữ: tay phải cầm gần lưỡi cuốc, tay trái nắm đuôi cán, hai tay không còn đan chéo.
+- Nhịp cuốc: cầm cuốc trước người → nâng cuốc lên trước mặt → bổ xuống đất cách chân khoảng nửa ô, người cúi theo → kéo nhẹ về.
+- File `models/Island_*_anim.glb` và bản trong thư mục `Animation` trên máy đã được thay clip `dig`. Bản cũ cất trong `Animation\_truoc_v4.2`. Công cụ làm clip: `tools/retarget/dig_hoe.mjs`.
+
+**Chế độ Đào (phím 4)**
+- Đập được hầu hết mọi khối: cỏ, đất, cát, lối mòn, đá, quặng, khối đã đặt, tường nhà… Đất và cỏ cho **Đất**, cát cho **Cát**, đá cho **Đá**.
+- Đào xuống tận đáy đảo được. Đào thủng đáy thì nhân vật rơi, một đám mây đỡ và đưa về chỗ xuất phát.
+- Không đào được: sạp Pip, lò rèn, khinh khí cầu, rương, đá mặt trời, khu chuồng trại và ao, khối đang đỡ công trình, cây, hàng rào hay ô ruộng ở trên.
+
+**Gieo cỏ**
+- Ở chế độ Cuốc đất, bấm vào ô đất trống (không có cỏ) để gieo cỏ, 2 lá một ô.
+
+**Xây thêm khối và mở rộng đảo**
+- Khối mới trong chế độ Xây: Khối đất, Khối cát, Khối đá (1 lá + 1 vật liệu).
+- **Mở rộng đảo**: đứng ở mép đảo, quay mặt ra ngoài, đảo mọc thêm một cột đất (cỏ trên, đất, đá bên dưới). Tốn 6 Đất, 4 Đá và 20 lá mỗi ô. Mở rộng tiếp từ ô mới được.
+- Rơi xuống hố sâu: ở chế độ Xây, bấm đặt khối để kê một khối dưới chân và leo lên từng bậc.
+- Đất và Cát không bán được (để tránh đào đất kiếm tiền), Mồi câu cũng vậy.
+
+**Âm thanh**
+- 5 chỗ cắm mới, nhóm "Đào và mở rộng": `dig_soil`, `dig_sand`, `grass_sow`, `island_grow`, `fall_void`. Chưa có file thì game dùng tiếng có sẵn.
+
+**Sửa lỗi**
+- Khối cát bị trùng tên với phần âm thanh nên công trình không đặt được trên cát và bước trên cát không ra tiếng cát. Đã sửa.
+
 ## v4.1.1 (17/12/2026): Sửa hàng rào ở góc, màu gỗ dịu hơn
 
 - Hàng rào ở góc, ngã ba hay chạy chéo kiểu bậc thang không còn hai thanh đan chéo nhau. Mỗi ô góc giờ vẽ nửa đoạn hàng rào hướng về từng ô bên cạnh, nối thành góc chữ L gọn gàng.

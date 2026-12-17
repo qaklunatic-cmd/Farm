@@ -1,6 +1,6 @@
 # Danh sách âm thanh của Little Island
 
-Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (94 âm thanh).
+Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (101 âm thanh).
 
 ## Cách cắm file
 
@@ -90,6 +90,16 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `wither.mp3` | Thu dọn cây héo | 0,3–0,6 giây |  | Mượn âm tạm của `dig` |
 | `forage.mp3` | Hái hoa, nấm, quả dại | 0,2–0,4 giây |  | Mượn âm tạm của `harvest` |
 | `place.mp3` | Đặt một khối ở chế độ Xây | 0,1–0,2 giây |  | Âm tổng hợp sẵn |
+
+## Đào và mở rộng
+
+| Tên file | Dùng khi | Độ dài gợi ý | Ghi chú | Khi chưa có file |
+|---|---|---|---|---|
+| `dig_soil.mp3` | Đào một khối đất hoặc cỏ (chế độ Đào) | 0,2–0,4 giây | 3 biến thể | Mượn âm tạm của `dig` |
+| `dig_sand.mp3` | Đào một khối cát | 0,2–0,4 giây | 2 biến thể | Mượn âm tạm của `dig` |
+| `grass_sow.mp3` | Gieo cỏ lên đất trống | 0,3–0,6 giây |  | Mượn âm tạm của `soil` |
+| `island_grow.mp3` | Đảo mọc thêm một ô đất ở mép | 0,8–1,5 giây |  | Mượn âm tạm của `place` |
+| `fall_void.mp3` | Rơi khỏi đảo, mây đỡ về chỗ xuất phát | 1–2 giây |  | Mượn âm tạm của `land` |
 
 ## Câu cá
 

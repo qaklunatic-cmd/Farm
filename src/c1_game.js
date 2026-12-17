@@ -163,7 +163,7 @@ function physics(dt,ix,iz,run,jump){
     if(P.vy<=0){ if(boxHit(P.x,ny,P.z,HW,PH)){ P.y=Math.floor(ny)+1; if(P.vy<-12 && wasAir) sfx('land'); P.vy=0; P.ground=true; } else { P.y=ny; P.ground=false; } }
     else { if(boxHit(P.x,ny,P.z,HW,PH)) P.vy=0; else P.y=ny; P.ground=false; } }
   if(P.ground && mag>.1){ P.walk+=dt*sp; P.step+=dt*sp; if(P.step>1.7){ P.step=0; footstep(); } }
-  if(P.y<-8) respawnHome(`Một đám mây đã đỡ ${pcName()} và đưa về nhà.`+' Cẩn thận mép đảo nhé!'); }
+  if(P.y<-8){ sfx('fall_void'); respawnHome(`${pcName()} rơi khỏi đảo! Một đám mây đã đỡ và đưa về chỗ xuất phát.`); }; }
 function footstep(){ const t=get(Math.floor(P.x),Math.floor(P.y-.1),Math.floor(P.z)); sfx('step',t); }
 
 /* ---------- camera: orbit behind Momo, pulled in when rock blocks the view ---------- */
@@ -196,12 +196,19 @@ function give(k,n){ items[k]=Math.max(0,have(k)+n); dirtySave=true; }
 
 /* ---------- what is in front of Momo, and what can be done with it ---------- */
 /* building costs leaves too (c) on top of the material */
-const MATB={plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},gate:{n:'Cổng hàng rào',b:GAT,item:'wood',c:6},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6}}, HOE_COST=5;
+/* dig mode: what natural blocks give back. Mineable blocks (stone, ores, placed planks…) keep their own rules */
+const EXPAND={c:20,need:{dirt:6,stone:4}};
+const DIGB={[GRS]:{h:1,it:'dirt'},[DRT]:{h:1,it:'dirt'},[FLD]:{h:1,it:'dirt'},[FRM]:{h:1,it:'dirt'},[PTH]:{h:1,it:'dirt'},[SAN]:{h:1,it:'sand'},[SNW]:{h:1,it:null},[MOS]:{h:2,it:'stone'},[SST]:{h:2,it:'sand'},[WAL]:{h:2,it:'stone'},[ROF]:{h:2,it:'wood'},[WIN]:{h:1,it:null}};
+/* things that are never dug, and must not be left floating: nothing may be dug out from under them */
+const NODIG=new Set([BAR,FRG,BLN,BLD,CHS,CHO,SCH,SUN,SUL,SDR,WTR,GAT,GTO]);
+const MATB={dirt:{n:'Khối đất',b:DRT,item:'dirt',c:1},sand:{n:'Khối cát',b:SAN,item:'sand',c:1},stone:{n:'Khối đá',b:STN,item:'stone',c:1},expand:{n:'Mở rộng đảo',b:GRS,item:'dirt',c:EXPAND.c,exp:1},plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},gate:{n:'Cổng hàng rào',b:GAT,item:'wood',c:6},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6}}, HOE_COST=5, GRASS_COST=2;
 const homeDist=(x,z)=>Math.hypot(x+.5-HOME[0],z+.5-HOME[1]);
 function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(t.fo){ const f=forage.get(i); return f && mode==='work' ? {v:'Hái '+ITEM[f.k].n,tool:'hand'} : null; }
   if(id===GAT||id===GTO) return gateInfo(t);
+  if(mode==='dig') return digInfo(t);
   if(mode==='hoe'){
+    if(id===DRT && get(t.x,t.y+1,t.z)===AIR) return {v:`Gieo cỏ · ${GRASS_COST} lá`,tool:'hoe'};
     if(id===GRS && get(t.x,t.y+1,t.z)===AIR) return island!=='home' ? {v:'Cuốc đất',bad:'Chỉ cuốc đất trồng được ở Đảo Nhà.'} : homeDist(t.x,t.z)<=W.homeR && !inRanch(t.x,t.z) ? {v:`Cuốc thành đất ruộng · ${HOE_COST} lá`,tool:'hoe'} : {v:'Cuốc đất',bad:'Chỉ cuốc được đất cỏ quanh nhà thôi.'};
     if((id===FRM || id===FLD) && !farms.has(i)) return {v:'Lấp ô ruộng thành cỏ',tool:'hoe'};
     return null; }
@@ -272,6 +279,8 @@ function doAction(first,tg){
   faceTo(t); const id=t.id, i=I(t.x,t.y,t.z);
   if(t.fo){ if(first) pickForage(i,t); return; }
   if(id===GAT||id===GTO) return gateAct(t,first);
+  if(mode==='dig') return digAct(t,first);
+  if(mode==='hoe' && id===DRT){ if(!first) return; if(coins<GRASS_COST){ toast(`Không đủ lá để gieo cỏ (${GRASS_COST} lá một ô).`,3000); sfx('err'); return; } coins-=GRASS_COST; hud(); float('−'+GRASS_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,GRS); swing('plant'); sfx('grass_sow'); burst(t.x+.5,t.y+1,t.z+.5,GRASS,6); return; }
   if(mode==='hoe'){ if(id===GRS){ if(coins<HOE_COST){ if(first){ toast(`Không đủ lá để cuốc ruộng (${HOE_COST} lá một ô).`,3000); sfx('err'); } return; } coins-=HOE_COST; hud(); float('−'+HOE_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
   if(id===GAT||id===GTO) return gateAct(t,first);
   if(BPARTS.has(id)){ if(first) wallAct(t); return; }
@@ -308,7 +317,48 @@ function mine(t){ const d=BL[t.id], m=d.mine; swing('pick'); sfx(t.id===CRY||t.i
   gainXP('mine',m.xp);
   if(t.id===CRK && ![...Array(9)].some((_,k)=>get(W.temple.x-5,W.temple.y+1+(k%3),W.temple.z-1+Math.floor(k/3))===CRK)) toast('Cửa đá nứt đã mở! Bên trong đền tối lắm, '+pcName()+' sẽ thắp đèn lồng.',4500); }
 function doBuild(c,first){ const M=MATB[mat];
-  if(have(M.item)<1){ if(first){ toast(`Hết ${ITEM[M.item].n} để làm ${M.n}. ${M.item==='wood'?'Chặt cây':M.item==='stone'?'Đập đá':'Đào pha lê trong hang'} để có thêm.`,3600); sfx('err'); } return; }
+  if(M.exp) return first && expandAt(c);
+  if(have(M.item)<1){ if(first){ toast(`Hết ${ITEM[M.item].n} để làm ${M.n}. ${M.item==='wood'?'Chặt cây':M.item==='stone'?'Đập đá':M.item==='crystal'?'Đào pha lê trong hang':'Dùng chế độ Đào (phím 4)'} để có thêm.`,3600); sfx('err'); } return; }
+  if(!c && first && pillarOK()){ if(coins<M.c){ toast(`Không đủ lá để đặt ${M.n}.`,3000); sfx('err'); return; } const x=Math.floor(P.x), z=Math.floor(P.z), y=Math.round(P.y);
+    P.y=y+1; P.visY=P.y; P.vy=0; coins-=M.c; hud(); give(M.item,-1); setB(x,y,z,M.b); swing('hammer'); sfx('place'); return; }
   if(coins<M.c){ if(first){ toast(`Không đủ lá để đặt ${M.n} (${M.c} lá một khối).`,3000); sfx('err'); } return; }
   if(!c || !canPlace(...c)){ if(first) sfx('err'); return; }
   coins-=M.c; hud(); give(M.item,-1); setB(c[0],c[1],c[2],M.b); swing('hammer'); sfx('place'); }
+/* standing in a pit (walls on 3–4 sides): put a block under your feet and step up on it */
+function pillarOK(){ if(!P.ground) return false; const x=Math.floor(P.x), z=Math.floor(P.z), y=Math.round(P.y);
+  if(solidAt(x,y+2,z) || get(x,y,z)!==AIR) return false; let w=0; for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]) if(solidAt(x+dx,y+1,z+dz)) w++; return w>=3; }
+/* grow the island by one column at its edge: grass on top, dirt under, rock down to near the old underside */
+function expandInfo(c){ if(!c) return {ok:false,why:'Đứng ở mép đảo, quay mặt ra ngoài'}; const col=C(c[0],c[2]);
+  if(allH[col]>=0) return {ok:false,why:'Chỗ này đã là đất của đảo. Ra sát mép đảo nhé'};
+  let nb=-1; for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){ const x=c[0]+dx, z=c[2]+dz; if(x<0||z<0||x>=SX||z>=SZ) continue; const k=C(x,z); if(allH[k]>=0 && topH[k]>=c[1]-1 && (nb<0 || botH[k]<botH[nb])) nb=k; }
+  if(nb<0) return {ok:false,why:'Phải nối liền với mặt đất của đảo'};
+  const miss=Object.entries(EXPAND.need).filter(([k,n])=>have(k)<n);
+  if(miss.length) return {ok:false,why:'Cần '+Object.entries(EXPAND.need).map(([k,n])=>`${n} ${ITEM[k].n}`).join(', ')+` (bạn có ${have('dirt')} Đất, ${have('stone')} Đá)`};
+  if(coins<EXPAND.c) return {ok:false,why:`Cần ${EXPAND.c} lá`};
+  return {ok:true,top:c[1],bot:Math.max(1,Math.min(c[1]-2,botH[nb]+1+Math.floor(hash(c[0],7,c[2])*2)))}; }
+const expandCost=()=>Object.entries(EXPAND.need).map(([k,n])=>`${n} ${ITEM[k].n}`).join(', ')+`, ${EXPAND.c} lá`;
+function expandAt(c){ const e=expandInfo(c); if(!e.ok){ toast(e.why,3200); sfx('err'); return; }
+  coins-=EXPAND.c; hud(); for(const k in EXPAND.need) give(k,-EXPAND.need[k]);
+  for(let y=e.bot;y<=e.top;y++) if(get(c[0],y,c[2])===AIR) setB(c[0],y,c[2],y===e.top?GRS:y>=e.top-2?DRT:RCK);
+  swing('hammer'); sfx('island_grow'); burst(c[0]+.5,e.top+1,c[2]+.5,GRASS,10); float('Đảo rộng thêm 1 ô!',V1.set(c[0]+.5,e.top+1.6,c[2]+.5),'gold'); gainXP('mine',3); }
+/* dig mode: break (almost) anything, one block at a time */
+function digInfo(t){ if(t.fo) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
+  if(BPARTS.has(id)) return wallInfo(t);
+  if(d.tree) return {v:'Chặt cây',tool:'axe'};
+  if(id===SPK) return {v:'Đào điểm lấp lánh',tool:'hoe'};
+  if(NODIG.has(id) || !d.solid) return null;
+  if(id===FRM && farms.has(i)) return {v:'Đào đất',bad:'Ô ruộng đang có cây. Thu hoạch hoặc lấp ruộng trước.'};
+  const up=get(t.x,t.y+1,t.z); if(NODIG.has(up) && up!==WTR || BPARTS.has(up) || BL[up].tree || up===FRM || up===FLD || up===FNC || up===BLD) return {v:'Đào',bad:'Có đồ ở phía trên. Dọn nó trước đã.'};
+  if(island==='home' && inRanch(t.x,t.z)) return {v:'Đào',bad:'Khu chuồng trại và ao cá được giữ nguyên.'};
+  if(d.mine){ const m=d.mine; return m.tool && tools.pick<m.tool ? {v:m.v,bad:`Cần cuốc chim ${TIERS[m.tool]}. Rèn ở lò rèn cạnh nhà.`} : {v:m.v,tool:'pick'}; }
+  const g=DIGB[id]; if(!g) return null; return {v:`Đào ${d.name.toLowerCase()}`+(g.it?` · +1 ${ITEM[g.it].n}`:''),tool:'hoe'}; }
+function digAct(t,first){ const inf=digInfo(t); if(!inf) return; if(inf.bad){ if(first){ toast(inf.bad,3400); sfx('err'); } return; }
+  const id=t.id, d=BL[id];
+  if(BPARTS.has(id)){ if(first) wallAct(t); return; }
+  if(d.tree) return chop(t);
+  if(id===SPK){ if(first) digSparkle(t); return; }
+  if(d.mine) return mine(t);
+  const g=DIGB[id]; swing('hoe'); sfx(id===SAN||id===SST?'dig_sand':'dig_soil'); burst(t.x+.5,t.y+.8,t.z+.5,d.top,4);
+  if(hitCount('d'+I(t.x,t.y,t.z))<Math.max(1,g.h-(tools.pick>=2?1:0))) return; hitS.key=null;
+  setB(t.x,t.y,t.z,AIR); sfx('break');
+  if(g.it){ give(g.it,1); float(`+1 ${ITEM[g.it].n}`,V1.set(t.x+.5,t.y+1,t.z+.5)); } }

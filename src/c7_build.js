@@ -16,7 +16,7 @@ const RECIPE={
   bread:{in:{wheat:3,egg:1},t:90}, popcorn:{in:{corn:2},t:60}, tofu:{in:{soy:2},t:90}, carrotcake:{in:{carrot:2,egg:1,wheat:1},t:120},
   sauce:{in:{tomato:3},t:120}, juice:{in:{apple:3},t:120}, jam:{in:{straw:3},t:150}, cloth:{in:{wool:2},t:150},
   cheese:{in:{milk:2},t:180}, pie:{in:{pumpkin:1,duckegg:2,milk:1},t:210}};
-const GROUND_OK=new Set([GRS,DRT,SND,PTH]), BPARTS=new Set([BWL,BRF,BPK,BWN]);
+const GROUND_OK=new Set([GRS,DRT,SAN,PTH]), BPARTS=new Set([BWL,BRF,BPK,BWN]);
 /* st: 0 not bought yet, 1 standing (o,f,y,orig), 2 packed away */
 let bld={mill:{st:0},ws:{st:0},market:{st:0}}, proc={mill:[],ws:[]}, bldDirty=true, cellOwner=new Map(), placingBld=null, bldPlan=null, knock={k:null,n:0,t:0}, bldMig=false;
 const bldG=new T.Group(); scene.add(bldG); let bldVis=[];
@@ -176,7 +176,7 @@ function openMarket(){ openPanel('Sạp thu mua',b=>{
   b.append(el('p',null,'Sạp thu mua trả cao hơn Pip 20% cho mọi món, và là nơi duy nhất mua thành phẩm từ xưởng. Món đang cần được trả gấp rưỡi giá thường cho tới khi đủ số lượng.'));
   const deals=hotDeals(); b.append(el('h3',null,'Đang cần (giá hời)')); const g=el('div','grid'); b.append(g);
   for(const d of deals){ const left=d.need-d.got; card(g,{hot:1,c:ITEM[d.k].c,name:ITEM[d.k].n,lines:[`Giá ${d.price} lá`,left?`Còn cần ${left}/${d.need} · bạn có ${have(d.k)}`:`Đã đủ ${d.need}, cảm ơn bạn!`],btns:sellRow(d.k,left,'Bán '+Math.min(have(d.k),left),MARKET_MUL)}); }
-  b.append(el('h3',null,'Thu mua')); const list=ORDER.filter(k=>have(k)>0 && k!=='bait');
+  b.append(el('h3',null,'Thu mua')); const list=ORDER.filter(k=>have(k)>0 && !ITEM[k].ns);
   if(!list.length) b.append(el('p',null,'Túi đang trống, chưa có gì để bán.'));
   else { const g2=el('div','grid'); b.append(g2); for(const k of list) card(g2,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[`Giá ${Math.round(ITEM[k].p*MARKET_MUL)} lá một cái`],btns:sellRow(k,null,'Bán hết '+have(k),MARKET_MUL)}); }
   moveBtn(b,'market'); }); }

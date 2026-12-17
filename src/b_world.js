@@ -25,6 +25,7 @@ const DRT=def(2,{name:'Đất',all:DIRT});
 const RCK=def(3,{name:'Đá nâu',all:ROCK,mine:{hits:2,item:'stone',xp:1,lvl:1,v:'Đập đá'}});
 const STN=def(4,{name:'Đá xám',all:STONE,mine:{hits:2,item:'stone',xp:1,lvl:1,v:'Đập đá'}});
 const SND=def(5,{name:'Cát',all:['#f0dca0','#ead396','#f5e3ae']});
+const SAN=SND; // the sound code reuses the name SND, so game code uses SAN for the sand block
 const SNW=def(6,{name:'Tuyết',top:['#f6fafc','#edf3f7','#ffffff'],side:STONE,band:['#e9f0f5','#f3f7fa']});
 const LOG=def(7,{name:'Thân sồi',top:['#c99a62','#c29360'],side:['#7a5030','#71492c','#80563a'],tree:1});
 const LEF=def(8,{name:'Lá sồi',all:['#58b05a','#4ea552','#63bb63'],tree:1,leaf:1});
