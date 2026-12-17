@@ -28,7 +28,7 @@ let hintKey='';
 function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   if(flight){ if(hintKey!=='flight'){ hintKey='flight'; hintEl.hidden=true; chipEl.hidden=true; } return; }
   if(fish){ txt=fish.state==='bite'?'Giật cần ngay!':'Đang chờ cá cắn câu… bấm để thu cần'; act=fish.state==='bite'?'Giật!':'Thu cần'; }
-  else if(mode==='build'){ const M=MATB[mat]; txt=placeAt?`Đặt ${M.n}`:'Đứng cạnh chỗ trống để đặt khối'; act='Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
+  else if(mode==='build'){ const M=MATB[mat]; txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act='Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
   else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
   else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc'; act='Cuốc'; }
@@ -128,9 +128,9 @@ function openSeeds(){ openPanel('Chọn hạt giống',b=>{
   for(const c in CROP){ const Cc=CROP[c]; card(g,{hot:c===seed,c:ITEM[c].c,name:Cc.n,lines:['Lớn trong '+fmtDur(Cc.t),'Pip mua '+ITEM[c].p+' lá mỗi cái'],btn:(c===seed?'Đang chọn · ':'Chọn · ')+seedCost(c)+' lá',
     onClick:()=>{ seed=c; closePanel(); hintKey=''; dirtySave=true; toast(`Đang cầm hạt ${Cc.n}. Bấm vào ô ruộng trống để gieo.`); }}); } }); }
 function openMats(){ openPanel('Chọn khối để xây',b=>{
-  b.append(el('p',null,'Khối xây lấy từ đồ trong túi. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
+  b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
   const g=el('div','grid'); b.append(g);
-  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} · bạn có ${have(M.item)}`],btn:k===mat?'Đang chọn':'Chọn',onClick:()=>{ mat=k; closePanel(); hintKey=''; dirtySave=true; }}); } }); }
+  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat?'Đang chọn':'Chọn',onClick:()=>{ mat=k; closePanel(); hintKey=''; dirtySave=true; }}); } }); }
 function openStall(){ openPanel('Sạp thu mua của Pip',b=>{ const deals=hotDeals(), per=stallPer();
   b.append(el('p',null,'Pip thu mua mọi thứ bạn mang về. Món Pip đang cần được trả giá gấp rưỡi cho tới khi đủ số lượng.'));
   b.append(el('h3',null,'Pip đang cần')); const tl=el('p','note'); b.append(tl);
@@ -140,7 +140,7 @@ function openStall(){ openPanel('Sạp thu mua của Pip',b=>{ const deals=hotDe
   if(!list.length) b.append(el('p',null,'Túi đang trống, chưa có gì để bán.'));
   else { const g2=el('div','grid'); b.append(g2); for(const k of list) card(g2,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[`Giá ${ITEM[k].p} lá một cái`],btns:sellRow(k,null,'Bán hết '+have(k))}); }
   const sb=el('button','go alt','Mua hạt giống'); sb.type='button'; sb.style.marginTop='12px'; sb.addEventListener('click',openSeeds);
-  const rb2=el('button','go alt','Vật nuôi, thức ăn và cá giống'); rb2.type='button'; rb2.style.cssText='margin:12px 0 0 8px'; rb2.addEventListener('click',openRanch); b.append(sb,rb2);
+  const rb2=el('button','go alt','Mồi câu, thức ăn, vật nuôi, cá giống'); rb2.type='button'; rb2.style.cssText='margin:12px 0 0 8px'; rb2.addEventListener('click',openRanch); b.append(sb,rb2);
   panelTick=()=>{ if(stallPer()!==per){ drawPanel(); return; } tl.textContent='Đổi món cần mua sau '+fmtLeft(STALL_T*1000*(per+1)-now())+'.'; }; panelTick(); }); }
 let resetArm=0;
 function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{

@@ -2,6 +2,30 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.6 (17/12/2026): Cân bằng kinh tế, mồi câu, cây trồng cao
+
+**Câu cá**
+- Mỗi lần thả câu tốn 1 mồi câu. Mua mồi ở sạp Pip: 4 lá một mồi (gói 10 hoặc 30).
+- Cá cắn câu sau 6 đến 60 giây, ngẫu nhiên (trước đây 1,6 đến 5 giây).
+- Game mới tặng 10 mồi câu. Save cũ cũng được tặng một lần.
+
+**Ao cá**
+- Cá giống cá vàng mây tăng từ 28 lên 40 lá (trước đây lời gấp 3 lần mọi cách kiếm tiền khác).
+
+**Xây dựng tốn tiền**
+- Cuốc cỏ thành đất ruộng: 5 lá một ô.
+- Đặt khối trong chế độ Xây: ván gỗ 2 lá, gạch đá 2 lá, hàng rào 3 lá, đèn pha lê 6 lá (cộng thêm vật liệu như trước).
+- Thêm khối Hàng rào vào chế độ Xây (tốn 1 gỗ).
+- Gieo hạt vẫn tốn tiền mua hạt như trước.
+
+**Thức ăn chăn nuôi làm từ nông sản**
+- Không mua thức ăn bằng lá nữa. Xay ở sạp Pip: 1 lúa mì = 2 phần, 1 ngô = 3 phần, 1 đậu nành = 4 phần.
+
+**Cây trồng thấp và cao, animation thu hoạch khác nhau**
+- Cây thấp (lúa mì, cà rốt, đậu nành, bí ngô, dâu tây): thu hoạch bằng động tác cúi nhặt (`pickup`).
+- Cây cao (ngô, cà chua, táo): thu hoạch bằng động tác với tay (`harvest`). Cây héo cũng dùng động tác theo độ cao của cây.
+- Cây mới: **Cà chua** (giàn cao, 6 phút 30 giây) và **Táo** (cây ăn quả lâu năm, 10 phút, thu 3 quả). Hái táo xong cây vẫn giữ lại, tưới nước là sau khoảng 5 phút lại ra quả, không cần cào và gieo lại.
+
 ## v3.5 (16/12/2026): Quy trình trồng cây mới, chuồng trại và ao cá
 
 **Quy trình ruộng (mỗi bước có animation riêng của nhân vật)**

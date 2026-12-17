@@ -853,12 +853,13 @@ const have=k=>Math.max(0,Math.floor(+items[k]||0));
 function give(k,n){ items[k]=Math.max(0,have(k)+n); dirtySave=true; }
 
 /* ---------- what is in front of Momo, and what can be done with it ---------- */
-const MATB={plank:{n:'Ván gỗ',b:PLK,item:'wood'},brick:{n:'Gạch đá',b:BRK,item:'stone'},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal'}};
+/* building costs leaves too (c) on top of the material */
+const MATB={plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6}}, HOE_COST=5;
 const homeDist=(x,z)=>Math.hypot(x+.5-HOME[0],z+.5-HOME[1]);
 function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(t.fo){ const f=forage.get(i); return f && mode==='work' ? {v:'Hái '+ITEM[f.k].n,tool:'hand'} : null; }
   if(mode==='hoe'){
-    if(id===GRS && get(t.x,t.y+1,t.z)===AIR) return island!=='home' ? {v:'Cuốc đất',bad:'Chỉ cuốc đất trồng được ở Đảo Nhà.'} : homeDist(t.x,t.z)<=W.homeR && !inRanch(t.x,t.z) ? {v:'Cuốc thành đất ruộng',tool:'hoe'} : {v:'Cuốc đất',bad:'Chỉ cuốc được đất cỏ quanh nhà thôi.'};
+    if(id===GRS && get(t.x,t.y+1,t.z)===AIR) return island!=='home' ? {v:'Cuốc đất',bad:'Chỉ cuốc đất trồng được ở Đảo Nhà.'} : homeDist(t.x,t.z)<=W.homeR && !inRanch(t.x,t.z) ? {v:`Cuốc thành đất ruộng · ${HOE_COST} lá`,tool:'hoe'} : {v:'Cuốc đất',bad:'Chỉ cuốc được đất cỏ quanh nhà thôi.'};
     if((id===FRM || id===FLD) && !farms.has(i)) return {v:'Lấp ô ruộng thành cỏ',tool:'hoe'};
     return null; }
   if(d.tree) return {v:id===JLG||id===JLF?'Chặt cây rừng rậm':id===CAC?'Chặt xương rồng':id===PLM||id===PLL?'Chặt cây cọ':'Chặt cây',tool:'axe'};
@@ -874,7 +875,7 @@ function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(id===CHO) return {v:'Rương đã mở',wait:1};
   if(id===SPK) return {v:'Đào điểm lấp lánh',tool:'hoe'};
   if(id===WTR && inPond(t.x,t.z)) return pondInfo();
-  if(id===WTR){ const tf=fishTime(); return {v:'Câu cá'+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}; }
+  if(id===WTR){ const tf=fishTime(); return (have('bait')<1 ? {v:'Câu cá',bad:'Hết mồi câu. Mua ở sạp của Pip.'} : {v:`Câu cá · còn ${have('bait')} mồi`+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}); }
   if(id===BAR) return {v:'Gặp Pip · bán hàng',tool:null};
   if(id===SCH) return {v:'Mở rương nhỏ bí mật',tool:'hand'};
   if(id===SUN) return {v:'Chạm vào đá mặt trời',tool:'hand'};
@@ -922,7 +923,7 @@ function doAction(first,tg){
   if(inf.wait){ if(first) toast(inf.v); return; }
   faceTo(t); const id=t.id, i=I(t.x,t.y,t.z);
   if(t.fo){ if(first) pickForage(i,t); return; }
-  if(mode==='hoe'){ if(id===GRS){ setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
+  if(mode==='hoe'){ if(id===GRS){ if(coins<HOE_COST){ if(first){ toast(`Không đủ lá để cuốc ruộng (${HOE_COST} lá một ô).`,3000); sfx('err'); } return; } coins-=HOE_COST; hud(); float('−'+HOE_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
   if(BL[id].tree) return chop(t);
   if(BL[id].mine) return mine(t);
   if(id===FLD) return rakeAct(t);
@@ -956,8 +957,9 @@ function mine(t){ const d=BL[t.id], m=d.mine; swing('pick'); sfx(t.id===CRY||t.i
   if(t.id===CRK && ![...Array(9)].some((_,k)=>get(W.temple.x-5,W.temple.y+1+(k%3),W.temple.z-1+Math.floor(k/3))===CRK)) toast('Cửa đá nứt đã mở! Bên trong đền tối lắm, '+pcName()+' sẽ thắp đèn lồng.',4500); }
 function doBuild(c,first){ const M=MATB[mat];
   if(have(M.item)<1){ if(first){ toast(`Hết ${ITEM[M.item].n} để làm ${M.n}. ${M.item==='wood'?'Chặt cây':M.item==='stone'?'Đập đá':'Đào pha lê trong hang'} để có thêm.`,3600); sfx('err'); } return; }
+  if(coins<M.c){ if(first){ toast(`Không đủ lá để đặt ${M.n} (${M.c} lá một khối).`,3000); sfx('err'); } return; }
   if(!c || !canPlace(...c)){ if(first) sfx('err'); return; }
-  give(M.item,-1); setB(c[0],c[1],c[2],M.b); swing('hammer'); sfx('place'); }
+  coins-=M.c; hud(); give(M.item,-1); setB(c[0],c[1],c[2],M.b); swing('hammer'); sfx('place'); }
 
 /* ================= player character: the chosen boy or girl (animated GLB from Animation Lab), Momo the rabbit as fallback ================= */
 const PC={sex:null,name:''};                       // saved as pc:{sex,name}
@@ -1036,7 +1038,7 @@ function playAct(name,{ts=1,once=false,from=0}={}){ const c=CH; if(!c || !c.clip
 function stopAct(fade=.18){ const c=CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
   b.a.reset(); b.a.enabled=true; b.a.setEffectiveWeight(1); b.a.play(); b.a.crossFadeFrom(k.a,fade,false); c.act=null; swOnly(c,c.base); }
 /* game swings → the Animation Lab clip that fits */
-const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3],water:['water',1.7],feed:['feed',1.5],play:['pet_play',1.3]};
+const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],harvestLow:['pickup',1.7],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3],water:['water',1.7],feed:['feed',1.5],play:['pet_play',1.3]};
 function charSwing(kind){ const m=SWING_CLIP[kind]; if(m) playAct(m[0],{ts:m[1]}); }
 let wasGround=true;
 /* every frame: pick walk / run / idle from the real speed, end actions, play the jump */
@@ -1087,12 +1089,13 @@ crGo.onclick=()=>{ if(crGo.disabled) return; PC.sex=crSex; PC.name=cleanName(crN
 function camLook(){ if(!creating) return [0,1.25]; return innerWidth>760 ? [.95,.88] : [0,.43]; }
 
 /* ================= farming: crops from the Rùa Mây farm, grown on dark farm tiles ================= */
-const CROP={wheat:{n:'Lúa mì',cost:3,t:180},corn:{n:'Ngô',cost:5,t:240},carrot:{n:'Cà rốt',cost:8,t:300},soy:{n:'Đậu nành',cost:10,t:360},pumpkin:{n:'Bí ngô',cost:15,t:420},straw:{n:'Dâu tây',cost:20,t:480}};
+/* high:1 = tall plant, harvested standing up (reaching clip); the others are picked low, bending down. re = seconds for a perennial (apple tree) to fruit again after harvest */
+const CROP={wheat:{n:'Lúa mì',cost:3,t:180},corn:{n:'Ngô',cost:5,t:240,high:1},carrot:{n:'Cà rốt',cost:8,t:300},soy:{n:'Đậu nành',cost:10,t:360},tomato:{n:'Cà chua',cost:12,t:390,high:1},pumpkin:{n:'Bí ngô',cost:15,t:420},straw:{n:'Dâu tây',cost:20,t:480},apple:{n:'Táo',cost:45,t:600,high:1,y:3,re:300}};
 const WITHER=2*3600*1000;
 const ITEM={
-  wheat:{n:'Lúa mì',p:7,c:'#e2b93b',g:0}, corn:{n:'Ngô',p:11,c:'#f2c94c',g:0}, carrot:{n:'Cà rốt',p:16,c:'#f08a2c',g:0}, soy:{n:'Đậu nành',p:20,c:'#9bc45a',g:0}, pumpkin:{n:'Bí ngô',p:28,c:'#ef8a2b',g:0}, straw:{n:'Dâu tây',p:36,c:'#e8453c',g:0},
+  wheat:{n:'Lúa mì',p:7,c:'#e2b93b',g:0}, corn:{n:'Ngô',p:11,c:'#f2c94c',g:0}, carrot:{n:'Cà rốt',p:16,c:'#f08a2c',g:0}, soy:{n:'Đậu nành',p:20,c:'#9bc45a',g:0}, tomato:{n:'Cà chua',p:24,c:'#e2483a',g:0}, pumpkin:{n:'Bí ngô',p:28,c:'#ef8a2b',g:0}, straw:{n:'Dâu tây',p:36,c:'#e8453c',g:0}, apple:{n:'Táo',p:22,c:'#d93a3a',g:0},
   wood:{n:'Gỗ',p:2,c:'#a8743f',g:1}, stone:{n:'Đá',p:1,c:'#a5a6ab',g:1}, copper:{n:'Quặng đồng',p:8,c:'#d08a5c',g:1}, iron:{n:'Quặng sắt',p:16,c:'#d8bda8',g:1}, crystal:{n:'Pha lê',p:40,c:'#7fe3f0',g:1}, gold:{n:'Quặng vàng',p:30,c:'#f2c94c',g:1},
-  perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
+  bait:{n:'Mồi câu',p:1,c:'#b87a5a',g:2}, perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
   boot:{n:'Chiếc ủng cũ',p:1,c:'#6b5240',g:3}, coin:{n:'Đồng xu cổ',p:30,c:'#d9b44a',g:3}, vase:{n:'Bình gốm cổ',p:65,c:'#c97a52',g:3}, gem:{n:'Ngọc lục bảo',p:140,c:'#3fbf7f',g:3}, fossil:{n:'Hóa thạch',p:50,c:'#efe4cc',g:3},
   starflower:{n:'Hoa sao',p:18,c:'#ffe27a',g:4}, goldshroom:{n:'Nấm vàng',p:24,c:'#f2c14e',g:4}, jfruit:{n:'Quả rừng',p:16,c:'#c2185b',g:4}, snowflower:{n:'Hoa tuyết',p:30,c:'#dfe9f0',g:4}, pearl:{n:'Ngọc trai',p:45,c:'#f3d9e2',g:4}, dates:{n:'Quả chà là',p:14,c:'#b5652d',g:4}, dflower:{n:'Hoa sa mạc',p:22,c:'#e8559a',g:4},
   feed:{n:'Thức ăn chăn nuôi',p:1,c:'#c9a45c',g:5}, egg:{n:'Trứng gà',p:10,c:'#f3e0bd',g:5}, duckegg:{n:'Trứng vịt',p:16,c:'#cfe6d2',g:5}, wool:{n:'Len cừu',p:30,c:'#f1eee6',g:5}, milk:{n:'Sữa bò',p:44,c:'#dfeaf7',g:5}};
@@ -1100,7 +1103,7 @@ const ORDER=Object.keys(ITEM), GROUPS=['Nông sản','Gỗ và khoáng','Cá','�
 const seedCost=c=>Math.max(1,Math.round(CROP[c].cost*(level('farm')>=5?.7:1)));
 function fmtLeft(ms){ const s=Math.max(1,Math.ceil(ms/clk.speed/1000)), m=Math.floor(s/60), h=Math.floor(m/60); return h ? h+' giờ '+String(m%60).padStart(2,'0')+' phút' : m ? m+':'+String(s%60).padStart(2,'0') : s+' giây'; }
 function fmtDur(t){ const s=Math.max(1,Math.round(t/clk.speed)); if(s<60) return s+' giây'; const m=Math.floor(s/60), r=s%60; return r ? m+' phút '+r+' giây' : m+' phút'; }
-function cropStage(f){ if(!f) return -1; if(!f.at) return 0; const e=now()-f.at, T0=CROP[f.c].t*1000, p=e/T0; return e>T0+WITHER?4:p>=1?3:p>=.5?2:p>=.15?1:0; }
+function cropStage(f){ if(!f) return -1; if(!f.at) return f.re?2:0; const e=now()-f.at, T0=CROP[f.c].t*1000, p=e/T0; return e>T0+WITHER?4:p>=1?3:p>=.5?2:p>=.15?1:0; }
 const SPOTS4=[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]];
 const CROPV={
   wheat(g,r,s){ const st=r?'#d4a635':'#72c446'; for(const [x,z] of SPOTS4) for(const [ox,oz,h] of [[-.05,0,.46],[.05,.04,.4],[0,-.05,.52]]){ vb(g,.035,h*s,.035,st,x+ox,h*s/2,z+oz); if(r) vb(g,.07,.14,.07,'#ecca5c',x+ox,h*s+.06,z+oz); } },
@@ -1110,9 +1113,14 @@ const CROPV={
   soy(g,r,s){ for(const [x,z] of SPOTS4){ vb(g,.2*s,.17*s,.2*s,'#5aa846',x,.085*s,z); vb(g,.12*s,.08*s,.12*s,'#6cbb52',x,.2*s,z); if(r) for(const a of [0,2.1,4.2]) vb(g,.04,.11,.04,'#c2c46a',x+Math.cos(a)*.11,.14,z+Math.sin(a)*.11); } },
   pumpkin(g,r){ for(const a of [0,2.1,4.2]) vb(g,.3,.04,.22,'#3f9a3a',Math.cos(a)*.22,.03,Math.sin(a)*.22,-a);
     if(r){ vb(g,.46,.32,.46,'#ec8526',0,.16,0); vb(g,.48,.3,.12,'#d9741c',0,.16,0); vb(g,.12,.3,.48,'#d9741c',0,.16,0); vb(g,.06,.12,.06,'#6b4f2a',0,.38,0); } else vb(g,.16,.14,.16,'#8cc84b',0,.08,0); },
+  tomato(g,r,s){ for(const x of [-.2,.2]){ vb(g,.05,1.0*s,.05,'#a8743f',x,.5*s,0); for(const [y,a] of [[.3,.4],[.55,-.5],[.78,.3]]) vb(g,.26*s,.05,.16,'#4f9e3c',x+Math.sin(a)*.08,y*s,Math.cos(a)*.05,a);
+    vb(g,.18*s,.5*s,.18*s,'#5aae45',x,.55*s,0); if(r) for(const [y,z] of [[.4,.1],[.62,-.1],[.82,.08]]) vb(g,.13,.13,.13,'#e2483a',x+.06,y,z); } vb(g,.5,.04,.04,'#a8743f',0,.95*s,0); },
+  apple(g,r,s){ vb(g,.16,.9*s,.16,'#8a5a32',0,.45*s,0); vb(g,.9*s,.62*s,.9*s,'#4e9b3a',0,1.05*s,0); vb(g,.66*s,.3*s,.66*s,'#5fb04a',0,1.45*s,0); vb(g,.3*s,.14,.06,'#8a5a32',.18*s,.75*s,0,.6);
+    if(r) for(const [x,y,z] of [[.47,1.0,.1],[-.47,1.1,-.15],[.12,.95,.47],[-.2,1.2,-.47],[.3,1.25,-.47],[-.47,.88,.3]]) vb(g,.13,.13,.13,'#d93a3a',x,y,z); },
   straw(g,r){ for(const [x,z] of SPOTS4){ vb(g,.18,.05,.15,'#3f9a3a',x,.05,z); vb(g,.12,.05,.1,'#62b84f',x,.09,z+.02,.6);
     if(r){ vb(g,.08,.08,.08,'#e8453c',x+.07,.05,z+.06); vb(g,.07,.07,.07,'#e8453c',x-.06,.05,z-.05); vb(g,.06,.02,.06,'#3f8f34',x+.07,.1,z+.06); } else vb(g,.05,.04,.05,'#fff8f0',x+.05,.12,z); } }};
-function cropModel(c,st,dry){ const g=new T.Group();
+function cropModel(c,st,dry,re){ const g=new T.Group();
+  if(re && st===2){ CROPV[c](g,false,1); return g; }
   if(st===0){ for(const [x,z] of SPOTS4){ vb(g,.16,.06,.16,dry?'#a98458':'#5b3720',x,.03,z); vb(g,.05,.04,.05,'#e8d27a',x,.08,z); if(!dry) vb(g,.03,.07,.03,'#6cc95a',x+.03,.11,z); } return g; }
   if(st===1){ for(const [x,z] of SPOTS4){ vb(g,.03,.16,.03,'#5aa83c',x,.08,z); vb(g,.12,.03,.05,'#6cc95a',x+.05,.16,z,.5); vb(g,.12,.03,.05,'#6cc95a',x-.05,.16,z,-.5); } return g; }
   if(st===4){ for(const [x,z] of SPOTS4){ const a=vb(g,.04,.32,.04,'#8a6a3a',x,.14,z); a.rotation.z=.5; vb(g,.14,.03,.1,'#a8875a',x+.08,.03,z); } return g; }
@@ -1121,10 +1129,10 @@ const cropVis=new Map();
 function syncCrops(){
   for(const [i,v] of cropVis){ const f=farms.get(i); if(!f || vox[i]!==FRM || f.c!==v.c){ scene.remove(v.g); cropVis.delete(i); } }
   for(const [i,f] of farms){ if(vox[i]!==FRM || !CROP[f.c]){ farms.delete(i); continue; }
-    const st=cropStage(f), dry=!f.at, v=cropVis.get(i); if(v && v.st===st && v.dry===dry) continue; if(v) scene.remove(v.g);
-    const [x,y,z]=XYZ(i), g=cropModel(f.c,st,dry); g.position.set(x+.5,y+1,z+.5); scene.add(g);
+    const st=cropStage(f), dry=!f.at, re=!!f.re && st===2, v=cropVis.get(i); if(v && v.st===st && v.dry===dry && v.re===re) continue; if(v) scene.remove(v.g);
+    const [x,y,z]=XYZ(i), g=cropModel(f.c,st,dry,re); g.position.set(x+.5,y+1,z+.5); scene.add(g);
     let sp=null; if(st===3){ sp=new T.Mesh(BOXG,new T.MeshBasicMaterial({color:0xfffbe0,transparent:true,depthWrite:false})); sp.scale.setScalar(.1); g.add(sp); }
-    cropVis.set(i,{g,c:f.c,st,dry,x,y,z,sp,ph:hash(x,y,z)*6.28}); } }
+    cropVis.set(i,{g,c:f.c,st,dry,re,x,y,z,sp,ph:hash(x,y,z)*6.28}); } }
 const AXIS=new T.Vector3(0,0,1);
 function tickCrops(){ syncCrops(); AXIS.set(wind.dir[1],0,-wind.dir[0]);
   for(const v of cropVis.values()){ if(Math.abs(v.x-P.x)>70 || Math.abs(v.z-P.z)>70) continue;
@@ -1134,13 +1142,16 @@ function tickCrops(){ syncCrops(); AXIS.set(wind.dir[1],0,-wind.dir[0]);
 function rakeAct(t){ if(get(t.x,t.y+1,t.z)!==AIR){ toast('Ô ruộng đang bị che. Dọn khối phía trên trước nhé.'); return; }
   setB(t.x,t.y,t.z,FRM); swing('hoe'); sfx('dig'); burst(t.x+.5,t.y+1.05,t.z+.5,['#6f4228','#8b5e3c','#a8834f'],7); gainXP('farm',1); float('Đất đã tơi',V1.set(t.x+.5,t.y+1.5,t.z+.5)); }
 function farmAct(i,t){ const f=farms.get(i), st=cropStage(f), top=V1.set(t.x+.5,t.y+1.4,t.z+.5);
-  if(st===4){ swing('harvest'); sfx('dig'); setB(t.x,t.y,t.z,FLD); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Thu dọn xong, ô ruộng trở lại đất khô, hãy cào đất để trồng lại.',4800); dirtySave=true; return; }
+  const hk=CROP[f?f.c:seed].high?'harvest':'harvestLow';
+  if(st===4){ swing(hk); sfx('dig'); setB(t.x,t.y,t.z,FLD); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Thu dọn xong, ô ruộng trở lại đất khô, hãy cào đất để trồng lại.',4800); dirtySave=true; return; }
   if(get(t.x,t.y+1,t.z)!==AIR){ toast('Ô ruộng đang bị che. Dọn khối phía trên trước nhé.'); return; }
-  if(st===3){ const n=2+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing('harvest'); sfx('harvest'); burst(t.x+.5,t.y+1.2,t.z+.5,[ITEM[f.c].c,'#7cc84a'],6); setB(t.x,t.y,t.z,FLD); toast('Thu hoạch xong. Ô ruộng trở lại đất khô, hãy cào đất trước khi gieo vụ mới.',3200); return; }
+  if(st===3){ const C_=CROP[f.c], n=(C_.y||2)+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing(hk); sfx('harvest'); burst(t.x+.5,t.y+(C_.high?1.8:1.2),t.z+.5,[ITEM[f.c].c,'#7cc84a'],6);
+    if(C_.re){ farms.set(i,{c:f.c,at:0,re:1}); toast(`Hái táo xong. Cây vẫn còn đó, tưới nước để cây ra quả lứa mới (khoảng ${fmtDur(C_.re)}).`,3600); dirtySave=true; return; }
+    setB(t.x,t.y,t.z,FLD); toast('Thu hoạch xong. Ô ruộng trở lại đất khô, hãy cào đất trước khi gieo vụ mới.',3200); return; }
   if(st<0){ const cost=seedCost(seed); if(coins<cost){ toast(`Không đủ lá để gieo ${CROP[seed].n} (${cost} lá một ô). Bán bớt đồ ở sạp của Pip nhé.`,3600); sfx('err'); return; }
     coins-=cost; hud(); farms.set(i,{c:seed,at:0}); gainXP('farm',1); swing('plant'); sfx('soil'); float('−'+cost,top,'leaf'); toast('Đã gieo hạt. Giờ hãy tưới nước để hạt nảy mầm.',3200);
     if(ac && opt.music && !opt.muted) cropVoice(seed,((t.x*3+t.z*5)%9+9)%9,ac.currentTime+.02,.85,panOf(t.x,t.z)); dirtySave=true; return; }
-  if(!f.at){ f.at=now(); swing('water'); sfx('water'); burst(t.x+.5,t.y+1.6,t.z+.5,['#8fd8ff','#bdeef3','#ffffff'],9,.6); gainXP('farm',1); float('Đã tưới',top); dirtySave=true; } }
+  if(!f.at){ f.at=f.re ? now()-(CROP[f.c].t-CROP[f.c].re)*1000 : now(); swing('water'); sfx('water'); burst(t.x+.5,t.y+1.6,t.z+.5,['#8fd8ff','#bdeef3','#ffffff'],9,.6); gainXP('farm',1); float('Đã tưới',top); dirtySave=true; } }
 
 /* ================= Pip's stall: buys everything; three wanted items pay ×1.5, changing every 10 minutes ================= */
 const stallG=new T.Group(); let pip=null, pipHappy=-9, stallSt={per:-1,got:{}};
@@ -1164,7 +1175,7 @@ function buildStall(){ const s=STALL, g=stallG; g.position.set(s.x+1.5,s.y,s.z+1
   pip=makePip(); pip.position.set(-.2,.04,-.35); g.add(pip); }
 function tickPip(){ if(!pip) return; const hp=clock-pipHappy, hop=hp<1.2?Math.abs(Math.sin(hp*9))*.18:0; pip.position.y=.04+hop+(reduce?0:Math.sin(clock*2)*.015);
   pip.userData.tail.rotation.y=Math.sin(clock*2.4)*.35; pip.userData.head.rotation.y=Math.sin(clock*.7)*.3; }
-const STALL_T=600, WANT=['wheat','corn','carrot','soy','pumpkin','straw','wood','copper','iron','perch','carp','salmon','goldshroom','pearl','dates','egg','duckegg','wool','milk'];
+const STALL_T=600, WANT=['wheat','corn','carrot','soy','tomato','pumpkin','straw','apple','wood','copper','iron','perch','carp','salmon','goldshroom','pearl','dates','egg','duckegg','wool','milk'];
 const stallPer=()=>Math.floor(now()/(STALL_T*1000));
 function hotDeals(){ const per=stallPer(), out=[];
   for(let i=0;out.length<3 && i<60;i++){ const k=WANT[Math.floor(hash(per,i,77)*WANT.length)]; if(!out.some(d=>d.k===k)) out.push({k,need:Math.max(3,Math.min(12,Math.round(120/ITEM[k].p))),price:Math.ceil(ITEM[k].p*1.5)}); }
@@ -1190,8 +1201,10 @@ function respawnSparkle(){ for(let k=0;k<500;k++){ const x=Math.floor(Math.rando
 
 /* ================= fishing: cast, wait for the bobber to dip, then pull ================= */
 let fish=null;
-function startFish(t){ let y=t.y; while(get(t.x,y+1,t.z)===WTR) y++;
-  fish={x:t.x+.5,y:y+1-.14,z:t.z+.5,state:'cast',t:0,wait:1.6+Math.random()*3.2,px:P.x,pz:P.z,river:island==='home' && lineDist(t.x,t.z,RIVER)<3};
+const BAIT_PRICE=4, fishWait=()=>6+Math.random()*54;     // fish bite after 6 to 60 seconds
+function startFish(t){ if(have('bait')<1){ toast(`Hết mồi câu. Mua mồi ở sạp của Pip (${BAIT_PRICE} lá một mồi).`,3400); sfx('err'); return; } give('bait',-1);
+  let y=t.y; while(get(t.x,y+1,t.z)===WTR) y++;
+  fish={x:t.x+.5,y:y+1-.14,z:t.z+.5,state:'cast',t:0,wait:fishWait(),px:P.x,pz:P.z,river:island==='home' && lineDist(t.x,t.z,RIVER)<3};
   faceTo(t); showTool('rod'); sfx('cast'); }
 function cancelFish(){ fish=null; bobber.visible=false; line.visible=false; bubEl.hidden=true; toolHide=.45; }
 function reel(){ if(fish.state==='bite') catchFish(); else { toast('Chưa có cá cắn câu. Đợi phao chìm và dấu ! hiện ra rồi mới giật.',3000); sfx('plop'); } cancelFish(); }
@@ -1209,7 +1222,7 @@ function tickFish(dt){ if(!fish) return; fish.t+=dt;
   if(Math.hypot(P.x-fish.px,P.z-fish.pz)>.7 || mode!=='work'){ cancelFish(); return; }
   if(fish.state==='cast' && fish.t>.35){ fish.state='wait'; fish.t=0; sfx('plop'); burst(fish.x,fish.y,fish.z,['#bdeef3','#ffffff'],5,1.5); }
   else if(fish.state==='wait' && fish.t>fish.wait){ fish.state='bite'; fish.t=0; sfx('bite'); }
-  else if(fish.state==='bite' && fish.t>.9+level('fish')*.15+tools.rod*.25){ fish.state='wait'; fish.t=0; fish.wait=1.5+Math.random()*3; toast('Cá chạy mất rồi! Đợi cá cắn câu lần nữa nhé.',2400); }
+  else if(fish.state==='bite' && fish.t>.9+level('fish')*.15+tools.rod*.25){ fish.state='wait'; fish.t=0; fish.wait=fishWait(); toast('Cá chạy mất rồi! Đợi cá cắn câu lần nữa nhé.',2400); }
   const a=Math.min(1,fish.t/.35), cast=fish.state==='cast';
   TOOLS.rod.children[0].getWorldPosition(RODTIP); RODTIP.y+=.5;
   const bx=cast?RODTIP.x+(fish.x-RODTIP.x)*a:fish.x, bz=cast?RODTIP.z+(fish.z-RODTIP.z)*a:fish.z, by=cast?RODTIP.y+(fish.y-RODTIP.y)*a+Math.sin(a*Math.PI)*1.2:fish.y+(fish.state==='bite'?-.12+Math.sin(clock*30)*.05:Math.sin(clock*3)*.03);
@@ -1510,7 +1523,9 @@ const SPECIES={
   duck:{n:'Vịt',cost:60,max:4,prod:'duckegg',t:200,snd:'quack'},
   sheep:{n:'Cừu',cost:110,max:3,prod:'wool',t:300,snd:'baa'},
   cow:{n:'Bò',cost:180,max:3,prod:'milk',t:420,snd:'moo'}};
-const POND_SP={perch:{cost:5,t:200},carp:{cost:8,t:300},goldfish:{cost:28,t:480}}, POND_MAX=6, FEED_PRICE=3;
+const POND_SP={perch:{cost:5,t:200},carp:{cost:8,t:300},goldfish:{cost:40,t:480}}, POND_MAX=6;
+/* feed is milled from crops: one crop gives this many portions */
+const MILL={wheat:2,corn:3,soy:4};
 const ranchG=new T.Group(); scene.add(ranchG);
 const lc=s=>s.toLowerCase();
 const inPond=(x,z)=>{ const q=RANCH.pond; return x>=q.x0 && x<=q.x1 && z>=q.z0 && z<=q.z1; };
@@ -1553,7 +1568,7 @@ function spawnAnimal(sp,st){ const pen=RANCH.pens[sp], m=makeAnimal(sp), a={sp,m
   a.tx=a.x; a.tz=a.z; m.g.rotation.y=a.face; m.g.position.set(a.x,a.y,a.z); ranchG.add(m.g); animals.push(a); return a; }
 function ranchSetup(){ if(ranchReady) return; ranchReady=true; const r=ranchPending;
   if(r && Array.isArray(r.a)) r.a.forEach(x=>{ if(Array.isArray(x) && SPECIES[x[0]] && animals.filter(q=>q.sp===x[0]).length<SPECIES[x[0]].max) spawnAnimal(x[0],{fed:+x[1]||0,played:!!x[2]}); });
-  else { spawnAnimal('chicken'); spawnAnimal('chicken'); give('feed',5); }
+  else { spawnAnimal('chicken'); spawnAnimal('chicken'); give('feed',5); give('bait',10); }
   if(r && Array.isArray(r.p)) r.p.forEach(f=>{ if(Array.isArray(f) && POND_SP[f[0]] && pond.length<POND_MAX) pond.push({k:f[0],at:+f[1]||0}); });
   if(r && POND_SP[r.ps]) pondSel=r.ps; }
 function ranchSave(){ if(!ranchReady) return ranchPending; return {a:animals.map(a=>[a.sp,a.fed,a.played?1:0]),p:pond.map(f=>[f.k,f.at]),ps:pondSel}; }
@@ -1574,19 +1589,19 @@ function tickPond(dt){ syncPond(); const q=RANCH.pond, cx=(q.x0+q.x1+1)/2, cz=(q
     v.g.position.set(x,G+.62+Math.sin(v.ph*2.3+i)*.05,z); v.g.rotation.y=Math.atan2(dx,dz); v.g.scale.setScalar(.55+prog*.75); }); }
 function pondInfo(){ const grown=pond.filter(fishGrown), hungry=pond.filter(f=>!f.at);
   if(grown.length) return {v:`Thu hoạch ${grown.length} cá trong ao`,tool:'hand'};
-  if(hungry.length) return have('feed')>0 ? {v:`Cho cá ăn · ${hungry.length} cá đang đói`,tool:'hand'} : {v:'Cho cá ăn',bad:'Hết thức ăn chăn nuôi. Mua ở sạp của Pip.'};
+  if(hungry.length) return have('feed')>0 ? {v:`Cho cá ăn · ${hungry.length} cá đang đói`,tool:'hand'} : {v:'Cho cá ăn',bad:'Hết thức ăn. Xay từ lúa mì, ngô hoặc đậu nành ở sạp Pip.'};
   if(pond.length<POND_MAX) return {v:`Thả ${stockN()} cá giống ${lc(ITEM[pondSel].n)} · ${stockN()*POND_SP[pondSel].cost} lá`,tool:'hand',chip:{c:ITEM[pondSel].c,t:`Cá giống: ${ITEM[pondSel].n}`,fn:openFry}};
   const left=Math.min(...pond.map(f=>f.at+POND_SP[f.k].t*1000*effMul()-now())); return {v:`Cá đang lớn · còn ${fmtLeft(left)}`,wait:1}; }
 function pondAct(t){ const grown=pond.filter(fishGrown), hungry=pond.filter(f=>!f.at), top=V1.set(t.x+.5,G+1.6,t.z+.5);
   if(grown.length){ let n=0; for(const f of grown){ give(f.k,1); n++; if(level('ranch')>=3 && Math.random()<.25){ give(f.k,1); n++; } gainXP('ranch',4); }
     pond=pond.filter(f=>!fishGrown(f)); swing('harvest'); sfx('catch'); burst(t.x+.5,G+1,t.z+.5,['#bdeef3','#ffffff','#f6c343'],12,3); float(`+${n} cá`,top,'gold'); toast(`Thu hoạch ${n} cá từ ao. Cá đã vào túi.`,3000); dirtySave=true; return; }
-  if(hungry.length){ if(have('feed')<1){ toast('Hết thức ăn chăn nuôi. Mua ở sạp của Pip nhé.',3000); sfx('err'); return; }
+  if(hungry.length){ if(have('feed')<1){ toast('Hết thức ăn chăn nuôi. Hãy xay lúa mì, ngô hoặc đậu nành thành thức ăn ở sạp của Pip nhé.',3000); sfx('err'); return; }
     give('feed',-1); const T0=now(); for(const f of hungry) f.at=T0; gainXP('ranch',1+hungry.length); swing('feed'); sfx('feed'); burst(t.x+.5,G+1.2,t.z+.5,['#c9a45c','#e2c27a'],8,1); float('Cá ăn ngon!',top); dirtySave=true; return; }
   if(pond.length<POND_MAX){ const c=POND_SP[pondSel].cost; if(coins<c){ toast(`Không đủ lá mua cá giống (${c} lá một con).`,3000); sfx('err'); return; }
     const n=stockN(); coins-=c*n; hud(); for(let k=0;k<n;k++) pond.push({k:pondSel,at:0}); gainXP('ranch',n); swing('plant'); sfx('plop'); burst(t.x+.5,G+1,t.z+.5,['#bdeef3','#ffffff'],7,2); float('−'+c*n,top,'leaf'); toast(`Đã thả ${n} cá giống. Hãy cho cá ăn để cá lớn.`,3200); dirtySave=true; return; }
   toast('Cá trong ao đang lớn, chưa thu hoạch được.',2400); }
 function openFry(){ openPanel('Chọn cá giống thả ao',b=>{
-  b.append(el('p',null,`Ao nuôi được ${POND_MAX} con. Thả cá giống, cho ăn một lần là cả ao lớn cùng lúc, rồi thu hoạch. Mỗi lần cho ăn tốn 1 thức ăn chăn nuôi.`));
+  b.append(el('p',null,`Ao nuôi được ${POND_MAX} con. Thả cá giống, cho ăn một lần là cả ao lớn cùng lúc, rồi thu hoạch. Mỗi lần cho ăn tốn 1 thức ăn (xay từ nông sản ở sạp Pip).`));
   const g=el('div','grid'); b.append(g);
   for(const k in POND_SP){ const S=POND_SP[k]; card(g,{hot:k===pondSel,c:ITEM[k].c,name:ITEM[k].n,lines:['Lớn trong '+fmtDur(S.t*effMul()),'Pip mua '+ITEM[k].p+' lá mỗi con'],btn:(k===pondSel?'Đang chọn · ':'Chọn · ')+S.cost+' lá',onClick:()=>{ pondSel=k; closePanel(); hintKey=''; dirtySave=true; toast(`Đang chọn cá giống ${lc(ITEM[k].n)}. Bấm vào mặt nước ao để thả.`); }}); } }); }
 
@@ -1607,13 +1622,13 @@ function animalTarget(){ if(island!=='home' || !animals.length) return null; con
 function animalNearPoint(x,z){ let best=null, bd=1.3; for(const a of animals){ const d=Math.hypot(a.x-x,a.z-z); if(d<bd && Math.hypot(a.x-P.x,a.z-P.z)<3.4){ bd=d; best=a; } } return best; }
 function animalInfo(a){ const s=SPECIES[a.sp], st=aState(a), nm=lc(s.n);
   if(st==='ready') return {v:`Thu ${lc(ITEM[s.prod].n)} từ ${nm}`,tool:'hand'};
-  if(st==='hungry') return have('feed')>0 ? {v:`Cho ${nm} ăn`,tool:'hand'} : {v:`Cho ${nm} ăn`,bad:'Hết thức ăn chăn nuôi. Mua ở sạp của Pip.'};
+  if(st==='hungry') return have('feed')>0 ? {v:`Cho ${nm} ăn`,tool:'hand'} : {v:`Cho ${nm} ăn`,bad:'Hết thức ăn. Xay từ lúa mì, ngô hoặc đậu nành ở sạp Pip.'};
   const left=a.fed+animalT(a)-now(); return a.played ? {v:`${s.n} đang vui vẻ · có ${lc(ITEM[s.prod].n)} sau ${fmtLeft(left)}`,wait:1} : {v:`Chơi với ${nm} · ra ${lc(ITEM[s.prod].n)} nhanh hơn`,tool:'hand'}; }
 function animalAct(a,first){ if(!first) return; const s=SPECIES[a.sp], st=aState(a), top=V1.set(a.x,a.y+1.2,a.z); P.face=Math.atan2(a.x-P.x,a.z-P.z);
   const say=()=>setTimeout(()=>sfx(s.snd,panOf(Math.floor(a.x),Math.floor(a.z))),380);
   if(st==='ready'){ const n=level('ranch')>=3 && Math.random()<.25 ? 2 : 1; give(s.prod,n); a.fed=0; a.played=false; gainXP('ranch',4+Math.round(ITEM[s.prod].p/10)); swing('pickup'); sfx('harvest');
     burst(a.x,a.y+.6,a.z,[ITEM[s.prod].c,'#ffffff'],8,2); float(`+${n} ${ITEM[s.prod].n}${n>1?' (gấp đôi!)':''}`,top,n>1?'gold':null); dirtySave=true; return; }
-  if(st==='hungry'){ if(have('feed')<1){ toast('Hết thức ăn chăn nuôi. Mua ở sạp của Pip nhé.',3000); sfx('err'); return; }
+  if(st==='hungry'){ if(have('feed')<1){ toast('Hết thức ăn chăn nuôi. Hãy xay lúa mì, ngô hoặc đậu nành thành thức ăn ở sạp của Pip nhé.',3000); sfx('err'); return; }
     give('feed',-1); a.fed=now(); a.played=false; gainXP('ranch',1); swing('feed'); sfx('feed'); say(); burst(a.x,a.y+.3,a.z,['#c9a45c','#e2c27a'],6,1); float(`${s.n} ăn ngon!`,top);
     toast(`${s.n} sẽ cho ${lc(ITEM[s.prod].n)} sau khoảng ${fmtDur(animalT(a)/1000)}.`,3200); dirtySave=true; return; }
   if(!a.played){ a.played=true; gainXP('ranch',2); swing('play'); sfx(s.snd); burst(a.x,a.y+1,a.z,['#ff8fae','#ffd0dc','#ffffff'],8,2.5); float('Vui quá!',top); toast(`Chơi với ${lc(s.n)} xong, ${lc(ITEM[s.prod].n)} sẽ ra nhanh hơn một chút.`,3000); dirtySave=true; return; }
@@ -1628,11 +1643,17 @@ function buyAnimal(sp){ const s=SPECIES[sp], n=animals.filter(a=>a.sp===sp).leng
   if(n>=s.max){ toast(`Chuồng ${lc(s.n)} đã đầy (${s.max} con).`,2600); sfx('err'); return; }
   if(coins<s.cost){ toast(`Không đủ lá mua ${lc(s.n)} (${s.cost} lá).`,2600); sfx('err'); return; }
   coins-=s.cost; hud(); spawnAnimal(sp); sfx('coin'); sfx(s.snd); toast(`Đã mua 1 ${lc(s.n)}! Nó đang ở trong chuồng phía nam nhà. Hãy cho ăn để nó ra ${lc(ITEM[s.prod].n)}.`,4500); dirtySave=true; }
-function buyFeed(n){ const c=n*FEED_PRICE; if(coins<c){ toast(`Không đủ lá mua ${n} thức ăn (${c} lá).`,2600); sfx('err'); return; } coins-=c; hud(); give('feed',n); sfx('coin'); toast(`Đã mua ${n} thức ăn chăn nuôi.`,2200); }
+function millFeed(k,n){ n=Math.min(n,have(k)); if(n<=0){ toast(`Không có ${lc(ITEM[k].n)} để xay. Trồng thêm nhé.`,2600); sfx('err'); return; }
+  give(k,-n); give('feed',n*MILL[k]); sfx('dig'); toast(`Xay ${n} ${lc(ITEM[k].n)} được ${n*MILL[k]} thức ăn chăn nuôi.`,2600); dirtySave=true; }
+function millRow(k){ const r=el('div','row2');
+  for(const [lab,n,cls] of [['Xay 1',1,'go alt'],['Xay hết',have(k),'go']]){ const b=el('button',cls,lab); b.type='button'; b.disabled=have(k)<1; if(!b.disabled) b.addEventListener('click',()=>{ millFeed(k,n); drawPanel(); }); r.append(b); } return r; }
+function buyBait(n){ const c=n*BAIT_PRICE; if(coins<c){ toast(`Không đủ lá mua ${n} mồi câu (${c} lá).`,2600); sfx('err'); return; } coins-=c; hud(); give('bait',n); sfx('coin'); toast(`Đã mua ${n} mồi câu.`,2200); dirtySave=true; }
 function openRanch(){ openPanel('Chuồng trại và ao cá',b=>{
-  b.append(el('p',null,`Chuồng trại nằm ngay phía nam nhà, ao cá ở phía bắc ruộng. Cho ăn, chơi với vật nuôi rồi thu sản phẩm mang bán cho Pip. Bạn đang có ${have('feed')} thức ăn chăn nuôi.`));
-  b.append(el('h3',null,'Thức ăn chăn nuôi')); const gf=el('div','grid'); b.append(gf);
-  for(const n of [5,20]) card(gf,{c:ITEM.feed.c,name:`Gói ${n} thức ăn`,lines:[`${FEED_PRICE} lá một phần · mỗi con ăn 1 phần mỗi lần`],btn:`Mua · ${n*FEED_PRICE} lá`,onClick:()=>{ buyFeed(n); drawPanel(); }});
+  b.append(el('p',null,`Chuồng trại nằm ngay phía nam nhà, ao cá ở phía bắc ruộng. Thức ăn chăn nuôi được xay từ lúa mì, ngô và đậu nành bạn trồng. Bạn đang có ${have('feed')} thức ăn.`));
+  b.append(el('h3',null,'Mồi câu')); const gb=el('div','grid'); b.append(gb);
+  for(const n of [10,30]) card(gb,{c:ITEM.bait.c,name:`Gói ${n} mồi câu`,lines:[`${BAIT_PRICE} lá một mồi · mỗi lần thả câu tốn 1 mồi`,`Bạn đang có ${have('bait')} mồi`],btn:`Mua · ${n*BAIT_PRICE} lá`,onClick:()=>{ buyBait(n); drawPanel(); }});
+  b.append(el('h3',null,'Xay thức ăn chăn nuôi từ nông sản')); const gf=el('div','grid'); b.append(gf);
+  for(const k in MILL) card(gf,{c:ITEM[k].c,name:`${ITEM[k].n} → thức ăn`,lines:[`1 ${lc(ITEM[k].n)} = ${MILL[k]} phần thức ăn`,`Bạn có ${have(k)} ${lc(ITEM[k].n)}`],btns:millRow(k)});
   b.append(el('h3',null,'Vật nuôi')); const g=el('div','grid'); b.append(g);
   for(const sp in SPECIES){ const s=SPECIES[sp], n=animals.filter(a=>a.sp===sp).length;
     card(g,{c:ITEM[s.prod].c,name:s.n,lines:[`Cho ${lc(ITEM[s.prod].n)} sau ${fmtDur(s.t)} · Pip mua ${ITEM[s.prod].p} lá`,`Đang nuôi ${n}/${s.max}`],btn:n>=s.max?'Chuồng đã đầy':`Mua · ${s.cost} lá`,dis:n>=s.max,onClick:()=>{ buyAnimal(sp); drawPanel(); }}); }
@@ -1669,7 +1690,7 @@ let hintKey='';
 function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   if(flight){ if(hintKey!=='flight'){ hintKey='flight'; hintEl.hidden=true; chipEl.hidden=true; } return; }
   if(fish){ txt=fish.state==='bite'?'Giật cần ngay!':'Đang chờ cá cắn câu… bấm để thu cần'; act=fish.state==='bite'?'Giật!':'Thu cần'; }
-  else if(mode==='build'){ const M=MATB[mat]; txt=placeAt?`Đặt ${M.n}`:'Đứng cạnh chỗ trống để đặt khối'; act='Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
+  else if(mode==='build'){ const M=MATB[mat]; txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act='Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
   else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
   else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc'; act='Cuốc'; }
@@ -1769,9 +1790,9 @@ function openSeeds(){ openPanel('Chọn hạt giống',b=>{
   for(const c in CROP){ const Cc=CROP[c]; card(g,{hot:c===seed,c:ITEM[c].c,name:Cc.n,lines:['Lớn trong '+fmtDur(Cc.t),'Pip mua '+ITEM[c].p+' lá mỗi cái'],btn:(c===seed?'Đang chọn · ':'Chọn · ')+seedCost(c)+' lá',
     onClick:()=>{ seed=c; closePanel(); hintKey=''; dirtySave=true; toast(`Đang cầm hạt ${Cc.n}. Bấm vào ô ruộng trống để gieo.`); }}); } }); }
 function openMats(){ openPanel('Chọn khối để xây',b=>{
-  b.append(el('p',null,'Khối xây lấy từ đồ trong túi. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
+  b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
   const g=el('div','grid'); b.append(g);
-  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} · bạn có ${have(M.item)}`],btn:k===mat?'Đang chọn':'Chọn',onClick:()=>{ mat=k; closePanel(); hintKey=''; dirtySave=true; }}); } }); }
+  for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat?'Đang chọn':'Chọn',onClick:()=>{ mat=k; closePanel(); hintKey=''; dirtySave=true; }}); } }); }
 function openStall(){ openPanel('Sạp thu mua của Pip',b=>{ const deals=hotDeals(), per=stallPer();
   b.append(el('p',null,'Pip thu mua mọi thứ bạn mang về. Món Pip đang cần được trả giá gấp rưỡi cho tới khi đủ số lượng.'));
   b.append(el('h3',null,'Pip đang cần')); const tl=el('p','note'); b.append(tl);
@@ -1781,7 +1802,7 @@ function openStall(){ openPanel('Sạp thu mua của Pip',b=>{ const deals=hotDe
   if(!list.length) b.append(el('p',null,'Túi đang trống, chưa có gì để bán.'));
   else { const g2=el('div','grid'); b.append(g2); for(const k of list) card(g2,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[`Giá ${ITEM[k].p} lá một cái`],btns:sellRow(k,null,'Bán hết '+have(k))}); }
   const sb=el('button','go alt','Mua hạt giống'); sb.type='button'; sb.style.marginTop='12px'; sb.addEventListener('click',openSeeds);
-  const rb2=el('button','go alt','Vật nuôi, thức ăn và cá giống'); rb2.type='button'; rb2.style.cssText='margin:12px 0 0 8px'; rb2.addEventListener('click',openRanch); b.append(sb,rb2);
+  const rb2=el('button','go alt','Mồi câu, thức ăn, vật nuôi, cá giống'); rb2.type='button'; rb2.style.cssText='margin:12px 0 0 8px'; rb2.addEventListener('click',openRanch); b.append(sb,rb2);
   panelTick=()=>{ if(stallPer()!==per){ drawPanel(); return; } tl.textContent='Đổi món cần mua sau '+fmtLeft(STALL_T*1000*(per+1)-now())+'.'; }; panelTick(); }); }
 let resetArm=0;
 function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
