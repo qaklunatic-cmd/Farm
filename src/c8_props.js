@@ -1,25 +1,26 @@
 /* ================= fences and gates drawn with your models =================
    Each FNC block shows one fence piece along X and/or Z (it follows its fence neighbours). Gates swing open on a hinge. */
-const FENCE_S=[1.17,2.2,1.6],   // x 1.17: the end posts of two neighbouring pieces land on the same spot
-      GATE_S=[1.5,1.0,1.3];          // model -> block size (the models are 1 and 0.66 units wide)
+const GATE_S=[1.5,1,1.3];
 const isFence=t=>t===FNC||t===GAT||t===GTO;
-// Flat rails and posts share one matte timber finish, including the hinged gate.
-const fenceGeo=boxesGeo([
-  [.145,.50,.12,-.427,.25,0],[.145,.50,.12,.427,.25,0],
-  [.76,.074,.072,0,.16,0],[.76,.074,.072,0,.36,0]
-]);
-const gateGeo=boxesGeo([
-  [.061,.97,.12,.093,.485,0],[.061,.97,.12,.567,.485,0],
-  [.46,.14,.089,.33,.25,0],[.46,.14,.089,.33,.77,0],
-  [.065,.60,.078,.33,.51,0]
-]);
-const propMat=new T.MeshLambertMaterial({color:0xa66e43});
+// Keep the old door silhouette and hinge, with a single timber finish.
+const gateGeo=new T.BufferGeometry();
+{
+  const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+  gateGeo.setAttribute('position',new T.BufferAttribute(new Float32Array(decode(GATE_M.p)),3));
+  gateGeo.setIndex(new T.BufferAttribute(new Uint16Array(decode(GATE_M.f)),1));
+  gateGeo.translate(.33,0,0);
+  gateGeo.computeVertexNormals();
+}
+// Three display-space shades centred on 70% of the previous colour.
+const timber=[.63,.70,.77].map(f=>new T.Color(0xa66e43).convertLinearToSRGB().multiplyScalar(f).convertSRGBToLinear());
+const gateMat=new T.MeshLambertMaterial({color:timber[1]});
+const propMat=new T.MeshLambertMaterial();
 let fenceIM=null, propsDirty=true, propIsland='', gates=new Map();          // i -> {g,ang}
 const propG=new T.Group(); scene.add(propG);
 function rebuildProps(){ propsDirty=false; propIsland=island;
   if(fenceIM){ propG.remove(fenceIM); fenceIM.dispose(); fenceIM=null; } for(const v of gates.values()) propG.remove(v.g);
   const old=gates; gates=new Map();
-  const list=[], m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(...FENCE_S), Y=new T.Vector3(0,1,0);
+  const list=[], m=new T.Matrix4();
   for(let i=0;i<vox.length;i++){ const t=vox[i]; if(!isFence(t)) continue; const [x,y,z]=XYZ(i);
     const ax=isFence(get(x-1,y,z))||isFence(get(x+1,y,z)), az=isFence(get(x,y,z-1))||isFence(get(x,y,z+1));
     if(t===FNC){ const xm=isFence(get(x-1,y,z)), xp=isFence(get(x+1,y,z)), zm=isFence(get(x,y,z-1)), zp=isFence(get(x,y,z+1));
@@ -29,12 +30,32 @@ function rebuildProps(){ propsDirty=false; propIsland=island;
         if(xm) list.push([x+.25,y,z+.5,0,.5]); if(xp) list.push([x+.75,y,z+.5,0,.5]);
         if(zm) list.push([x+.5,y,z+.25,Math.PI/2,.5]); if(zp) list.push([x+.5,y,z+.75,Math.PI/2,.5]); }
       continue; }
-    const g=new T.Group(), mesh=new T.Mesh(gateGeo,propMat); mesh.scale.set(...GATE_S); mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh);
+    const g=new T.Group(), mesh=new T.Mesh(gateGeo,gateMat); mesh.scale.set(...GATE_S); mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh);
     const alongX=ax||!az; g.position.set(alongX?x+.5-.5:x+.5, y, alongX?z+.5:z+.5+.5); g.rotation.y=alongX?0:Math.PI/2; propG.add(g);
     const o=old.get(i), ang=o?o.ang:(t===GTO?1:0); gates.set(i,{g,mesh,base:g.rotation.y,ang}); }
-  fenceIM=new T.InstancedMesh(fenceGeo,propMat,Math.max(1,list.length)); fenceIM.castShadow=true; fenceIM.receiveShadow=true;
-  list.forEach(([x,y,z,r,len],k)=>{ q.setFromAxisAngle(Y,r); m.compose(new T.Vector3(x,y,z),q,new T.Vector3(FENCE_S[0]*len,FENCE_S[1],FENCE_S[2])); fenceIM.setMatrixAt(k,m); });
-  fenceIM.count=list.length; fenceIM.instanceMatrix.needsUpdate=true; propG.add(fenceIM); }
+  // One instance per timber block. Shared posts get one colour and one surface.
+  const posts=new Set();
+  fenceIM=new T.InstancedMesh(BOXG,propMat,Math.max(1,list.length*4));
+  fenceIM.castShadow=true; fenceIM.receiveShadow=true;
+  let count=0;
+  function timberBlock(x,y,z,w,h,d,shade){
+    m.makeScale(w,h,d).setPosition(x,y,z);
+    fenceIM.setMatrixAt(count,m); fenceIM.setColorAt(count++,timber[shade]);
+  }
+  for(const [x,y,z,r,len] of list){
+    const shade=Math.floor(hash(x*4,y,z*4)*3);
+    for(const sign of [-1,1]){
+      const px=x+(r?0:sign*len/2), pz=z+(r?sign*len/2:0);
+      const key=px+','+y+','+pz;
+      if(posts.has(key)) continue;
+      posts.add(key);
+      timberBlock(px,y+.55,pz,.18,1.1,.18,Math.floor(hash(px*4,y+11,pz*4)*3));
+    }
+    for(let i=0;i<2;i++){
+      timberBlock(x,y+(i?.792:.352),z,r?.115:len-.12,.163,r?len-.12:.115,(shade+i)%3);
+    }
+  }
+  fenceIM.count=count; propG.add(fenceIM); }
 function tickProps(dt){ if(propsDirty || propIsland!==island) rebuildProps();
   for(const [i,v] of gates){ const want=vox[i]===GTO?1:0; v.ang+=Math.max(-dt*3,Math.min(dt*3,want-v.ang)); v.g.rotation.y=v.base-v.ang*Math.PI*.5; } }
 /* clicking a gate opens or closes it; in hoe mode it is taken down */
