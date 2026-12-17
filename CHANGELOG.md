@@ -2,6 +2,15 @@
 
 Bản mới nhất ở trên cùng.
 
+## v4.0 (17/12/2026): Đi bộ, chạy mới và điệu nhảy khi đứng yên
+
+- Thay động tác `walk` và `run` của cả nhân vật Nam và Nữ bằng 2 clip Mixamo mới (`Walking.fbx`, `Run.fbx`).
+- Thêm clip `dance` (`Rumba_Dancing.fbx`): đứng yên 20 giây là nhân vật tự nhảy, kèm mặt vui. Đi, làm việc hay dùng biểu cảm là dừng nhảy ngay.
+- Các clip được chuyển theo hướng xoay thật của từng xương (tư thế gốc của file FBX và GLB khác nhau), co theo chiều cao hông của nhân vật chibi, và bỏ phần tiến về phía trước trong clip để game tự điều khiển di chuyển.
+- Bước chân tự đo lại theo clip mới để không bị trượt: đi bộ khoảng 1,0 khối/giây, chạy khoảng 1,9 khối/giây (nhân vật Nam).
+- File GLB trong `models/` đã có 3 clip mới, mở được trong Animation Lab. File gốc FBX lưu ở `models/fbx/`.
+- Công cụ chuyển clip: `tools/retarget/retarget.mjs` (dùng lại khi có clip Mixamo mới).
+
 ## v3.9 (17/12/2026): Hệ thống âm thanh cắm file
 
 - Thả file `.mp3` đúng tên vào thư mục `sounds/` cạnh `index.html`, game tự nạp. File nào chưa có thì game dùng âm tạm như cũ.

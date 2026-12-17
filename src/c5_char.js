@@ -80,6 +80,7 @@ const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['b
 function charSwing(kind){ const m=SWING_CLIP[kind]; if(m) playAct(m[0],{ts:m[1]}); }
 let wasGround=true;
 /* every frame: pick walk / run / idle from the real speed, end actions, play the jump */
+const DANCE_AFTER=20;                 // seconds standing still before the character starts dancing
 function poseChar(dt,moving){ const c=CH; if(!c) return;
   const sp=Math.hypot(P.vx,P.vz), swim=P.water && !P.ground;
   if(!P.ground && wasGround && P.vy>2 && !swim) playAct('jump',{once:true,from:.3,ts:1.15});
@@ -92,7 +93,9 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
   else if(swim) playBase(c,'walk',.25,.55);
   else if(moving && sp>c.gs.walk*1.7) playBase(c,'run',.2,clamp(sp/c.gs.run,.6,2.7));     // feet speed follows real speed
   else if(moving && sp>.6) playBase(c,'walk',.2,clamp(sp/c.gs.walk,.6,1.9));
-  else playBase(c,'idle',.3,1);
+  else { c.idleT=(c.base==='idle'||c.base==='dance')&&P.ground&&started ? (c.idleT||0)+dt : 0;
+    playBase(c, c.idleT>DANCE_AFTER && c.clips.dance ? 'dance' : 'idle', c.base==='dance'||c.idleT>DANCE_AFTER?.6:.3, 1); }
+  if(c.act || moving || swim) c.idleT=0;
   c.mixer.update(dt); }
 /* emotes, from the button or key T */
 const EMOTES=[['emote_wave','Vẫy tay'],['emote_happy','Vui'],['emote_clap','Vỗ tay'],['emote_surprised','Ngạc nhiên'],['emote_think','Suy nghĩ'],['emote_sad','Buồn'],['emote_angry','Giận'],['emote_tired','Mệt']];
