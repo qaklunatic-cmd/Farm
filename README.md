@@ -1,4 +1,4 @@
-# Little Island v1.0
+# Little Island v1.0.0.1
 
 Game nông trại và khám phá trên đảo bay, đồ hoạ khối (voxel), chơi ngay trên trình duyệt.
 

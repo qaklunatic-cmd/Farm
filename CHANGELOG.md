@@ -1,8 +1,12 @@
 # Nhật ký thay đổi: Little Island
 
+Từ bản phát hành, số phiên bản có dạng **v1.x.x.x** (ví dụ v1.0.0.1).
+
 Bản mới nhất ở trên cùng.
 
-## v1.2 (18/12/2026): Đêm có ý nghĩa và cây thông Noel
+## v1.0.0.1 (18/12/2026): Ngày đêm, thời tiết, đêm có ý nghĩa và cây thông Noel
+
+### Đêm có ý nghĩa và cây thông Noel
 
 **Ban đêm**
 - **Pip đóng sạp từ 20 giờ tới 6 giờ sáng** (giờ trong game). Ban đêm Pip đi ngủ, trên quầy treo biển "zzz".
@@ -19,7 +23,7 @@ Bản mới nhất ở trên cùng.
 
 **Âm thanh**: 3 chỗ cắm mới: `owl` (cú mèo), `firefly_catch` (bắt đom đóm), `xmas_place` (dựng cây thông).
 
-## v1.1 (18/12/2026): Ngày đêm và thời tiết
+### Ngày đêm và thời tiết
 
 **Ngày và đêm**
 - Trong game giờ có giờ riêng, hiện ở góc trên: ví dụ "☀️ 09:30 · Ngày 3 · Nắng".
@@ -36,10 +40,10 @@ Bản mới nhất ở trên cùng.
 **Khác**
 - Thư viện Three.js nằm sẵn trong `vendor/`, game chạy được khi không có mạng.
 
-## v1.0 (17/12/2026): Bản phát hành đầu tiên
+## v1.0.0.0 (17/12/2026): Bản phát hành đầu tiên
 
 - Đóng gói bản v4.3.1 thành Little Island v1.0, chỉ giữ những file game dùng: `index.html`, 2 file nhân vật `.js`, thư mục `sounds`, mã nguồn `src`.
-- Các mục bên dưới là lịch sử phát triển trước khi phát hành.
+- Các mục bên dưới (v2 tới v4.3.1) là lịch sử phát triển trước khi phát hành.
 
 ## v4.3.1 (17/12/2026): Sửa nhân vật bị nhỏ đi
 
