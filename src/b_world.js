@@ -66,6 +66,7 @@ const FRG=def(43,{name:'Lò rèn',opaque:false,invisible:1});
 const BLN=def(44,{name:'Khinh khí cầu',opaque:false,invisible:1});
 const FLD=def(45,{name:'Đất ruộng',top:['#a8834f','#9f7a49','#b08a57'],side:DIRT});
 const FNC=def(46,{name:'Hàng rào',top:['#dcae74','#d3a46b'],side:['#b9824f','#ae7a49','#c28b57'],mine:{hits:1,item:'wood',xp:0,lvl:1,v:'Gỡ hàng rào'}});
+const BLD=def(47,{name:'Công trình',opaque:false,invisible:1});
 BL[IRN].mine.tool=1; BL[CRK].mine.tool=1; BL[CRY].mine.tool=2;
 const LIN={}, s2l=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 function lin(hex){ let v=LIN[hex]; if(!v){ const n=parseInt(hex.slice(1),16); v=LIN[hex]=[s2l((n>>16&255)/255),s2l((n>>8&255)/255),s2l((n&255)/255)]; } return v; }
@@ -75,6 +76,10 @@ const pickC=(list,x,y,z)=>lin(list[Math.floor(hash(x,y,z)*list.length)]);
 const HOME=[96,132], FOREST=[42,98], JUNGLE=[150,102], MOUNT=[96,36], LAKE=[130,148], TEMPLE=[152,90];
 /* ranch (south of the cottage) and fish pond (north of the farm tiles): fixed layout, shared by world gen and game logic */
 const RANCH={pens:{chicken:{x0:91,x1:97,z0:138,z1:143},duck:{x0:99,x1:105,z0:138,z1:143},sheep:{x0:91,x1:97,z0:145,z1:150},cow:{x0:99,x1:105,z0:145,z1:150}}, pond:{x0:99,x1:105,z0:113,z1:118}};
+/* building lots the player pays to build: footprint (cleared and flattened) and the counter cells you click (invisible solid blocks) */
+const LOTS={mill:{x0:108,x1:110,z0:140,z1:142,cnt:[[111,141]]},
+  ws:{x0:108,x1:112,z0:145,z1:148,cnt:[[113,146],[113,147]]},
+  market:{x0:97,x1:100,z0:120,z1:122,cnt:[[98,123],[99,123]]}};
 const RIVER=[[113,64],[117,82],[124,102],[127,122],[131,137]];
 const REGION=['Mây trời','Đồng Cỏ Nhà Mình','Rừng Sồi Gió','Rừng Rậm Rêu Xanh','Dãy Núi Tuyết','Hồ Gương','Hang Pha Lê','Đền Cổ Rêu Phong','Ốc Đảo Chà Là','Hẻm Núi Đỏ','Đồi Cát Gió','Kim Tự Tháp Cát'];
 const hmap=new Int16Array(SX*SZ).fill(-1), wtop=new Int16Array(SX*SZ).fill(-1), mInf=new Float32Array(SX*SZ), sandy=new Uint8Array(SX*SZ);
@@ -166,7 +171,7 @@ function home(){ const [hx,hz]=HOME, y=G;
   for(let x=hx+1;x<=hx+3;x++) for(let z=hz-1;z<=hz;z++) setV(x,y,z,FRM);          // six farm tiles
   for(let x=hx+1;x<=hx+3;x++) setV(x,y,hz,FLD);          // the second row starts as raw field soil (needs raking first)
   W.farmSeed=[[hx+1,hz-1],[hx+2,hz-1],[hx+3,hz-1]];
-  ranch();
+  ranch(); lots();
   W.stall={x:hx+6,y:y+1,z:hz-8,w:3,d:2};
   for(let x=hx+6;x<hx+9;x++) for(let z=hz-8;z<hz-6;z++) for(let yy=y+1;yy<=y+3;yy++) setV(x,yy,z,BAR);
   for(let x=hx-13;x<=hx-11;x++) for(let z=hz-4;z<=hz-3;z++){ setV(x,y,z,STN); for(let yy=y+1;yy<=y+2;yy++) setV(x,yy,z,FRG); }   // forge
@@ -186,7 +191,11 @@ function ranch(){ const y=G;
     if(edge){ setV(x,y,z,SND); continue; }
     const corner=(x===q.x0||x===q.x1)&&(z===q.z0||z===q.z1); if(corner){ setV(x,y,z,SND); continue; }
     setV(x,y,z,WTR); setV(x,y-1,z,WTR); setV(x,y-2,z,SND); } }
-function ranchClear(){ const rects=[...Object.values(RANCH.pens),RANCH.pond];
+function lots(){ const y=G;
+  for(const k in LOTS){ const L=LOTS[k];
+    for(let x=L.x0-1;x<=L.x1+1;x++) for(let z=L.z0-1;z<=L.z1+1;z++){ setV(x,y,z,GRS); for(let yy=y+1;yy<=y+6;yy++) setV(x,yy,z,AIR); }
+    for(const [x,z] of L.cnt){ setV(x,y,z,GRS); for(let yy=y+1;yy<=y+4;yy++) setV(x,yy,z,AIR); setV(x,y+1,z,BLD); } } }
+function ranchClear(){ const rects=[...Object.values(RANCH.pens),RANCH.pond,...Object.values(LOTS)];
   for(const r of rects) for(let x=r.x0-2;x<=r.x1+2;x++) for(let z=r.z0-2;z<=r.z1+2;z++){ for(let yy=G+1;yy<=G+3;yy++) W.deco.delete(I(x,yy,z)); const i=I(x,G,z); if(vox[i]===SPK){ vox[i]=GRS; W.sparkOrig.delete(i); } } }
 
 /* ---------- jungle temple: stepped mossy stone, sealed by a cracked door, a chest inside ---------- */

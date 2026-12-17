@@ -9,8 +9,10 @@ const ITEM={
   bait:{n:'Mồi câu',p:1,c:'#b87a5a',g:2}, perch:{n:'Cá rô',p:9,c:'#8fb35a',g:2}, carp:{n:'Cá chép',p:14,c:'#e0a040',g:2}, salmon:{n:'Cá hồi bạc',p:26,c:'#b9c9d6',g:2}, goldfish:{n:'Cá vàng mây',p:55,c:'#f6c343',g:2}, starfish:{n:'Cá ánh sao',p:120,c:'#8fd8ff',g:2}, dawnfish:{n:'Cá hồng bình minh',p:40,c:'#f59bb0',g:2}, moonfish:{n:'Cá trăng',p:45,c:'#a9b8e8',g:2}, oasisfish:{n:'Cá ốc đảo',p:30,c:'#5fc4b8',g:2},
   boot:{n:'Chiếc ủng cũ',p:1,c:'#6b5240',g:3}, coin:{n:'Đồng xu cổ',p:30,c:'#d9b44a',g:3}, vase:{n:'Bình gốm cổ',p:65,c:'#c97a52',g:3}, gem:{n:'Ngọc lục bảo',p:140,c:'#3fbf7f',g:3}, fossil:{n:'Hóa thạch',p:50,c:'#efe4cc',g:3},
   starflower:{n:'Hoa sao',p:18,c:'#ffe27a',g:4}, goldshroom:{n:'Nấm vàng',p:24,c:'#f2c14e',g:4}, jfruit:{n:'Quả rừng',p:16,c:'#c2185b',g:4}, snowflower:{n:'Hoa tuyết',p:30,c:'#dfe9f0',g:4}, pearl:{n:'Ngọc trai',p:45,c:'#f3d9e2',g:4}, dates:{n:'Quả chà là',p:14,c:'#b5652d',g:4}, dflower:{n:'Hoa sa mạc',p:22,c:'#e8559a',g:4},
-  feed:{n:'Thức ăn chăn nuôi',p:1,c:'#c9a45c',g:5}, egg:{n:'Trứng gà',p:10,c:'#f3e0bd',g:5}, duckegg:{n:'Trứng vịt',p:16,c:'#cfe6d2',g:5}, wool:{n:'Len cừu',p:30,c:'#f1eee6',g:5}, milk:{n:'Sữa bò',p:44,c:'#dfeaf7',g:5}};
-const ORDER=Object.keys(ITEM), GROUPS=['Nông sản','Gỗ và khoáng','Cá','Đồ cổ và đồ nhặt được','Đồ hái lượm','Chăn nuôi'];
+  feed:{n:'Thức ăn chăn nuôi',p:1,c:'#c9a45c',g:5}, egg:{n:'Trứng gà',p:10,c:'#f3e0bd',g:5}, duckegg:{n:'Trứng vịt',p:16,c:'#cfe6d2',g:5}, wool:{n:'Len cừu',p:30,c:'#f1eee6',g:5}, milk:{n:'Sữa bò',p:44,c:'#dfeaf7',g:5},
+  bread:{n:'Bánh mì',p:48,c:'#d9a05b',g:6}, popcorn:{n:'Bỏng ngô',p:34,c:'#fff1b8',g:6}, tofu:{n:'Đậu phụ',p:55,c:'#f4efdc',g:6}, carrotcake:{n:'Bánh cà rốt',p:70,c:'#e89a4e',g:6}, sauce:{n:'Sốt cà chua',p:105,c:'#c8352b',g:6},
+  juice:{n:'Nước táo',p:95,c:'#f2b84b',g:6}, jam:{n:'Mứt dâu',p:140,c:'#b8233a',g:6}, cloth:{n:'Vải len',p:85,c:'#c9d6f0',g:6}, cheese:{n:'Phô mai',p:120,c:'#f6d35a',g:6}, pie:{n:'Bánh bí ngô',p:165,c:'#d9792b',g:6}};
+const ORDER=Object.keys(ITEM), GROUPS=['Nông sản','Gỗ và khoáng','Cá','Đồ cổ và đồ nhặt được','Đồ hái lượm','Chăn nuôi','Thành phẩm'];
 const seedCost=c=>Math.max(1,Math.round(CROP[c].cost*(level('farm')>=5?.7:1)));
 function fmtLeft(ms){ const s=Math.max(1,Math.ceil(ms/clk.speed/1000)), m=Math.floor(s/60), h=Math.floor(m/60); return h ? h+' giờ '+String(m%60).padStart(2,'0')+' phút' : m ? m+':'+String(s%60).padStart(2,'0') : s+' giây'; }
 function fmtDur(t){ const s=Math.max(1,Math.round(t/clk.speed)); if(s<60) return s+' giây'; const m=Math.floor(s/60), r=s%60; return r ? m+' phút '+r+' giây' : m+' phút'; }
@@ -86,15 +88,16 @@ function buildStall(){ const s=STALL, g=stallG; g.position.set(s.x+1.5,s.y,s.z+1
   pip=makePip(); pip.position.set(-.2,.04,-.35); g.add(pip); }
 function tickPip(){ if(!pip) return; const hp=clock-pipHappy, hop=hp<1.2?Math.abs(Math.sin(hp*9))*.18:0; pip.position.y=.04+hop+(reduce?0:Math.sin(clock*2)*.015);
   pip.userData.tail.rotation.y=Math.sin(clock*2.4)*.35; pip.userData.head.rotation.y=Math.sin(clock*.7)*.3; }
-const STALL_T=600, WANT=['wheat','corn','carrot','soy','tomato','pumpkin','straw','apple','wood','copper','iron','perch','carp','salmon','goldshroom','pearl','dates','egg','duckegg','wool','milk'];
+const STALL_T=600, WANT=['wheat','corn','carrot','soy','tomato','pumpkin','straw','apple','wood','copper','iron','perch','carp','salmon','goldshroom','pearl','dates','egg','duckegg','wool','milk','bread','cheese','jam','juice','cloth','pie'];
 const stallPer=()=>Math.floor(now()/(STALL_T*1000));
 function hotDeals(){ const per=stallPer(), out=[];
-  for(let i=0;out.length<3 && i<60;i++){ const k=WANT[Math.floor(hash(per,i,77)*WANT.length)]; if(!out.some(d=>d.k===k)) out.push({k,need:Math.max(3,Math.min(12,Math.round(120/ITEM[k].p))),price:Math.ceil(ITEM[k].p*1.5)}); }
+  const want=WANT.filter(k=>bld.market || ITEM[k].g!==6);
+  for(let i=0;out.length<3 && i<60;i++){ const k=want[Math.floor(hash(per,i,77)*want.length)]; if(!out.some(d=>d.k===k)) out.push({k,need:Math.max(3,Math.min(12,Math.round(120/ITEM[k].p))),price:Math.ceil(ITEM[k].p*1.5)}); }
   const got=stallSt.per===per?stallSt.got:{}; for(const d of out) d.got=Math.min(d.need,Math.max(0,+got[d.k]||0)); return out; }
-function sellAt(k,n){ n=Math.min(n,have(k)); if(n<=0) return; const per=stallPer(), d=hotDeals().find(x=>x.k===k), hn=d?Math.min(n,d.need-d.got):0, gain=hn*(d?d.price:0)+(n-hn)*ITEM[k].p;
+function sellAt(k,n,mul){ mul=mul||1; n=Math.min(n,have(k)); if(n<=0) return; const per=stallPer(), d=hotDeals().find(x=>x.k===k), hn=d?Math.min(n,d.need-d.got):0, gain=hn*(d?d.price:0)+(n-hn)*Math.round(ITEM[k].p*mul);
   if(stallSt.per!==per) stallSt={per,got:{}}; if(hn) stallSt.got[k]=d.got+hn;
-  give(k,-n); coins+=gain; hud(); pipHappy=clock; sfx('coin'); float('+'+gain,V1.set(STALL.x+1.5,STALL.y+3.2,STALL.z+1),'leaf');
-  toast(hn && d.got+hn>=d.need ? `Pip cảm ơn! Đã đủ ${d.need} ${ITEM[k].n}.` : `Bán ${n} ${ITEM[k].n}, được ${gain} lá${hn?` (có ${hn} cái giá hời)`:''}.`); dirtySave=true; }
+  give(k,-n); coins+=gain; hud(); pipHappy=clock; sfx('coin'); if(mul===1) float('+'+gain,V1.set(STALL.x+1.5,STALL.y+3.2,STALL.z+1),'leaf'); else { const c=LOTS.market.cnt[0]; float('+'+gain,V1.set(c[0]+1,G+2.6,c[1]+.5),'leaf'); }
+  toast(hn && d.got+hn>=d.need ? `Cảm ơn! Đã đủ ${d.need} ${ITEM[k].n}.` : `Bán ${n} ${ITEM[k].n}, được ${gain} lá${hn?` (có ${hn} cái giá hời)`:''}.`); dirtySave=true; }
 
 /* ================= treasure: golden chests and sparkle spots ================= */
 const openedCount=()=>W.chests.filter(c=>get(c.x,c.y,c.z)===CHO).length;

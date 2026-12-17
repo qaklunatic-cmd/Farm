@@ -218,7 +218,8 @@ function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(id===SPK) return {v:'Đào điểm lấp lánh',tool:'hoe'};
   if(id===WTR && inPond(t.x,t.z)) return pondInfo();
   if(id===WTR){ const tf=fishTime(); return (have('bait')<1 ? {v:'Câu cá',bad:'Hết mồi câu. Mua ở sạp của Pip.'} : {v:`Câu cá · còn ${have('bait')} mồi`+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}); }
-  if(id===BAR) return {v:'Gặp Pip · bán hàng',tool:null};
+  if(id===BAR) return {v:'Gặp Pip · mua bán',tool:null};
+  if(id===BLD) return bldInfo(t);
   if(id===SCH) return {v:'Mở rương nhỏ bí mật',tool:'hand'};
   if(id===SUN) return {v:'Chạm vào đá mặt trời',tool:'hand'};
   if(id===SUL) return {v:'Đá mặt trời đang sáng',wait:1};
@@ -274,6 +275,7 @@ function doAction(first,tg){
   if(id===SPK){ if(first) digSparkle(t); return; }
   if(id===WTR){ if(inPond(t.x,t.z)){ if(first) pondAct(t); return; } if(first) startFish(t); return; }
   if(id===BAR){ if(first){ pipHappy=clock; openStall(); } return; }
+  if(id===BLD){ if(first) bldAct(t); return; }
   if(id===SCH){ if(first) openSmall(t); return; }
   if(id===SUN){ if(first) lightSun(t); return; }
   if(id===FRG){ if(first) openForge(); return; }

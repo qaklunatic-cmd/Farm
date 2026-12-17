@@ -103,9 +103,9 @@ function card(par,o){ const it=el('div','it'+(o.hot?' hot':'')+(o.done?' done':'
   for(const l of o.lines||[]) it.append(el('small',null,l));
   if(o.btns) it.append(o.btns); else if(o.btn){ const bt=el('button','go',o.btn); bt.type='button'; bt.disabled=!!o.dis; if(!bt.disabled) bt.addEventListener('click',o.onClick); it.append(bt); }
   par.append(it); }
-function sellRow(k,max,label2){ const r=el('div','row2'), b1=el('button','go alt','Bán 1'), m=Math.min(have(k),max==null?have(k):max), b2=el('button','go',label2||('Bán '+m));
+function sellRow(k,max,label2,mul){ const r=el('div','row2'), b1=el('button','go alt','Bán 1'), m=Math.min(have(k),max==null?have(k):max), b2=el('button','go',label2||('Bán '+m));
   b1.type=b2.type='button'; b1.disabled=!have(k)||max===0; b2.disabled=!m;
-  b1.addEventListener('click',()=>{ sellAt(k,1); drawPanel(); }); b2.addEventListener('click',()=>{ sellAt(k,Math.min(have(k),max==null?have(k):max)); drawPanel(); }); r.append(b1,b2); return r; }
+  b1.addEventListener('click',()=>{ sellAt(k,1,mul); drawPanel(); }); b2.addEventListener('click',()=>{ sellAt(k,Math.min(have(k),max==null?have(k):max),mul); drawPanel(); }); r.append(b1,b2); return r; }
 function openBag(){ openPanel('Túi đồ',b=>{ const list=ORDER.filter(k=>have(k)>0);
   b.append(el('p',null,`Bạn có ${coins.toLocaleString('vi-VN')} lá. Túi không giới hạn chỗ: cứ nhặt thoải mái, rồi mang tới sạp của Pip để bán.`));
   b.append(el('h3',null,'Công cụ')); const gt=el('div','grid'); b.append(gt); for(const k in TOOLDEF) card(gt,{c:TIERC[tools[k]],name:toolName(k),lines:[TOOLDEF[k].fx[tools[k]]]});
@@ -131,17 +131,17 @@ function openMats(){ openPanel('Chọn khối để xây',b=>{
   b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
   const g=el('div','grid'); b.append(g);
   for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat?'Đang chọn':'Chọn',onClick:()=>{ mat=k; closePanel(); hintKey=''; dirtySave=true; }}); } }); }
-function openStall(){ openPanel('Sạp thu mua của Pip',b=>{ const deals=hotDeals(), per=stallPer();
-  b.append(el('p',null,'Pip thu mua mọi thứ bạn mang về. Món Pip đang cần được trả giá gấp rưỡi cho tới khi đủ số lượng.'));
-  b.append(el('h3',null,'Pip đang cần')); const tl=el('p','note'); b.append(tl);
+function openStall(){ openPanel('Cửa hàng của Pip',b=>{ const deals=bld.market?[]:hotDeals(), per=stallPer();
+  b.append(el('p',null,bld.market ? 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và vẫn mua đồ thô giá thường. Muốn bán giá cao hơn, đơn hàng giá hời và thành phẩm, hãy mang tới Sạp thu mua cạnh nhà.' : 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và mua đồ thô bạn mang về. Xây Sạp thu mua (tấm bảng phía bắc nhà) để bán giá cao hơn 20% và bán được thành phẩm từ xưởng.'));
+  const tl=el('p','note'); if(!bld.market){ b.append(el('h3',null,'Pip đang cần')); b.append(tl); }
   const g=el('div','grid'); b.append(g);
   for(const d of deals){ const left=d.need-d.got; card(g,{hot:1,c:ITEM[d.k].c,name:ITEM[d.k].n,lines:[`Giá ${d.price} lá (thường ${ITEM[d.k].p})`,left?`Còn cần ${left}/${d.need} · bạn có ${have(d.k)}`:`Đã đủ ${d.need}, cảm ơn bạn!`],btns:sellRow(d.k,left,'Bán '+Math.min(have(d.k),left))}); }
-  b.append(el('h3',null,'Thu mua giá thường')); const list=ORDER.filter(k=>have(k)>0);
+  b.append(el('h3',null,'Pip mua đồ thô giá thường')); const list=ORDER.filter(k=>have(k)>0 && ITEM[k].g!==6 && k!=='bait');
   if(!list.length) b.append(el('p',null,'Túi đang trống, chưa có gì để bán.'));
   else { const g2=el('div','grid'); b.append(g2); for(const k of list) card(g2,{c:ITEM[k].c,name:`${ITEM[k].n} × ${have(k)}`,lines:[`Giá ${ITEM[k].p} lá một cái`],btns:sellRow(k,null,'Bán hết '+have(k))}); }
   const sb=el('button','go alt','Mua hạt giống'); sb.type='button'; sb.style.marginTop='12px'; sb.addEventListener('click',openSeeds);
   const rb2=el('button','go alt','Mồi câu, thức ăn, vật nuôi, cá giống'); rb2.type='button'; rb2.style.cssText='margin:12px 0 0 8px'; rb2.addEventListener('click',openRanch); b.append(sb,rb2);
-  panelTick=()=>{ if(stallPer()!==per){ drawPanel(); return; } tl.textContent='Đổi món cần mua sau '+fmtLeft(STALL_T*1000*(per+1)-now())+'.'; }; panelTick(); }); }
+  panelTick=()=>{ if(bld.market) return; if(stallPer()!==per){ drawPanel(); return; } tl.textContent='Đổi món cần mua sau '+fmtLeft(STALL_T*1000*(per+1)-now())+'.'; }; panelTick(); }); }
 let resetArm=0;
 function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
   const chk=(label,val,fn)=>{ const l=el('label','chk'), i=el('input'); i.type='checkbox'; i.checked=val; i.addEventListener('change',()=>fn(i.checked)); l.append(i,label); b.append(l); };
@@ -213,14 +213,14 @@ $('#pClose').onclick=closePanel; veil.onclick=closePanel;
 
 /* ================= save / load (v2: one record per island) ================= */
 function serialize(){ return {v:2,island,opt:{light:opt.light,muted:opt.muted,music:opt.music},clk:{base:now(),real:Date.now(),speed:clk.speed},view:[+view.yawT.toFixed(3),+view.pitchT.toFixed(3),+view.distT.toFixed(2)],
-  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),balloon:balloonOK,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
+  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
 function saveNow(){ if(!started || flight) return; try{ localStorage.setItem(SKEY,JSON.stringify(serialize())); }catch(e){} dirtySave=false; }
 function applyGlobal(d){
   if(d.clk) clk={base:+d.clk.base||Date.now(),real:+d.clk.real||Date.now(),speed:clamp(+d.clk.speed||1,1,10)};
   coins=Math.max(0,+d.coins||0); items={}; if(d.items) for(const k in d.items) if(ITEM[k]) items[k]=Math.max(0,Math.floor(+d.items[k]||0));
   xp={}; if(d.xp) for(const k in d.xp) if(JOBS[k]) xp[k]=Math.max(0,+d.xp[k]||0);
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
-  ranchLoad(d.ranch);
+  ranchLoad(d.ranch); bldLoad(d.build);
   if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
   if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build'].includes(d.mode)) mode=d.mode;
   if(d.stall && Number.isFinite(+d.stall.per)) stallSt={per:+d.stall.per,got:Object.assign({},d.stall.got||{})};
@@ -261,7 +261,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }

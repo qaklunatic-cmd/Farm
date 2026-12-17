@@ -2,6 +2,27 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.7 (17/12/2026): Máy xay thức ăn, xưởng chế biến, sạp thu mua
+
+Ba công trình mới. Mỗi lô đất có một tấm bảng, bấm vào để xem giá rồi bỏ tiền xây. Tường và mái của công trình không đập được.
+
+**Máy xay thức ăn** (phía đông chuồng trại) · 60 lá, 6 gỗ, 6 đá
+- Xay lúa mì (2 phần), ngô (3 phần), đậu nành (4 phần) thành thức ăn chăn nuôi. Mỗi nông sản mất 5 giây.
+- Chạy 2 mẻ cùng lúc, mỗi mẻ tối đa 10 nông sản. Có cánh quạt xoay trên mái.
+- Việc xay thức ăn chuyển từ sạp Pip sang máy xay.
+
+**Xưởng chế biến** (phía đông chuồng trại, dưới máy xay) · 400 lá, 20 gỗ, 20 đá, 6 quặng đồng
+- Làm 3 món cùng lúc. Món đang làm vẫn chạy khi bạn rời game.
+- 10 thành phẩm: Bánh mì, Bỏng ngô, Đậu phụ, Bánh cà rốt, Sốt cà chua, Nước táo, Mứt dâu, Vải len, Phô mai, Bánh bí ngô.
+- Thành phẩm bán được giá cao hơn tổng nguyên liệu khoảng 1,3 đến 1,6 lần.
+
+**Sạp thu mua** (phía bắc nhà, cạnh Pip) · 150 lá, 12 gỗ
+- Mua mọi món cao hơn Pip 20%, có các đơn hàng giá hời, và là nơi duy nhất mua thành phẩm.
+- Khi đã xây sạp, đơn hàng giá hời chuyển từ Pip sang sạp. Pip trở thành cửa hàng: bán hạt giống, mồi câu, vật nuôi, cá giống, và vẫn mua đồ thô giá thường.
+
+Khi một mẻ xong, phía trên quầy hiện khối màu của sản phẩm. Bấm vào quầy là lấy hết các mẻ đã xong.
+Mã nguồn: thêm `src/c7_build.js`.
+
 ## v3.6 (17/12/2026): Cân bằng kinh tế, mồi câu, cây trồng cao
 
 **Câu cá**
