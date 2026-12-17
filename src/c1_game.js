@@ -163,7 +163,7 @@ function physics(dt,ix,iz,run,jump){
     if(P.vy<=0){ if(boxHit(P.x,ny,P.z,HW,PH)){ P.y=Math.floor(ny)+1; if(P.vy<-12 && wasAir) sfx('land'); P.vy=0; P.ground=true; } else { P.y=ny; P.ground=false; } }
     else { if(boxHit(P.x,ny,P.z,HW,PH)) P.vy=0; else P.y=ny; P.ground=false; } }
   if(P.ground && mag>.1){ P.walk+=dt*sp; P.step+=dt*sp; if(P.step>1.7){ P.step=0; footstep(); } }
-  if(P.y<-8){ sfx('fall_void'); respawnHome(`${pcName()} rơi khỏi đảo! Một đám mây đã đỡ và đưa về chỗ xuất phát.`); }; }
+  if(P.y<-8){ sfx('fall_void'); const nf=refillHoles(); respawnHome(`${pcName()} rơi khỏi đảo! Một đám mây đã đỡ và đưa về chỗ xuất phát.`+(nf?' Các hố đã đào được lấp lại.':'')); }; }
 function footstep(){ const t=get(Math.floor(P.x),Math.floor(P.y-.1),Math.floor(P.z)); sfx('step',t); }
 
 /* ---------- camera: orbit behind Momo, pulled in when rock blocks the view ---------- */
@@ -218,7 +218,7 @@ function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(id===FRM){ const f=farms.get(i), st=cropStage(f);
     if(st===4) return {v:`Thu dọn ${CROP[f.c].n} đã héo`,tool:'hand'};
     if(st===3) return {v:`Thu hoạch ${CROP[f.c].n} · héo sau ${fmtLeft(f.at+CROP[f.c].t*1000+WITHER-now())}`,tool:'hand'};
-    if(st<0) return {v:`Gieo ${CROP[seed].n} · ${seedCost(seed)} lá`,tool:'hand',seedChip:1};
+    if(st<0) return have('s_'+seed)>0 ? {v:`Gieo ${CROP[seed].n} · còn ${have('s_'+seed)} hạt`,tool:'hand',seedChip:1} : {v:`Gieo ${CROP[seed].n}`,bad:`Hết hạt trong túi. Bấm "Đổi" để mua thêm.`,seedChip:1};
     if(!f.at) return {v:`Tưới nước cho ${CROP[f.c].n}`,tool:'hand'};
     return {v:`${CROP[f.c].n} · còn ${fmtLeft(f.at+CROP[f.c].t*1000-now())}`,wait:1}; }
   if(id===CHS) return {v:'Mở rương vàng',tool:'hand'};
@@ -342,6 +342,9 @@ function expandAt(c){ const e=expandInfo(c); if(!e.ok){ toast(e.why,3200); sfx('
   for(let y=e.bot;y<=e.top;y++) if(get(c[0],y,c[2])===AIR) setB(c[0],y,c[2],y===e.top?GRS:y>=e.top-2?DRT:RCK);
   swing('hammer'); sfx('island_grow'); burst(c[0]+.5,e.top+1,c[2]+.5,GRASS,10); float('Đảo rộng thêm 1 ô!',V1.set(c[0]+.5,e.top+1.6,c[2]+.5),'gold'); gainXP('mine',3); }
 /* dig mode: break (almost) anything, one block at a time */
+/* blocks dug in Dig mode since the last fall: falling off the island fills every hole back in */
+const digLog=new Map(), NATSTONE=new Set([RCK,STN,DRK,RS1,RS2,RS3,MOS,SST]), PLACED=new Set([PLK,BRK,LMP,FNC]);  // ores come back as plain stone, placed blocks don't come back
+function refillHoles(){ let n=0; for(const [i,id] of digLog){ if(vox[i]!==AIR) continue; const [x,y,z]=XYZ(i); const r=id===FRM||id===FLD?GRS:DIGB[id]||NATSTONE.has(id)?id:BL[id].mine&&BL[id].mine.item&&BL[id].mine.item!=='stone'&&!PLACED.has(id)?STN:null; if(r==null) continue; setB(x,y,z,r); n++; } digLog.clear(); return n; }
 function digInfo(t){ if(t.fo) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(BPARTS.has(id)) return wallInfo(t);
   if(d.tree) return {v:'Chặt cây',tool:'axe'};
@@ -357,8 +360,8 @@ function digAct(t,first){ const inf=digInfo(t); if(!inf) return; if(inf.bad){ if
   if(BPARTS.has(id)){ if(first) wallAct(t); return; }
   if(d.tree) return chop(t);
   if(id===SPK){ if(first) digSparkle(t); return; }
-  if(d.mine) return mine(t);
+  if(d.mine){ mine(t); if(get(t.x,t.y,t.z)===AIR) digLog.set(I(t.x,t.y,t.z),id); return; }
   const g=DIGB[id]; swing('hoe'); sfx(id===SAN||id===SST?'dig_sand':'dig_soil'); burst(t.x+.5,t.y+.8,t.z+.5,d.top,4);
   if(hitCount('d'+I(t.x,t.y,t.z))<Math.max(1,g.h-(tools.pick>=2?1:0))) return; hitS.key=null;
-  setB(t.x,t.y,t.z,AIR); sfx('break');
+  setB(t.x,t.y,t.z,AIR); digLog.set(I(t.x,t.y,t.z),id); sfx('break');
   if(g.it){ give(g.it,1); float(`+1 ${ITEM[g.it].n}`,V1.set(t.x+.5,t.y+1,t.z+.5)); } }

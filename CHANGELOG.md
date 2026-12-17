@@ -2,6 +2,28 @@
 
 Bản mới nhất ở trên cùng.
 
+## v4.3 (17/12/2026): Lấp hố khi rơi, heo, thêm giống cá, hạt giống vào túi, model nhẹ hơn
+
+**Rơi khỏi đảo**
+- Khi đào thủng đáy và rơi, các hố đã đào bằng chế độ Đào được lấp lại như cũ. Quặng đã đào thì lấp lại bằng đá thường; khối do bạn tự đặt rồi gỡ đi thì không quay lại.
+
+**Nuôi heo**
+- Chuồng heo mới ở phía nam chuồng cừu. Heo giá 140 lá, nuôi tối đa 3 con, cho ăn thì ra **Nấm cục** (Pip mua 60 lá) sau khoảng 6 phút.
+- Chỗ cắm âm thanh mới: `oink` (tiếng heo, 3 biến thể).
+
+**Thêm giống cá cho ao**
+- Ngoài cá rô, cá chép, cá vàng mây, có thêm: **Cá rô phi** (6 lá), **Tôm càng** (10 lá), **Cá trê** (12 lá), **Cá koi** (60 lá, bán 85 lá).
+
+**Hạt giống và cá giống vào túi**
+- Mua hạt và giống trước (nút Mua 1 / Mua 5), đồ vào túi trong nhóm "Hạt giống và cá giống". Lúc nào muốn thì gieo hoặc thả, mỗi ô ruộng dùng 1 hạt.
+- Hết hạt thì dòng gợi ý báo đỏ, bấm "Đổi" ở góc dưới để mua thêm.
+- Ai đang chơi dở được tặng 6 hạt lúa mì, 3 hạt ngô và 3 giống cá rô để bắt đầu.
+
+**Model nhẹ hơn**
+- File nhân vật trong game giảm khoảng 38%: nam 6,9 → 4,3 MB, nữ 7,0 → 4,5 MB (file .js game tải: 9,3 → 5,9 MB). Hình ảnh trông y như cũ.
+- Cách làm: bỏ dữ liệu thừa, gộp phần trùng, bỏ khung hình động tác thừa và kênh động tác không bao giờ làm xương di chuyển, nén nhẹ toạ độ lưới. Công cụ: `tools/retarget/optimize_glb.mjs`.
+- File trong thư mục `Animation` (bản bạn sửa bằng Blender / Animation Lab) giữ nguyên, không bị nén.
+
 ## v4.2 (17/12/2026): Cuốc đất làm lại, chế độ Đào, mở rộng đảo
 
 **Động tác cuốc đất (clip `dig`)**

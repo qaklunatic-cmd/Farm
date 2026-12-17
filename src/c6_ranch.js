@@ -3,8 +3,9 @@ const SPECIES={
   chicken:{n:'Gà',cost:40,max:4,prod:'egg',t:150,snd:'cluck'},
   duck:{n:'Vịt',cost:60,max:4,prod:'duckegg',t:200,snd:'quack'},
   sheep:{n:'Cừu',cost:110,max:3,prod:'wool',t:300,snd:'baa'},
-  cow:{n:'Bò',cost:180,max:3,prod:'milk',t:420,snd:'moo'}};
-const POND_SP={perch:{cost:5,t:200},carp:{cost:8,t:300},goldfish:{cost:40,t:480}}, POND_MAX=6;
+  cow:{n:'Bò',cost:180,max:3,prod:'milk',t:420,snd:'moo'},
+  pig:{n:'Heo',cost:140,max:3,prod:'truffle',t:360,snd:'oink'}};
+const POND_SP={perch:{cost:5,t:200},tilapia:{cost:6,t:240},carp:{cost:8,t:300},shrimp:{cost:10,t:280},catfish:{cost:12,t:360},goldfish:{cost:40,t:480},koi:{cost:60,t:600}}, POND_MAX=6;
 /* feed is milled from crops: one crop gives this many portions */
 const MILL={wheat:2,corn:3,soy:4};
 const ranchG=new T.Group(); scene.add(ranchG);
@@ -31,6 +32,9 @@ function makeAnimal(sp){ const g=new T.Group(), legs=[]; let head=null;
     head=new T.Group(); head.position.set(0,.74,.4); g.add(head); vb(head,.26,.28,.28,'#4a3f38',0,0,.04); vb(head,.3,.12,.1,'#f3efe6',0,.17,-.02);
     for(const s of [-1,1]){ vb(head,.12,.06,.06,'#4a3f38',s*.18,.04,0); vb(head,.04,.04,.02,'#f6f0e0',s*.07,.04,.19); }
     for(const [x,z] of [[-.2,.24],[.2,.24],[-.2,-.24],[.2,-.24]]) legs.push(legPivot(g,'#4a3f38',x,.36,z,.1,.36,.1)); }
+  else if(sp==='pig'){ vb(g,.56,.46,.82,'#f4b6b8',0,.52,0); vb(g,.06,.12,.06,'#e89ea2',0,.66,-.44);
+    head=new T.Group(); head.position.set(0,.62,.46); g.add(head); vb(head,.4,.36,.3,'#f4b6b8',0,0,0); vb(head,.2,.14,.08,'#e9939a',0,-.04,.18); for(const s of [-1,1]){ vb(head,.04,.04,.02,'#a0505a',s*.05,-.04,.225); vb(head,.04,.04,.02,'#222222',s*.11,.07,.155); vb(head,.12,.12,.04,'#e9939a',s*.15,.2,-.04); }
+    for(const [x,z] of [[-.17,.26],[.17,.26],[-.17,-.26],[.17,-.26]]){ legs.push(legPivot(g,'#eaa4a8',x,.3,z,.12,.3,.12)); vb(legs[legs.length-1],.13,.06,.13,'#8a5a4e',0,-.27,0); } }
   else { vb(g,.64,.56,1,'#f7f3ee',0,.82,0); for(const [x,y,z,w,h,d] of [[.33,.9,-.1,.03,.3,.34],[-.33,.78,.25,.03,.26,.3],[0,1.11,-.2,.34,.03,.3]]) vb(g,w,h,d,'#2b2523',x,y,z);
     vb(g,.3,.2,.14,'#f0b6b0',0,.5,-.2); head=new T.Group(); head.position.set(0,.98,.58); g.add(head);
     vb(head,.36,.36,.38,'#f3ece4',0,0,.08); vb(head,.26,.16,.14,'#f0b6b0',0,-.1,.3); for(const s of [-1,1]){ vb(head,.06,.14,.06,'#e8dcc0',s*.2,.24,.04); vb(head,.14,.06,.08,'#f3ece4',s*.26,.1,.02); vb(head,.04,.04,.02,'#222222',s*.1,.06,.28); }
@@ -57,7 +61,7 @@ function ranchLoad(d){ ranchPending=d && typeof d==='object' ? d : null; }
 
 /* ---------- pond fish ---------- */
 let pond=[], pondSel='perch', pondVis=[];
-const stockN=()=>Math.max(1,Math.min(3,POND_MAX-pond.length,Math.floor(coins/POND_SP[pondSel].cost)));
+const stockN=()=>Math.max(0,Math.min(3,POND_MAX-pond.length,have('f_'+pondSel)));
 const fishGrown=f=>!!f.at && now()-f.at>=POND_SP[f.k].t*1000*effMul();
 function syncPond(){ while(pondVis.length>pond.length){ const v=pondVis.pop(); ranchG.remove(v.g); }
   while(pondVis.length<pond.length){ const g=new T.Group(); vb(g,.2,.14,.36,'#ffffff',0,0,0); vb(g,.04,.2,.14,'#ffffff',0,0,-.24); vb(g,.03,.07,.1,'#ffffff',0,.1,0); vb(g,.03,.03,.02,'#222222',.08,.03,.17); vb(g,.03,.03,.02,'#222222',-.08,.03,.17);
@@ -71,20 +75,22 @@ function tickPond(dt){ syncPond(); const q=RANCH.pond, cx=(q.x0+q.x1+1)/2, cz=(q
 function pondInfo(){ const grown=pond.filter(fishGrown), hungry=pond.filter(f=>!f.at);
   if(grown.length) return {v:`Thu hoạch ${grown.length} cá trong ao`,tool:'hand'};
   if(hungry.length) return have('feed')>0 ? {v:`Cho cá ăn · ${hungry.length} cá đang đói`,tool:'hand'} : {v:'Cho cá ăn',bad:'Hết thức ăn. Xay ở máy xay thức ăn cạnh chuồng.'};
-  if(pond.length<POND_MAX) return {v:`Thả ${stockN()} cá giống ${lc(ITEM[pondSel].n)} · ${stockN()*POND_SP[pondSel].cost} lá`,tool:'hand',chip:{c:ITEM[pondSel].c,t:`Cá giống: ${ITEM[pondSel].n}`,fn:openFry}};
+  if(pond.length<POND_MAX){ const chip={c:ITEM[pondSel].c,t:`${ITEM['f_'+pondSel].n} × ${have('f_'+pondSel)}`,fn:openFry}; return stockN()>0 ? {v:`Thả ${stockN()} ${lc(ITEM['f_'+pondSel].n)}`,tool:'hand',chip} : {v:'Thả giống',bad:'Hết giống trong túi. Bấm "Đổi" để mua thêm.',chip}; }
   const left=Math.min(...pond.map(f=>f.at+POND_SP[f.k].t*1000*effMul()-now())); return {v:`Cá đang lớn · còn ${fmtLeft(left)}`,wait:1}; }
 function pondAct(t){ const grown=pond.filter(fishGrown), hungry=pond.filter(f=>!f.at), top=V1.set(t.x+.5,G+1.6,t.z+.5);
   if(grown.length){ let n=0; for(const f of grown){ give(f.k,1); n++; if(level('ranch')>=3 && Math.random()<.25){ give(f.k,1); n++; } gainXP('ranch',4); }
     pond=pond.filter(f=>!fishGrown(f)); swing('harvest'); sfx('collect'); sfx('catch'); burst(t.x+.5,G+1,t.z+.5,['#bdeef3','#ffffff','#f6c343'],12,3); float(`+${n} cá`,top,'gold'); toast(`Thu hoạch ${n} cá từ ao. Cá đã vào túi.`,3000); dirtySave=true; return; }
   if(hungry.length){ if(have('feed')<1){ toast('Hết thức ăn chăn nuôi. Hãy xay lúa mì, ngô hoặc đậu nành ở máy xay thức ăn (xây trên lô đất phía đông chuồng trại).',3000); sfx('err'); return; }
     give('feed',-1); const T0=now(); for(const f of hungry) f.at=T0; gainXP('ranch',1+hungry.length); swing('feed'); sfx('feed'); burst(t.x+.5,G+1.2,t.z+.5,['#c9a45c','#e2c27a'],8,1); float('Cá ăn ngon!',top); dirtySave=true; return; }
-  if(pond.length<POND_MAX){ const c=POND_SP[pondSel].cost; if(coins<c){ toast(`Không đủ lá mua cá giống (${c} lá một con).`,3000); sfx('err'); return; }
-    const n=stockN(); coins-=c*n; hud(); for(let k=0;k<n;k++) pond.push({k:pondSel,at:0}); gainXP('ranch',n); swing('plant'); sfx('pond_stock'); burst(t.x+.5,G+1,t.z+.5,['#bdeef3','#ffffff'],7,2); float('−'+c*n,top,'leaf'); toast(`Đã thả ${n} cá giống. Hãy cho cá ăn để cá lớn.`,3200); dirtySave=true; return; }
+  if(pond.length<POND_MAX){ const n=stockN(); if(n<1){ toast(`Hết ${lc(ITEM['f_'+pondSel].n)} trong túi. Bấm "Đổi" để mua thêm.`,3000); sfx('err'); return; }
+    give('f_'+pondSel,-n); for(let k=0;k<n;k++) pond.push({k:pondSel,at:0}); gainXP('ranch',n); swing('plant'); sfx('pond_stock'); burst(t.x+.5,G+1,t.z+.5,['#bdeef3','#ffffff'],7,2); float(`−${n} giống`,top); toast(`Đã thả ${n} con giống. Hãy cho ăn để chúng lớn.`,3200); dirtySave=true; return; }
   toast('Cá trong ao đang lớn, chưa thu hoạch được.',2400); }
+function fryCards(g,after){ for(const k in POND_SP){ const S=POND_SP[k]; card(g,{hot:k===pondSel,c:ITEM[k].c,name:`${ITEM[k].n} · có ${have('f_'+k)} giống`,lines:[`${S.cost} lá một con giống · lớn trong ${fmtDur(S.t*effMul())}`,'Pip mua '+ITEM[k].p+' lá mỗi con'],
+  btns:buyRow(S.cost,q=>buyItem('f_'+k,q,S.cost),k===pondSel,()=>{ pondSel=k; dirtySave=true; after(); })}); } }
 function openFry(){ openPanel('Chọn cá giống thả ao',b=>{
-  b.append(el('p',null,`Ao nuôi được ${POND_MAX} con. Thả cá giống, cho ăn một lần là cả ao lớn cùng lúc, rồi thu hoạch. Mỗi lần cho ăn tốn 1 thức ăn (xay ở máy xay thức ăn).`));
+  b.append(el('p',null,`Ao nuôi được ${POND_MAX} con. Mua giống trước (vào túi), thả lúc nào cũng được. Thả giống, cho ăn một lần là cả ao lớn cùng lúc, rồi thu hoạch. Mỗi lần cho ăn tốn 1 thức ăn (xay ở máy xay thức ăn).`));
   const g=el('div','grid'); b.append(g);
-  for(const k in POND_SP){ const S=POND_SP[k]; card(g,{hot:k===pondSel,c:ITEM[k].c,name:ITEM[k].n,lines:['Lớn trong '+fmtDur(S.t*effMul()),'Pip mua '+ITEM[k].p+' lá mỗi con'],btn:(k===pondSel?'Đang chọn · ':'Chọn · ')+S.cost+' lá',onClick:()=>{ pondSel=k; closePanel(); hintKey=''; dirtySave=true; toast(`Đang chọn cá giống ${lc(ITEM[k].n)}. Bấm vào mặt nước ao để thả.`); }}); } }); }
+  fryCards(g,()=>{ closePanel(); hintKey=''; toast(`Đang chọn ${lc(ITEM['f_'+pondSel].n)}. Bấm vào mặt nước ao để thả.`); }); }); }
 
 /* ---------- animals: wander, hunger, products ---------- */
 function tickAnimals(dt){ for(const a of animals){ const pen=RANCH.pens[a.sp], s=SPECIES[a.sp], m=a.m, st=aState(a);
@@ -96,7 +102,7 @@ function tickAnimals(dt){ for(const a of animals){ const pen=RANCH.pens[a.sp], s
     m.g.position.set(a.x,a.y+(moving?Math.abs(Math.sin(a.walkT))*.03:0),a.z); m.g.rotation.y=a.face;
     if(m.head){ const peck=!moving && a.sp==='chicken'||!moving&&a.sp==='duck'? Math.max(0,Math.sin(clock*3+a.ph))*.5 : 0; m.head.rotation.x=peck*.6+(!moving&&a.sp==='cow'?Math.sin(clock*.8+a.ph)*.08:0); }
     const show=Math.hypot(a.x-P.x,a.z-P.z)<26 && (st==='ready'||st==='hungry'), ind=a.ind; ind.g.visible=show;
-    if(show){ ind.rd.visible=st==='ready'; ind.hg.visible=st==='hungry'; ind.g.position.set(a.x,a.y+(a.sp==='cow'?1.7:a.sp==='sheep'?1.45:.95)+Math.sin(clock*2.4+a.ph)*.06,a.z); ind.g.rotation.y=clock*1.3; } } }
+    if(show){ ind.rd.visible=st==='ready'; ind.hg.visible=st==='hungry'; ind.g.position.set(a.x,a.y+(a.sp==='cow'?1.7:a.sp==='sheep'?1.45:a.sp==='pig'?1.2:.95)+Math.sin(clock*2.4+a.ph)*.06,a.z); ind.g.rotation.y=clock*1.3; } } }
 let AT=null;
 function animalTarget(){ if(island!=='home' || !animals.length) return null; const fx=Math.sin(P.face), fz=Math.cos(P.face); let best=null, bd=9;
   for(const a of animals){ const dx=a.x-P.x, dz=a.z-P.z, d=Math.hypot(dx,dz); if(d>2.2 || Math.abs(P.y-a.y)>2) continue; const dot=d>.01?(dx*fx+dz*fz)/d:1; if(d>.9 && dot<.3) continue; const sc=d-dot*.6; if(sc<bd){ bd=sc; best=a; } } return best; }
@@ -137,5 +143,5 @@ function openRanch(){ openPanel('Chuồng trại và ao cá',b=>{
   for(const sp in SPECIES){ const s=SPECIES[sp], n=animals.filter(a=>a.sp===sp).length;
     card(g,{c:ITEM[s.prod].c,name:s.n,lines:[`Cho ${lc(ITEM[s.prod].n)} sau ${fmtDur(s.t)} · Pip mua ${ITEM[s.prod].p} lá`,`Đang nuôi ${n}/${s.max}`],btn:n>=s.max?'Chuồng đã đầy':`Mua · ${s.cost} lá`,dis:n>=s.max,onClick:()=>{ buyAnimal(sp); drawPanel(); }}); }
   b.append(el('h3',null,'Cá giống thả ao')); const gp=el('div','grid'); b.append(gp);
-  for(const k in POND_SP){ const S=POND_SP[k]; card(gp,{hot:k===pondSel,c:ITEM[k].c,name:ITEM[k].n,lines:['Lớn trong '+fmtDur(S.t*effMul()),'Pip mua '+ITEM[k].p+' lá mỗi con'],btn:(k===pondSel?'Đang chọn · ':'Chọn · ')+S.cost+' lá',onClick:()=>{ pondSel=k; dirtySave=true; drawPanel(); }}); }
+  fryCards(gp,()=>drawPanel());
   b.append(el('p','note','Cá giống tính tiền lúc thả xuống ao. Nuôi cá giống nào thì bấm chọn ở đây hoặc bấm vào thẻ cá giống khi đứng cạnh ao.')); }); }

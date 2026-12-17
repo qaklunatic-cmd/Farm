@@ -125,7 +125,7 @@ function stashIsland(){ const ed=[]; for(const [i,t] of edits) ed.push(i,t); con
     p:[+P.x.toFixed(2),+P.y.toFixed(2),+P.z.toFixed(2),+P.face.toFixed(2)],chestsOpen:openedCount(),chestsTotal:W.chests.length}; }
 function clearIslandVisuals(){ for(const ch of chunks){ for(const k of ['o','g','w','l']) if(ch[k]){ scene.remove(ch[k]); ch[k].geometry.dispose(); ch[k]=null; } ch.dirty=true; ch.ldirty=true; ch.built=false; ch.vis=false; }
   for(const i of [...forage.keys()]) removeForage(i); for(const v of cropVis.values()) scene.remove(v.g); cropVis.clear(); }
-function loadIsland(s){ edits.clear(); farms.clear(); felled.clear(); sparks.clear(); smalls.clear();
+function loadIsland(s){ digLog.clear(); edits.clear(); farms.clear(); felled.clear(); sparks.clear(); smalls.clear();
   ISLANDS[island].gen();
   if(s){ const ed=Array.isArray(s.edits)?s.edits:[]; for(let k=0;k+1<ed.length;k+=2){ const i=ed[k]|0, t=ed[k+1]|0; if(i>=0 && i<vox.length && BL[t]){ vox[i]=t; edits.set(i,t); } }
     for(let z=0;z<SZ;z++) for(let x=0;x<SX;x++) recalcCol(x,z); lodAll();

@@ -84,7 +84,7 @@ const pickC=(list,x,y,z)=>lin(list[Math.floor(hash(x,y,z)*list.length)]);
 /* ---------- places on the island (x,z) ---------- */
 const HOME=[96,132], FOREST=[42,98], JUNGLE=[150,102], MOUNT=[96,36], LAKE=[130,148], TEMPLE=[152,90];
 /* ranch (south of the cottage) and fish pond (north of the farm tiles): fixed layout, shared by world gen and game logic */
-const RANCH={pens:{chicken:{x0:91,x1:97,z0:138,z1:143},duck:{x0:99,x1:105,z0:138,z1:143},sheep:{x0:91,x1:97,z0:145,z1:150},cow:{x0:99,x1:105,z0:145,z1:150}}, pond:{x0:99,x1:105,z0:113,z1:118}};
+const RANCH={pens:{chicken:{x0:91,x1:97,z0:138,z1:143},duck:{x0:99,x1:105,z0:138,z1:143},sheep:{x0:91,x1:97,z0:145,z1:150},cow:{x0:99,x1:105,z0:145,z1:150},pig:{x0:91,x1:97,z0:153,z1:157}}, pond:{x0:99,x1:105,z0:113,z1:118}};
 /* building lots the player pays to build: footprint (cleared and flattened) and the counter cells you click (invisible solid blocks) */
 const LOTS={mill:{x0:108,x1:110,z0:140,z1:142,cnt:[[111,141]]},
   ws:{x0:108,x1:112,z0:145,z1:148,cnt:[[113,146],[113,147]]},

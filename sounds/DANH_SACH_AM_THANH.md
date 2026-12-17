@@ -1,6 +1,6 @@
 # Danh sách âm thanh của Little Island
 
-Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (101 âm thanh).
+Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (102 âm thanh).
 
 ## Cách cắm file
 
@@ -123,6 +123,7 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `quack.mp3` | Tiếng vịt | 0,3–0,8 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `baa.mp3` | Tiếng cừu | 0,5–1 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `moo.mp3` | Tiếng bò | 0,8–1,5 giây | 3 biến thể | Âm tổng hợp sẵn |
+| `oink.mp3` | Tiếng heo | 0,3–0,8 giây | 3 biến thể | Âm tổng hợp sẵn |
 
 ## Công trình
 

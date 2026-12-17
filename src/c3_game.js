@@ -32,7 +32,7 @@ function paintHint(){ let txt=null, bad=false, chip=null, act='Làm';
   else if(mode==='build' && MATB[mat].exp){ const e=expandInfo(placeAt); txt=e.ok?`Mở rộng đảo · ${expandCost()}`:'Mở rộng đảo · '+e.why; bad=!e.ok && !!placeAt; act='Mở rộng'; chip={c:BL[GRS].top[0],t:`Mở rộng đảo · có ${have('dirt')} Đất, ${have('stone')} Đá`,fn:openMats}; }
   else if(mode==='build'){ const M=MATB[mat], pil=!placeAt && pillarOK(); txt=placeAt?`Đặt ${M.n} · ${M.c} lá`:pil?`Kê ${M.n} dưới chân để leo lên · ${M.c} lá`:'Đứng cạnh chỗ trống để đặt khối'; act=pil?'Kê khối':'Đặt'; chip={c:BL[M.b].top[0],t:`${M.n} × ${have(M.item)}`,fn:openMats}; }
   else if(AT){ const inf=animalInfo(AT); txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; }
-  else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
+  else if(target){ const inf=info(target); if(inf){ txt=inf.bad?`${inf.v} · ${inf.bad}`:inf.v; bad=!!inf.bad; act=inf.v.split(' · ')[0]; if(inf.seedChip) chip={c:ITEM[seed].c,t:`Hạt: ${CROP[seed].n} × ${have('s_'+seed)}`,fn:openSeeds}; if(inf.chip) chip=inf.chip; } }
   else if(mode==='hoe'){ txt='Đứng cạnh đất cỏ quanh nhà để cuốc, hoặc cạnh đất trống để gieo cỏ'; act='Cuốc'; }
   else if(mode==='dig'){ txt='Quay mặt về khối muốn đào. Đào thủng đáy đảo thì sẽ rơi đó!'; act='Đào'; }
   const key=[txt,bad,chip&&chip.t,act].join('|'); if(key===hintKey) return; hintKey=key;
@@ -125,11 +125,16 @@ function openJobs(){ openPanel('Nghề và sổ tay',b=>{
   const g2=el('div','grid'); b.append(g2); W.chests.forEach((c,k)=>{ const open=get(c.x,c.y,c.z)===CHO; card(g2,{c:open?'#c9a25a':'#f5c451',name:`Rương ${k+1}${open?' · đã mở':''}`,lines:[c.hint],done:open}); });
   for(const id in ISLANDS){ if(id===island) continue; const s0=isl[id]; b.append(el('p','note',`${ISLANDS[id].n}: ${s0?`đã mở ${s0.chestsOpen||0}/${s0.chestsTotal} rương vàng`:'chưa tới. Sửa khinh khí cầu cạnh nhà để bay sang.'}`)); }
   b.append(el('p','note','Mẹo: mỗi vùng sẽ thay đổi một chút sau khi bạn rời đi 3 tới 5 phút: đồ hái lượm mới, điểm lấp lánh mới, quặng mọc lại và đôi khi có một rương nhỏ trốn ở đâu đó.')); }); }
-function openSeeds(){ openPanel('Chọn hạt giống',b=>{
-  b.append(el('p',null,'Cách trồng: cào đất ruộng cho tơi, gieo hạt, tưới nước rồi chờ. Cây chỉ bắt đầu lớn sau khi được tưới, chín sau 3 tới 8 phút. Mỗi ô thu được 2 nông sản (Nông dân cấp 3: 3). Chín quá 2 tiếng mà chưa thu hoạch thì cây sẽ héo, thu dọn xong ô ruộng trở lại đất khô.'));
+/* buy row: "Mua 1", "Mua 5" (each card) plus a separate choose button */
+function buyRow(price,onBuy,chosen,onChoose){ const r=el('div','row2'); for(const q of [1,5]){ const bt=el('button','go alt',`Mua ${q} · ${price*q} lá`); bt.type='button'; bt.disabled=coins<price*q; bt.addEventListener('click',()=>{ onBuy(q); drawPanel(); }); r.append(bt); }
+  const ch=el('button','go',chosen?'Đang chọn':'Chọn'); ch.type='button'; ch.addEventListener('click',onChoose); r.append(ch); return r; }
+function buyItem(k,q,price){ if(coins<price*q){ toast('Không đủ lá.',2400); sfx('err'); return false; } coins-=price*q; hud(); give(k,q); sfx('sell'); dirtySave=true; return true; }
+function openSeeds(){ openPanel('Hạt giống',b=>{
+  b.append(el('p',null,'Mua hạt trước, hạt vào túi, lúc nào muốn thì gieo. Cách trồng: cào đất ruộng cho tơi, gieo hạt, tưới nước rồi chờ. Cây chỉ lớn sau khi được tưới, chín sau 3 tới 10 phút. Chín quá 2 tiếng mà chưa thu hoạch thì cây héo.'));
+  b.append(el('p',null,`Bạn có ${coins.toLocaleString('vi-VN')} lá.`));
   const g=el('div','grid'); b.append(g);
-  for(const c in CROP){ const Cc=CROP[c]; card(g,{hot:c===seed,c:ITEM[c].c,name:Cc.n,lines:['Lớn trong '+fmtDur(Cc.t),'Pip mua '+ITEM[c].p+' lá mỗi cái'],btn:(c===seed?'Đang chọn · ':'Chọn · ')+seedCost(c)+' lá',
-    onClick:()=>{ seed=c; closePanel(); hintKey=''; dirtySave=true; toast(`Đang cầm hạt ${Cc.n}. Bấm vào ô ruộng trống để gieo.`); }}); } }); }
+  for(const c in CROP){ const Cc=CROP[c], pr=seedCost(c); card(g,{hot:c===seed,c:ITEM[c].c,name:`${Cc.n} · có ${have('s_'+c)} hạt`,lines:[`${pr} lá một hạt · lớn trong ${fmtDur(Cc.t)}`,'Pip mua '+ITEM[c].p+' lá mỗi nông sản'],
+    btns:buyRow(pr,q=>buyItem('s_'+c,q,pr),c===seed,()=>{ seed=c; closePanel(); hintKey=''; dirtySave=true; toast(`Đang cầm hạt ${Cc.n.toLowerCase()} (còn ${have('s_'+c)}). Bấm vào ô ruộng đã cào để gieo.`); })}); } }); }
 function openMats(){ openPanel('Chọn khối hoặc công trình để xây',b=>{
   b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Đào (phím 4) để đập bất kỳ khối nào và nhận lại vật liệu. Đất và cát có được khi đào đất, cát. Mở rộng đảo: đứng ở mép đảo, quay mặt ra ngoài.'));
   const g=el('div','grid'); b.append(g);
@@ -225,13 +230,14 @@ $('#pClose').onclick=closePanel; veil.onclick=closePanel;
 
 /* ================= save / load (v2: one record per island) ================= */
 function serialize(){ return {v:2,island,opt:{light:opt.light,muted:opt.muted,music:opt.music},clk:{base:now(),real:Date.now(),speed:clk.speed},view:[+view.yawT.toFixed(3),+view.pitchT.toFixed(3),+view.distT.toFixed(2)],
-  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
+  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
 function saveNow(){ if(!started || flight) return; try{ localStorage.setItem(SKEY,JSON.stringify(serialize())); }catch(e){} dirtySave=false; }
 function applyGlobal(d){
   if(d.clk) clk={base:+d.clk.base||Date.now(),real:+d.clk.real||Date.now(),speed:clamp(+d.clk.speed||1,1,10)};
   coins=Math.max(0,+d.coins||0); items={}; if(d.items) for(const k in d.items) if(ITEM[k]) items[k]=Math.max(0,Math.floor(+d.items[k]||0));
   xp={}; if(d.xp) for(const k in d.xp) if(JOBS[k]) xp[k]=Math.max(0,+d.xp[k]||0);
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
+  if(!d.gift42){ items.s_wheat=(items.s_wheat||0)+6; items.s_corn=(items.s_corn||0)+3; items.f_perch=(items.f_perch||0)+3; }  // v4.2: seeds now come from the bag, start everyone with a few
   ranchLoad(d.ranch); bldLoad(d.build);
   if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
   if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build','dig'].includes(d.mode)) mode=d.mode;
@@ -241,7 +247,7 @@ function applyGlobal(d){
   else { isl=d.isl && typeof d.isl==='object' ? d.isl : {}; island=ISLANDS[d.island] ? d.island : 'home'; } }
 function placeFromSave(){ const p=(isl[island]||{}).p;
   if(Array.isArray(p) && p.length>=4 && p.every(Number.isFinite)){ Object.assign(P,{x:clamp(p[0],0,SX-1),y:p[1],z:clamp(p[2],0,SZ-1),face:p[3]}); if(boxHit(P.x,P.y,P.z,HW,PH) || P.y<0) respawnHome(); P.visY=P.y; } else respawnHome(); }
-function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; respawnHome(); P.face=Math.PI; }
+function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); respawnHome(); P.face=Math.PI; }
 function welcomeBack(){ const ms=Date.now()-(+saved.saved||Date.now()); if(ms<60e3) return;
   const list=island==='home' ? [...farms.values()] : ((isl.home && isl.home.farms)||[]).map(f=>({c:f[1],at:f[2]})).filter(f=>CROP[f.c]);
   let ripe=0, dead=0; for(const f of list){ const st=cropStage(f); if(st===3) ripe++; else if(st===4) dead++; }
