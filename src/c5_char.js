@@ -21,7 +21,7 @@ function buildChar(g){ const root=new T.Group(), sc=g.scene; root.add(sc);
       o.castShadow=!face; o.receiveShadow=!face; if(face){ o.renderOrder=2; if(o.material) o.material.depthWrite=false; }
       if(o.isSkinnedMesh && (!body || o.geometry.attributes.position.count>body.geometry.attributes.position.count)) body=o; } });
   sc.updateMatrixWorld(true);
-  const bb=body.geometry.boundingBox||(body.geometry.computeBoundingBox(),body.geometry.boundingBox), h=(bb.max.y-bb.min.y)||1;
+  sc.updateMatrixWorld(true); const bb=new T.Box3(), vt=new T.Vector3(), nV=body.geometry.attributes.position.count; const pa=body.geometry.attributes.position; for(let i=0;i<nV;i+=7){ vt.fromBufferAttribute(pa,i); body.boneTransform(i,vt); bb.expandByPoint(vt); } const h=(bb.max.y-bb.min.y)||1;   // real (skinned) size: compressed meshes store their scale in the bones, not the raw positions
   root.scale.setScalar(CHAR_H/h/1.12);                       // momo group is already scaled 1.12
   const mixer=new T.AnimationMixer(sc), clips={};
   for(const c of g.animations){ const bodyT=c.tracks.filter(t=>!isSwitch(t)), sw=c.tracks.filter(isSwitch);

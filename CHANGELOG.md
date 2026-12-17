@@ -2,6 +2,10 @@
 
 Bản mới nhất ở trên cùng.
 
+## v4.3.1 (17/12/2026): Sửa nhân vật bị nhỏ đi
+
+- Sau khi nén model ở v4.3, nhân vật hiện nhỏ còn một nửa (thấp hơn cả hàng rào). Nguyên nhân: game đo chiều cao nhân vật bằng toạ độ lưới thô, mà bản nén lưu kích thước thật trong xương. Giờ game đo theo dáng thật của nhân vật nên cao đúng 1,6 khối như trước, file nén vẫn nhẹ.
+
 ## v4.3 (17/12/2026): Lấp hố khi rơi, heo, thêm giống cá, hạt giống vào túi, model nhẹ hơn
 
 **Rơi khỏi đảo**
