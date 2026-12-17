@@ -65,7 +65,10 @@ const PLL=def(42,{name:'Lá cọ',all:['#4fae55','#45a24c','#5ab860'],tree:1,lea
 const FRG=def(43,{name:'Lò rèn',opaque:false,invisible:1});
 const BLN=def(44,{name:'Khinh khí cầu',opaque:false,invisible:1});
 const FLD=def(45,{name:'Đất ruộng',top:['#a8834f','#9f7a49','#b08a57'],side:DIRT});
-const FNC=def(46,{name:'Hàng rào',top:['#dcae74','#d3a46b'],side:['#b9824f','#ae7a49','#c28b57'],mine:{hits:1,item:'wood',xp:0,lvl:1,v:'Gỡ hàng rào'}});
+const FNC=def(46,{name:'Hàng rào',opaque:false,invisible:1,top:['#dcae74','#d3a46b'],side:['#b9824f','#ae7a49','#c28b57'],mine:{hits:1,item:'wood',xp:0,lvl:1,v:'Gỡ hàng rào'}});
+/* fence gate: closed blocks the way, open lets you (and nothing else) walk through; both drawn with the gate model */
+const GAT=def(52,{name:'Cổng hàng rào',opaque:false,invisible:1,top:['#dcae74'],side:['#b9824f']});
+const GTO=def(53,{name:'Cổng hàng rào (mở)',opaque:false,invisible:1,solid:false,top:['#dcae74'],side:['#b9824f']});
 const BLD=def(47,{name:'Công trình',opaque:false,invisible:1});
 /* walls, roof and floor of player buildings: own block types so they can be knocked down as a whole */
 const BWL=def(48,{name:'Tường công trình',all:['#f4e7cd','#ede0c4','#f8eed9']});
@@ -189,7 +192,7 @@ function ranch(){ const y=G;
     for(let x=p.x0-1;x<=p.x1+1;x++) for(let z=p.z0-1;z<=p.z1+1;z++){ const edge=x===p.x0-1||x===p.x1+1||z===p.z0-1||z===p.z1+1;
       if(!edge){ setV(x,y,z,GRS); for(let yy=y+1;yy<=y+3;yy++) setV(x,yy,z,AIR); continue; }
       const gate=(northPen?z===p.z0-1:z===p.z1+1) && Math.abs(x-midX)<=1;   // gate on the outer side, so you can walk in
-      setV(x,y,z,GRS); setV(x,y+1,z,gate?AIR:FNC); for(let yy=y+2;yy<=y+3;yy++) setV(x,yy,z,AIR); } }
+      setV(x,y,z,GRS); setV(x,y+1,z,gate ? (x===midX?GAT:FNC) : FNC); for(let yy=y+2;yy<=y+3;yy++) setV(x,yy,z,AIR); } }
   const q=RANCH.pond;
   for(let x=q.x0-1;x<=q.x1+1;x++) for(let z=q.z0-1;z<=q.z1+1;z++){ const edge=x===q.x0-1||x===q.x1+1||z===q.z0-1||z===q.z1+1;
     for(let yy=y+1;yy<=y+3;yy++) setV(x,yy,z,AIR);

@@ -1,0 +1,39 @@
+/* ================= fences and gates drawn with your models =================
+   Each FNC block shows one fence piece along X and/or Z (it follows its fence neighbours). Gates swing open on a hinge. */
+const FENCE_S=[1,2.2,1.6], GATE_S=[1.5,1.0,1.3];          // model -> block size (the models are 1 and 0.66 units wide)
+const isFence=t=>t===FNC||t===GAT||t===GTO;
+function propGeo(M){ const dec=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+  const P=new Float32Array(dec(M.p)), F=new Uint16Array(dec(M.f)), C=new Uint8Array(dec(M.c)), n=F.length;
+  const pos=new Float32Array(n*3), col=new Float32Array(n*3);
+  for(let i=0;i<n;i+=3){ const a=F[i],b=F[i+1],c=F[i+2]; let r=0,g=0,bl=0;
+    for(const v of [a,b,c]){ r+=C[v*3]; g+=C[v*3+1]; bl+=C[v*3+2]; }
+    const lc=lin('#'+[r,g,bl].map(x=>Math.round(x/3).toString(16).padStart(2,'0')).join(''));   // one colour per face: crisp low-poly look
+    for(let k=0;k<3;k++){ const v=F[i+k]; pos.set([P[v*3],P[v*3+1],P[v*3+2]],(i+k)*3); col.set(lc,(i+k)*3); } }
+  const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(pos,3)); g.setAttribute('color',new T.BufferAttribute(col,3)); g.computeVertexNormals(); return g; }
+const fenceGeo=propGeo(FENCE_M), gateGeo=propGeo(GATE_M);
+gateGeo.translate(.33,0,0);                                                  // hinge at the left edge of the door
+const propMat=new T.MeshLambertMaterial({vertexColors:true});
+let fenceIM=null, propsDirty=true, propIsland='', gates=new Map();          // i -> {g,ang}
+const propG=new T.Group(); scene.add(propG);
+function rebuildProps(){ propsDirty=false; propIsland=island;
+  if(fenceIM){ propG.remove(fenceIM); fenceIM.dispose(); fenceIM=null; } for(const v of gates.values()) propG.remove(v.g);
+  const old=gates; gates=new Map();
+  const list=[], m=new T.Matrix4(), q=new T.Quaternion(), sc=new T.Vector3(...FENCE_S), Y=new T.Vector3(0,1,0);
+  for(let i=0;i<vox.length;i++){ const t=vox[i]; if(!isFence(t)) continue; const [x,y,z]=XYZ(i);
+    const ax=isFence(get(x-1,y,z))||isFence(get(x+1,y,z)), az=isFence(get(x,y,z-1))||isFence(get(x,y,z+1));
+    if(t===FNC){ if(ax||!az) list.push([x,y,z,0]); if(az) list.push([x,y,z,Math.PI/2]); continue; }
+    const g=new T.Group(), mesh=new T.Mesh(gateGeo,propMat); mesh.scale.set(...GATE_S); mesh.castShadow=true; g.add(mesh);
+    const alongX=ax||!az; g.position.set(alongX?x+.5-.5:x+.5, y, alongX?z+.5:z+.5+.5); g.rotation.y=alongX?0:Math.PI/2; propG.add(g);
+    const o=old.get(i), ang=o?o.ang:(t===GTO?1:0); gates.set(i,{g,mesh,base:g.rotation.y,ang}); }
+  fenceIM=new T.InstancedMesh(fenceGeo,propMat,Math.max(1,list.length)); fenceIM.castShadow=true; fenceIM.receiveShadow=true;
+  list.forEach(([x,y,z,r],k)=>{ q.setFromAxisAngle(Y,r); m.compose(new T.Vector3(x+.5,y,z+.5),q,sc); fenceIM.setMatrixAt(k,m); });
+  fenceIM.count=list.length; fenceIM.instanceMatrix.needsUpdate=true; propG.add(fenceIM); }
+function tickProps(dt){ if(propsDirty || propIsland!==island) rebuildProps();
+  for(const [i,v] of gates){ const want=vox[i]===GTO?1:0; v.ang+=Math.max(-dt*3,Math.min(dt*3,want-v.ang)); v.g.rotation.y=v.base-v.ang*Math.PI*.5; } }
+/* clicking a gate opens or closes it; in hoe mode it is taken down */
+function gateInfo(t){ if(mode==='hoe') return {v:'Gỡ cổng hàng rào',tool:'hoe'}; return {v:t.id===GTO?'Đóng cổng':'Mở cổng',tool:'hand'}; }
+function gateAct(t,first){ if(!first) return; const {x,y,z}=t, id=get(x,y,z);
+  if(mode==='hoe'){ setB(x,y,z,AIR); give('wood',1); sfx('break'); burst(x+.5,y+.6,z+.5,['#b9824f','#dcae74'],8,2); return; }
+  if(id===GTO){ if(Math.abs(P.x-(x+.5))<.85 && Math.abs(P.z-(z+.5))<.85 && P.y<y+1.5 && P.y>y-1.5){ toast('Bước ra khỏi cổng rồi hãy đóng nhé.',2200); return; } setB(x,y,z,GAT); sfx('gate_close'); }
+  else { setB(x,y,z,GTO); sfx('gate_open'); }
+  swing('pickup'); }

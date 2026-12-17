@@ -67,7 +67,7 @@ function tickChunks(budget){ const px=P.x, pz=P.z; let lb=0;
 /* ---------- changing a block ---------- */
 const edits=new Map(), sparks=new Set(), farms=new Map(), felled=new Map();
 let decoDirty=false;
-function setB(x,y,z,t){ if(!inB(x,y,z)) return; const i=I(x,y,z), old=vox[i]; if(old===t) return; vox[i]=t; edits.set(i,t);
+function setB(x,y,z,t){ if(!inB(x,y,z)) return; const i=I(x,y,z), old=vox[i]; if(old===t) return; vox[i]=t; edits.set(i,t); if(isFence(t)||isFence(old)) propsDirty=true;
   if(old===FRM) farms.delete(i); if(old===SPK) sparks.delete(i); if(t===SPK) sparks.add(i);
   if(t!==AIR && W.deco.has(i)){ W.deco.delete(i); decoDirty=true; } if(t!==AIR) removeForage(i);
   if(y+1<SY){ const up=I(x,y+1,z); if(t===AIR || t===WTR){ if(W.deco.has(up)){ W.deco.delete(up); decoDirty=true; } removeForage(up); } }
@@ -152,7 +152,7 @@ function physics(dt,ix,iz,run,jump){
   const fx=-Math.sin(view.yaw), fz=-Math.cos(view.yaw), rx=Math.cos(view.yaw), rz=-Math.sin(view.yaw);
   let wx=fx*iz+rx*ix, wz=fz*iz+rz*ix; const L=Math.hypot(wx,wz), mag=Math.min(1,L); if(L>1e-3){ wx/=L; wz/=L; }
   P.water=boxWater(P.x,P.y,P.z);
-  const sp=(run?4.3:3.3)*(P.water?.55:1)*mag, k=Math.min(1,dt*(P.ground?14:5));
+  const sp=(run?3.8:1.8)*(P.water?.55:1)*mag, k=Math.min(1,dt*(P.ground?14:5));
   P.vx+=(wx*sp-P.vx)*k; P.vz+=(wz*sp-P.vz)*k;
   if(mag>.1 && !fish){ const tgt=Math.atan2(wx,wz); let d=tgt-P.face; d=Math.atan2(Math.sin(d),Math.cos(d)); P.face+=d*Math.min(1,dt*12); }
   if(jump && (P.ground || P.water)){ P.vy=P.water?4.4:8.3; P.ground=false; if(!P.water) sfx('jump'); }
@@ -196,10 +196,11 @@ function give(k,n){ items[k]=Math.max(0,have(k)+n); dirtySave=true; }
 
 /* ---------- what is in front of Momo, and what can be done with it ---------- */
 /* building costs leaves too (c) on top of the material */
-const MATB={plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6}}, HOE_COST=5;
+const MATB={plank:{n:'Ván gỗ',b:PLK,item:'wood',c:2},brick:{n:'Gạch đá',b:BRK,item:'stone',c:2},fence:{n:'Hàng rào',b:FNC,item:'wood',c:3},gate:{n:'Cổng hàng rào',b:GAT,item:'wood',c:6},lamp:{n:'Đèn pha lê',b:LMP,item:'crystal',c:6}}, HOE_COST=5;
 const homeDist=(x,z)=>Math.hypot(x+.5-HOME[0],z+.5-HOME[1]);
 function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(t.fo){ const f=forage.get(i); return f && mode==='work' ? {v:'Hái '+ITEM[f.k].n,tool:'hand'} : null; }
+  if(id===GAT||id===GTO) return gateInfo(t);
   if(mode==='hoe'){
     if(id===GRS && get(t.x,t.y+1,t.z)===AIR) return island!=='home' ? {v:'Cuốc đất',bad:'Chỉ cuốc đất trồng được ở Đảo Nhà.'} : homeDist(t.x,t.z)<=W.homeR && !inRanch(t.x,t.z) ? {v:`Cuốc thành đất ruộng · ${HOE_COST} lá`,tool:'hoe'} : {v:'Cuốc đất',bad:'Chỉ cuốc được đất cỏ quanh nhà thôi.'};
     if((id===FRM || id===FLD) && !farms.has(i)) return {v:'Lấp ô ruộng thành cỏ',tool:'hoe'};
@@ -216,6 +217,7 @@ function info(t){ if(!t) return null; const id=t.id, d=BL[id], i=I(t.x,t.y,t.z);
   if(id===CHS) return {v:'Mở rương vàng',tool:'hand'};
   if(id===CHO) return {v:'Rương đã mở',wait:1};
   if(id===SPK) return {v:'Đào điểm lấp lánh',tool:'hoe'};
+  if(id===GAT||id===GTO) return gateInfo(t);
   if(BPARTS.has(id)) return wallInfo(t);
   if(id===WTR && inPond(t.x,t.z)) return pondInfo();
   if(id===WTR){ const tf=fishTime(); return (have('bait')<1 ? {v:'Câu cá',bad:'Hết mồi câu. Mua ở sạp của Pip.'} : {v:`Câu cá · còn ${have('bait')} mồi`+(tf?` · giờ này có ${ITEM[tf].n.toLowerCase()}`:''),tool:'rod'}); }
@@ -269,7 +271,9 @@ function doAction(first,tg){
   if(inf.wait){ if(first) toast(inf.v); return; }
   faceTo(t); const id=t.id, i=I(t.x,t.y,t.z);
   if(t.fo){ if(first) pickForage(i,t); return; }
+  if(id===GAT||id===GTO) return gateAct(t,first);
   if(mode==='hoe'){ if(id===GRS){ if(coins<HOE_COST){ if(first){ toast(`Không đủ lá để cuốc ruộng (${HOE_COST} lá một ô).`,3000); sfx('err'); } return; } coins-=HOE_COST; hud(); float('−'+HOE_COST,V1.set(t.x+.5,t.y+1.5,t.z+.5),'leaf'); setB(t.x,t.y,t.z,FLD); if(W.deco.delete(I(t.x,t.y+1,t.z))) decoDirty=true; gainXP('farm',1); } else setB(t.x,t.y,t.z,GRS); swing('hoe'); sfx('soil'); burst(t.x+.5,t.y+1,t.z+.5,DIRT,5); return; }
+  if(id===GAT||id===GTO) return gateAct(t,first);
   if(BPARTS.has(id)){ if(first) wallAct(t); return; }
   if(BL[id].tree) return chop(t);
   if(BL[id].mine) return mine(t);

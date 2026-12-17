@@ -210,6 +210,8 @@ const SOUND_LIST=[
   ['quack','Chăn nuôi','Tiếng vịt',{v:3,len:'0,3–0,8 giây'}],
   ['baa','Chăn nuôi','Tiếng cừu',{v:3,len:'0,5–1 giây'}],
   ['moo','Chăn nuôi','Tiếng bò',{v:3,len:'0,8–1,5 giây'}],
+  ['gate_open','Công trình','Mở cổng hàng rào',{len:'0,3–0,8 giây'}],
+  ['gate_close','Công trình','Đóng cổng hàng rào',{len:'0,3–0,8 giây'}],
   ['build_done','Công trình','Xây xong hoặc dựng lại công trình',{len:'1–2 giây'}],
   ['knock','Công trình','Đập vào tường công trình',{v:3,len:'0,2–0,4 giây'}],
   ['pack','Công trình','Dỡ công trình cất vào kho',{len:'0,8–1,5 giây'}],
@@ -250,7 +252,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants

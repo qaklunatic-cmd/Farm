@@ -2,6 +2,26 @@
 
 Bản mới nhất ở trên cùng.
 
+## v4.1 (17/12/2026): Đi bộ thật, GLB mới nhất, hàng rào và cổng bằng model
+
+**Đi bộ và chạy**
+- Bấm W (hoặc phím mũi tên) là **đi bộ** (1,8 khối/giây), giữ **Shift** là **chạy** (3,8 khối/giây). Trước đây đi thường cũng phát động tác chạy.
+- Tốc độ phát động tác vẫn theo tốc độ thật nên chân không bị trượt.
+
+**File nhân vật**
+- Game chuyển sang dùng bản GLB mới nhất của bạn trong thư mục `Animation` (31 clip, có xương tóc). Bản này đã được thêm 3 clip `walk` và `run` mới cùng `dance`, tổng cộng 32 clip.
+- File `Animation\Island_male_anim.glb` và `Animation\Island_female_anim.glb` trên máy đã được cập nhật, mở trong Animation Lab sẽ thấy đủ 3 clip. Bản trước khi sửa được cất trong `Animation\_truoc_v4.1`.
+- Các clip mới trong bản này (`cow_milking`, `pick_fruit_high/med/low`, `watering`, `dig_and_plant_seeds`, `pull_plant`…) chưa được gắn vào game.
+
+**Hàng rào và cổng hàng rào**
+- Dùng model `wooden_fence.glb` và `wooden_door.glb` của bạn, giảm từ khoảng 4 triệu đỉnh xuống vài trăm tam giác. Màu gỗ lấy từ texture gốc.
+- Hàng rào tự xoay theo hàng rào bên cạnh, góc nối hai hướng.
+- 4 chuồng trại có cổng thật: bấm vào cổng để mở hoặc đóng, cổng xoay quanh bản lề. Đang đứng giữa cổng thì không đóng được.
+- Chế độ Xây có thêm khối **Cổng hàng rào** (6 lá, 1 gỗ). Gỡ cổng: chế độ Cuốc đất, bấm vào cổng.
+- Âm mới: `gate_open.mp3`, `gate_close.mp3` (nhóm Công trình).
+- Mã nguồn: thêm `src/c8_props_data.js` (dữ liệu model đã giảm) và `src/c8_props.js`.
+- File model gốc (185 MB và 200 MB) quá lớn cho GitHub (giới hạn 100 MB một file) nên không đưa lên.
+
 ## v4.0 (17/12/2026): Đi bộ, chạy mới và điệu nhảy khi đứng yên
 
 - Thay động tác `walk` và `run` của cả nhân vật Nam và Nữ bằng 2 clip Mixamo mới (`Walking.fbx`, `Run.fbx`).

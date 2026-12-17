@@ -91,8 +91,8 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
     else if(clock>=c.actEnd) stopAct(); }
   if(c.act) {}
   else if(swim) playBase(c,'walk',.25,.55);
-  else if(moving && sp>c.gs.walk*1.7) playBase(c,'run',.2,clamp(sp/c.gs.run,.6,2.7));     // feet speed follows real speed
-  else if(moving && sp>.6) playBase(c,'walk',.2,clamp(sp/c.gs.walk,.6,1.9));
+  else if(moving && sp>2.6) playBase(c,'run',.2,clamp(sp/c.gs.run,.6,2.4));                // Shift: run, feet speed follows real speed
+  else if(moving && sp>.3) playBase(c,'walk',.2,clamp(sp/c.gs.walk,.5,2.2));                // normal: walk
   else { c.idleT=(c.base==='idle'||c.base==='dance')&&P.ground&&started ? (c.idleT||0)+dt : 0;
     playBase(c, c.idleT>DANCE_AFTER && c.clips.dance ? 'dance' : 'idle', c.base==='dance'||c.idleT>DANCE_AFTER?.6:.3, 1); }
   if(c.act || moving || swim) c.idleT=0;

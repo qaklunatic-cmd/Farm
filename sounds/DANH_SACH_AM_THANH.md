@@ -118,6 +118,8 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 
 | Tên file | Dùng khi | Độ dài gợi ý | Ghi chú | Khi chưa có file |
 |---|---|---|---|---|
+| `gate_open.mp3` | Mở cổng hàng rào | 0,3–0,8 giây |  | Mượn âm tạm của `place` |
+| `gate_close.mp3` | Đóng cổng hàng rào | 0,3–0,8 giây |  | Mượn âm tạm của `place` |
 | `build_done.mp3` | Xây xong hoặc dựng lại công trình | 1–2 giây |  | Mượn âm tạm của `levelup` |
 | `knock.mp3` | Đập vào tường công trình | 0,2–0,4 giây | 3 biến thể | Mượn âm tạm của `mine` |
 | `pack.mp3` | Dỡ công trình cất vào kho | 0,8–1,5 giây |  | Mượn âm tạm của `break` |
