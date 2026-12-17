@@ -96,7 +96,7 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
   c.mixer.update(dt); }
 /* emotes, from the button or key T */
 const EMOTES=[['emote_wave','Vẫy tay'],['emote_happy','Vui'],['emote_clap','Vỗ tay'],['emote_surprised','Ngạc nhiên'],['emote_think','Suy nghĩ'],['emote_sad','Buồn'],['emote_angry','Giận'],['emote_tired','Mệt']];
-function emote(name){ if(!CH){ toast('Chọn nhân vật Nam hoặc Nữ để dùng biểu cảm.'); return; } P.vx=P.vz=0; playAct(name,{once:true}); }
+function emote(name){ if(!CH){ toast('Chọn nhân vật Nam hoặc Nữ để dùng biểu cảm.'); return; } sfx('emote_'+name.replace('emote_','')); P.vx=P.vz=0; playAct(name,{once:true}); }
 function openEmotes(){ openPanel('Biểu cảm', b=>{ const g=el('div','emoGrid'); for(const [k,n] of EMOTES){ const bt=el('button','go',n); bt.type='button';
     bt.addEventListener('click',()=>{ closePanel(); emote(k); }); g.append(bt); } b.append(g); b.append(el('p','soft','Phím T mở bảng này. Đi lại sẽ dừng biểu cảm.')); }); }
 
@@ -106,7 +106,7 @@ const crEl=$('#creator'), crName=$('#crName'), crGo=$('#crGo'), crBack=$('#crBac
 let crSex=null, crPrev=null;
 function crPaint(){ crEl.querySelectorAll('[data-sex]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sex===crSex?'true':'false'));
   crGo.disabled=!crSex || !cleanName(crName.value); }
-function crPick(sex){ crSex=sex; crPaint(); if(started) sfx('place'); crNote.hidden=true;
+function crPick(sex){ crSex=sex; crPaint(); sfx('char_select'); crNote.hidden=true;
   if(CHARS[sex]===undefined){ crNote.textContent='Đang tải nhân vật…'; crNote.hidden=false; }
   setChar(sex).then(c=>{ if(crSex!==sex) return; if(c){ crNote.hidden=true; playAct('emote_wave',{once:true}); } else { crNote.textContent='Chưa tải được model nhân vật, tạm dùng chú thỏ Momo.'; crNote.hidden=false; } }); }
 function openCreator(mode){ creating=mode; crPrev={sex:PC.sex,name:PC.name,view:[view.yawT,view.pitchT,view.distT]};

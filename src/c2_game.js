@@ -56,9 +56,9 @@ function rakeAct(t){ if(get(t.x,t.y+1,t.z)!==AIR){ toast('Ô ruộng đang bị 
   setB(t.x,t.y,t.z,FRM); swing('hoe'); sfx('dig'); burst(t.x+.5,t.y+1.05,t.z+.5,['#6f4228','#8b5e3c','#a8834f'],7); gainXP('farm',1); float('Đất đã tơi',V1.set(t.x+.5,t.y+1.5,t.z+.5)); }
 function farmAct(i,t){ const f=farms.get(i), st=cropStage(f), top=V1.set(t.x+.5,t.y+1.4,t.z+.5);
   const hk=CROP[f?f.c:seed].high?'harvest':'harvestLow';
-  if(st===4){ swing(hk); sfx('dig'); setB(t.x,t.y,t.z,FLD); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Thu dọn xong, ô ruộng trở lại đất khô, hãy cào đất để trồng lại.',4800); dirtySave=true; return; }
+  if(st===4){ swing(hk); sfx('wither'); setB(t.x,t.y,t.z,FLD); burst(t.x+.5,t.y+1.1,t.z+.5,['#8a6a3a','#a8875a'],6); toast('Cây đã héo vì chín quá 2 tiếng mà chưa thu hoạch. Thu dọn xong, ô ruộng trở lại đất khô, hãy cào đất để trồng lại.',4800); dirtySave=true; return; }
   if(get(t.x,t.y+1,t.z)!==AIR){ toast('Ô ruộng đang bị che. Dọn khối phía trên trước nhé.'); return; }
-  if(st===3){ const C_=CROP[f.c], n=(C_.y||2)+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing(hk); sfx('harvest'); burst(t.x+.5,t.y+(C_.high?1.8:1.2),t.z+.5,[ITEM[f.c].c,'#7cc84a'],6);
+  if(st===3){ const C_=CROP[f.c], n=(C_.y||2)+(level('farm')>=3?1:0); give(f.c,n); float(`+${n} ${ITEM[f.c].n}`,top); gainXP('farm',3); swing(hk); sfx(C_.high?'harvest':'harvest_low'); burst(t.x+.5,t.y+(C_.high?1.8:1.2),t.z+.5,[ITEM[f.c].c,'#7cc84a'],6);
     if(C_.re){ farms.set(i,{c:f.c,at:0,re:1}); toast(`Hái táo xong. Cây vẫn còn đó, tưới nước để cây ra quả lứa mới (khoảng ${fmtDur(C_.re)}).`,3600); dirtySave=true; return; }
     setB(t.x,t.y,t.z,FLD); toast('Thu hoạch xong. Ô ruộng trở lại đất khô, hãy cào đất trước khi gieo vụ mới.',3200); return; }
   if(st<0){ const cost=seedCost(seed); if(coins<cost){ toast(`Không đủ lá để gieo ${CROP[seed].n} (${cost} lá một ô). Bán bớt đồ ở sạp của Pip nhé.`,3600); sfx('err'); return; }
@@ -94,9 +94,9 @@ function hotDeals(){ const per=stallPer(), out=[];
   const want=WANT.filter(k=>bld.market || ITEM[k].g!==6);
   for(let i=0;out.length<3 && i<60;i++){ const k=want[Math.floor(hash(per,i,77)*want.length)]; if(!out.some(d=>d.k===k)) out.push({k,need:Math.max(3,Math.min(12,Math.round(120/ITEM[k].p))),price:Math.ceil(ITEM[k].p*1.5)}); }
   const got=stallSt.per===per?stallSt.got:{}; for(const d of out) d.got=Math.min(d.need,Math.max(0,+got[d.k]||0)); return out; }
-function sellAt(k,n,mul){ mul=mul||1; n=Math.min(n,have(k)); if(n<=0) return; const per=stallPer(), d=hotDeals().find(x=>x.k===k), hn=d?Math.min(n,d.need-d.got):0, gain=hn*(d?d.price:0)+(n-hn)*Math.round(ITEM[k].p*mul);
+function sellAt(k,n,mul){ mul=mul||1; sfx('sell'); n=Math.min(n,have(k)); if(n<=0) return; const per=stallPer(), d=hotDeals().find(x=>x.k===k), hn=d?Math.min(n,d.need-d.got):0, gain=hn*(d?d.price:0)+(n-hn)*Math.round(ITEM[k].p*mul);
   if(stallSt.per!==per) stallSt={per,got:{}}; if(hn) stallSt.got[k]=d.got+hn;
-  give(k,-n); coins+=gain; hud(); pipHappy=clock; sfx('coin'); if(mul===1) float('+'+gain,V1.set(STALL.x+1.5,STALL.y+3.2,STALL.z+1),'leaf'); else { const c=LOTS.market.cnt[0]; float('+'+gain,V1.set(c[0]+1,G+2.6,c[1]+.5),'leaf'); }
+  give(k,-n); coins+=gain; hud(); pipHappy=clock; if(mul===1) float('+'+gain,V1.set(STALL.x+1.5,STALL.y+3.2,STALL.z+1),'leaf'); else { const c=LOTS.market.cnt[0]; float('+'+gain,V1.set(c[0]+1,G+2.6,c[1]+.5),'leaf'); }
   toast(hn && d.got+hn>=d.need ? `Cảm ơn! Đã đủ ${d.need} ${ITEM[k].n}.` : `Bán ${n} ${ITEM[k].n}, được ${gain} lá${hn?` (có ${hn} cái giá hời)`:''}.`); dirtySave=true; }
 
 /* ================= treasure: golden chests and sparkle spots ================= */
@@ -104,7 +104,7 @@ const openedCount=()=>W.chests.filter(c=>get(c.x,c.y,c.z)===CHO).length;
 function openChest(t){ setB(t.x,t.y,t.z,CHO); const gold=160+Math.floor(Math.random()*120); coins+=gold; hud(); give('gem',1); gainXP('treasure',40); swing('pickup'); sfx('chest');
   burst(t.x+.5,t.y+1,t.z+.5,['#f5c451','#ffe9a3','#fff6d6'],18,3); float('+'+gold,V1.set(t.x+.5,t.y+1.6,t.z+.5),'leaf');
   const n=openedCount(); toast(n>=W.chests.length ? `Bạn đã tìm đủ ${n} rương vàng! Hòn đảo không còn bí mật nào… cho tới bản cập nhật sau.` : `Rương vàng ${n}/${W.chests.length}! +${gold} lá và 1 Ngọc lục bảo.`,5000); }
-function digSparkle(t){ const i=I(t.x,t.y,t.z), orig=W.sparkOrig.get(i)||GRS; W.sparkOrig.delete(i); swing('hoe'); sfx('dig'); setB(t.x,t.y,t.z,orig);
+function digSparkle(t){ const i=I(t.x,t.y,t.z), orig=W.sparkOrig.get(i)||GRS; W.sparkOrig.delete(i); swing('hoe'); sfx('dig'); setTimeout(()=>sfx('treasure'),250); setB(t.x,t.y,t.z,orig);
   burst(t.x+.5,t.y+1,t.z+.5,['#f3d77e','#ffe9a3','#8b5e3c'],10,2.5);
   const L=level('treasure'), r=Math.random(); let label;
   if(r<.4){ const n=8+Math.floor(Math.random()*16)+L*4; coins+=n; hud(); label='+'+n+' lá'; }
@@ -136,7 +136,7 @@ function tickFish(dt){ if(!fish) return; fish.t+=dt;
   if(Math.hypot(P.x-fish.px,P.z-fish.pz)>.7 || mode!=='work'){ cancelFish(); return; }
   if(fish.state==='cast' && fish.t>.35){ fish.state='wait'; fish.t=0; sfx('plop'); burst(fish.x,fish.y,fish.z,['#bdeef3','#ffffff'],5,1.5); }
   else if(fish.state==='wait' && fish.t>fish.wait){ fish.state='bite'; fish.t=0; sfx('bite'); }
-  else if(fish.state==='bite' && fish.t>.9+level('fish')*.15+tools.rod*.25){ fish.state='wait'; fish.t=0; fish.wait=fishWait(); toast('Cá chạy mất rồi! Đợi cá cắn câu lần nữa nhé.',2400); }
+  else if(fish.state==='bite' && fish.t>.9+level('fish')*.15+tools.rod*.25){ sfx('fish_escape'); fish.state='wait'; fish.t=0; fish.wait=fishWait(); toast('Cá chạy mất rồi! Đợi cá cắn câu lần nữa nhé.',2400); }
   const a=Math.min(1,fish.t/.35), cast=fish.state==='cast';
   TOOLS.rod.children[0].getWorldPosition(RODTIP); RODTIP.y+=.5;
   const bx=cast?RODTIP.x+(fish.x-RODTIP.x)*a:fish.x, bz=cast?RODTIP.z+(fish.z-RODTIP.z)*a:fish.z, by=cast?RODTIP.y+(fish.y-RODTIP.y)*a+Math.sin(a*Math.PI)*1.2:fish.y+(fish.state==='bite'?-.12+Math.sin(clock*30)*.05:Math.sin(clock*3)*.03);
@@ -145,15 +145,120 @@ function tickFish(dt){ if(!fish) return; fish.t+=dt;
   if(fish.state==='bite'){ const s=toScreen(V2.set(bx,by+.8,bz)); bubEl.hidden=!s.ok; bubEl.style.transform=`translate(${s.x}px,${s.y}px) translate(-50%,-100%) scale(${1+Math.sin(clock*20)*.08})`; } else bubEl.hidden=true; }
 
 /* ================= sound: pad, chimes, crop instruments, wind, work sounds, ambience ================= */
-/* Âm thanh của riêng bạn: đặt file .mp3/.wav vào thư mục sounds/ cạnh index.html (khi đưa lên GitHub),
-   rồi ghi đường dẫn vào đây, ví dụ chop:'sounds/chop.mp3'. Ô để trống sẽ dùng âm thanh tổng hợp sẵn bên dưới.
-   music: một vòng nhạc nền sẽ thay cho tiếng pad tổng hợp. */
-const SOUND_FILES={music:'',water:'',feed:'',cluck:'',quack:'',baa:'',moo:'',chop:'',fell:'',mine:'',break:'',crystal:'',dig:'',chest:'',cast:'',plop:'',bite:'',catch:'',harvest:'',soil:'',coin:'',levelup:'',place:'',jump:'',step:''};
-let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0; const BUF={};
+/* ================= ÂM THANH CỦA BẠN =================
+   Thả file .mp3 vào thư mục sounds/ cạnh index.html, đặt tên đúng như cột đầu của SOUND_LIST (ví dụ sounds/chop.mp3).
+   Game tự tìm file khi bắt đầu chơi. File nào chưa có thì game dùng âm thanh tổng hợp tạm.
+   Âm có nhiều biến thể (v:3): thêm chop_2.mp3, chop_3.mp3 để mỗi lần phát ngẫu nhiên một bản.
+   Nhạc cụ "gió hát" (pitch:1): thu ở nốt Rê (D4, 293,66 Hz), game tự đổi cao độ theo giai điệu.
+   Bảng kiểm tra: Cài đặt → "Âm thanh của bạn" cho biết file nào đã nạp. */
+const SOUND_DIR='sounds/';
+const SOUND_LIST=[
+  // [tên file, nhóm, mô tả, tuỳ chọn]  loop:1 = phát lặp; v:3 = có thể có 3 biến thể; pitch:1 = thu ở nốt D4
+  ['music_day','Nhạc nền','Đảo Nhà ban ngày (6 giờ tới 18 giờ theo đồng hồ máy)',{loop:1,len:'1–3 phút'}],
+  ['music_night','Nhạc nền','Đảo Nhà ban đêm (18 giờ tới 6 giờ)',{loop:1,len:'1–3 phút'}],
+  ['music_desert','Nhạc nền','Đảo Cát Hoàng Hôn',{loop:1,len:'1–3 phút'}],
+  ['music_cave','Nhạc nền','Trong Hang Pha Lê, Đền Cổ và Kim Tự Tháp',{loop:1,len:'1–2 phút'}],
+  ['music_flight','Nhạc nền','Lúc bay khinh khí cầu giữa hai đảo',{loop:1,len:'30–60 giây'}],
+  ['music','Nhạc nền','Nhạc dự phòng, dùng khi chưa có bản nhạc riêng cho chỗ đó',{loop:1,len:'1–3 phút'}],
+  ['amb_farm_day','Âm nền khu vực','Đồng Cỏ Nhà Mình ban ngày: chim, gió nhẹ, côn trùng',{loop:1,len:'30–90 giây'}],
+  ['amb_farm_night','Âm nền khu vực','Đồng Cỏ Nhà Mình ban đêm: dế, ếch, gió đêm',{loop:1,len:'30–90 giây'}],
+  ['amb_forest','Âm nền khu vực','Rừng Sồi Gió',{loop:1,len:'30–90 giây'}],
+  ['amb_jungle','Âm nền khu vực','Rừng Rậm Rêu Xanh',{loop:1,len:'30–90 giây'}],
+  ['amb_snow','Âm nền khu vực','Dãy Núi Tuyết',{loop:1,len:'30–90 giây'}],
+  ['amb_lake','Âm nền khu vực','Hồ Gương',{loop:1,len:'30–90 giây'}],
+  ['amb_cave','Âm nền khu vực','Hang Pha Lê: giọt nước, tiếng vọng',{loop:1,len:'30–90 giây'}],
+  ['amb_temple','Âm nền khu vực','Đền Cổ Rêu Phong',{loop:1,len:'30–90 giây'}],
+  ['amb_oasis','Âm nền khu vực','Ốc Đảo Chà Là',{loop:1,len:'30–90 giây'}],
+  ['amb_canyon','Âm nền khu vực','Hẻm Núi Đỏ',{loop:1,len:'30–90 giây'}],
+  ['amb_dune','Âm nền khu vực','Đồi Cát Gió',{loop:1,len:'30–90 giây'}],
+  ['amb_pyramid','Âm nền khu vực','Kim Tự Tháp Cát',{loop:1,len:'30–90 giây'}],
+  ['amb_sky','Âm nền khu vực','Mép đảo, trên mây và lúc bay',{loop:1,len:'30–60 giây'}],
+  ['mill_loop','Âm nền khu vực','Máy xay đang chạy (nghe khi đứng gần, nhỏ dần khi đi xa)',{loop:1,len:'3–10 giây'}],
+  ['ws_loop','Âm nền khu vực','Xưởng chế biến đang làm món (nghe khi đứng gần)',{loop:1,len:'3–10 giây'}],
+  ['step_grass','Bước chân','Đi trên cỏ',{v:3,len:'0,1–0,3 giây'}],
+  ['step_dirt','Bước chân','Đi trên lối mòn, đất, ruộng',{v:3,len:'0,1–0,3 giây'}],
+  ['step_sand','Bước chân','Đi trên cát',{v:3,len:'0,1–0,3 giây'}],
+  ['step_stone','Bước chân','Đi trên đá, quặng, gạch',{v:3,len:'0,1–0,3 giây'}],
+  ['step_wood','Bước chân','Đi trên ván gỗ, sàn công trình',{v:3,len:'0,1–0,3 giây'}],
+  ['step_snow','Bước chân','Đi trên tuyết',{v:3,len:'0,1–0,3 giây'}],
+  ['step_water','Bước chân','Lội và bơi trong nước',{v:3,len:'0,2–0,4 giây'}],
+  ['jump','Bước chân','Nhảy lên',{len:'0,2 giây'}],
+  ['land','Bước chân','Rơi từ cao xuống đất',{len:'0,3 giây'}],
+  ['chop','Làm việc','Rìu chặt vào thân cây',{v:3,len:'0,2–0,4 giây'}],
+  ['fell','Làm việc','Cây đổ',{len:'0,8–1,5 giây'}],
+  ['mine','Làm việc','Cuốc chim đập đá, quặng',{v:3,len:'0,2–0,4 giây'}],
+  ['break','Làm việc','Khối vỡ hoặc gỡ khối đã đặt',{len:'0,3 giây'}],
+  ['crystal','Làm việc','Đào được pha lê, chạm đá mặt trời',{len:'0,5–1 giây'}],
+  ['dig','Làm việc','Cuốc đất, cào đất ruộng',{v:3,len:'0,2–0,4 giây'}],
+  ['soil','Làm việc','Gieo hạt xuống đất',{len:'0,2–0,4 giây'}],
+  ['water','Làm việc','Tưới nước cho cây',{len:'0,6–1 giây'}],
+  ['harvest','Làm việc','Thu hoạch cây cao (ngô, cà chua, táo)',{len:'0,3–0,6 giây'}],
+  ['harvest_low','Làm việc','Thu hoạch cây thấp (lúa mì, cà rốt, đậu nành, bí, dâu)',{len:'0,3–0,6 giây'}],
+  ['wither','Làm việc','Thu dọn cây héo',{len:'0,3–0,6 giây'}],
+  ['forage','Làm việc','Hái hoa, nấm, quả dại',{len:'0,2–0,4 giây'}],
+  ['place','Làm việc','Đặt một khối ở chế độ Xây',{len:'0,1–0,2 giây'}],
+  ['cast','Câu cá','Quăng cần câu',{len:'0,4 giây'}],
+  ['plop','Câu cá','Phao rơi xuống nước',{len:'0,2 giây'}],
+  ['bite','Câu cá','Cá cắn câu (tín hiệu báo giật cần)',{len:'0,2–0,4 giây'}],
+  ['catch','Câu cá','Kéo được cá lên',{len:'0,5–1 giây'}],
+  ['fish_escape','Câu cá','Cá chạy mất',{len:'0,3–0,6 giây'}],
+  ['feed','Chăn nuôi','Cho vật nuôi hoặc cá ăn',{len:'0,3–0,6 giây'}],
+  ['pet','Chăn nuôi','Chơi với vật nuôi',{len:'0,3–0,8 giây'}],
+  ['collect','Chăn nuôi','Thu trứng, len, sữa; lấy hàng ở máy xay, xưởng',{len:'0,3–0,6 giây'}],
+  ['pond_stock','Chăn nuôi','Thả cá giống xuống ao',{len:'0,3–0,5 giây'}],
+  ['cluck','Chăn nuôi','Tiếng gà',{v:3,len:'0,3–0,8 giây'}],
+  ['quack','Chăn nuôi','Tiếng vịt',{v:3,len:'0,3–0,8 giây'}],
+  ['baa','Chăn nuôi','Tiếng cừu',{v:3,len:'0,5–1 giây'}],
+  ['moo','Chăn nuôi','Tiếng bò',{v:3,len:'0,8–1,5 giây'}],
+  ['build_done','Công trình','Xây xong hoặc dựng lại công trình',{len:'1–2 giây'}],
+  ['knock','Công trình','Đập vào tường công trình',{v:3,len:'0,2–0,4 giây'}],
+  ['pack','Công trình','Dỡ công trình cất vào kho',{len:'0,8–1,5 giây'}],
+  ['mill_start','Công trình','Bỏ nông sản vào máy xay',{len:'0,3–0,8 giây'}],
+  ['ws_start','Công trình','Bắt đầu làm một món ở xưởng',{len:'0,3–0,8 giây'}],
+  ['forge','Công trình','Rèn nâng cấp dụng cụ ở lò rèn',{len:'1–2 giây'}],
+  ['chest','Kho báu','Mở rương',{len:'0,8–1,5 giây'}],
+  ['treasure','Kho báu','Đào trúng điểm lấp lánh',{len:'0,5–1 giây'}],
+  ['sunstone','Kho báu','Thắp sáng đá mặt trời',{len:'1–2 giây'}],
+  ['coin','Mua bán và giao diện','Mua đồ, trả tiền',{len:'0,2–0,4 giây'}],
+  ['sell','Mua bán và giao diện','Bán hàng, nhận tiền',{len:'0,3–0,6 giây'}],
+  ['pip','Mua bán và giao diện','Pip chào khi mở cửa hàng',{v:3,len:'0,3–0,8 giây'}],
+  ['levelup','Mua bán và giao diện','Lên cấp nghề',{len:'1–2 giây'}],
+  ['err','Mua bán và giao diện','Báo không làm được (thiếu tiền, bị vướng…)',{len:'0,2–0,3 giây'}],
+  ['ui_open','Mua bán và giao diện','Mở bảng (túi đồ, cửa hàng, cài đặt…)',{len:'0,1–0,3 giây'}],
+  ['ui_close','Mua bán và giao diện','Đóng bảng',{len:'0,1–0,3 giây'}],
+  ['ui_click','Mua bán và giao diện','Bấm nút trong bảng',{len:'0,05–0,15 giây'}],
+  ['char_select','Mua bán và giao diện','Chọn nhân vật Nam hoặc Nữ ở màn tạo nhân vật',{len:'0,3–0,6 giây'}],
+  ['balloon_fire','Khinh khí cầu','Đốt lửa, khinh khí cầu cất cánh',{len:'1–2 giây'}],
+  ['balloon_land','Khinh khí cầu','Khinh khí cầu hạ cánh',{len:'1–2 giây'}],
+  ['wind_gust','Gió hát','Cơn gió quét qua ruộng (game tự lia trái phải)',{len:'3–6 giây'}],
+  ['chime','Gió hát','Chuông gió lấp lánh ở Đồng Cỏ',{pitch:1,len:'1–2 giây'}],
+  ['inst_wheat','Gió hát','Nhạc cụ của lúa mì (có giai điệu)',{pitch:1,len:'0,5–1 giây'}],
+  ['inst_soy','Gió hát','Nhạc cụ của đậu nành (có giai điệu)',{pitch:1,len:'1–1,5 giây'}],
+  ['inst_carrot','Gió hát','Nhạc cụ của cà rốt (có giai điệu, tiếng trầm)',{pitch:1,len:'0,5–1 giây'}],
+  ['inst_tomato','Gió hát','Nhạc cụ của cà chua (có giai điệu)',{pitch:1,len:'0,5–1 giây'}],
+  ['inst_apple','Gió hát','Nhạc cụ của cây táo (có giai điệu)',{pitch:1,len:'0,5–1,5 giây'}],
+  ['inst_straw','Gió hát','Tiếng gõ của dâu tây (không cần cao độ)',{len:'0,1–0,2 giây'}],
+  ['inst_corn','Gió hát','Tiếng xào xạc của ngô (không cần cao độ)',{len:'0,1–0,3 giây'}],
+  ['inst_pumpkin','Gió hát','Tiếng trống của bí ngô (không cần cao độ)',{len:'0,3–0,5 giây'}],
+  ['emote_wave','Nhân vật','Biểu cảm vẫy tay',{len:'0,5–1,5 giây'}],
+  ['emote_happy','Nhân vật','Biểu cảm vui',{len:'0,5–1,5 giây'}],
+  ['emote_clap','Nhân vật','Biểu cảm vỗ tay',{len:'0,5–1,5 giây'}],
+  ['emote_sad','Nhân vật','Biểu cảm buồn',{len:'0,5–1,5 giây'}],
+  ['emote_angry','Nhân vật','Biểu cảm giận',{len:'0,5–1,5 giây'}],
+  ['emote_surprised','Nhân vật','Biểu cảm ngạc nhiên',{len:'0,5–1,5 giây'}],
+  ['emote_think','Nhân vật','Biểu cảm suy nghĩ',{len:'0,5–1,5 giây'}],
+  ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
+const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
+/* when your file is missing, these keys borrow the built-in sound of another key */
+const SND_FALLBACK={harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+  mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
+let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
+const SND={};                       // name -> [{buf}|{el}] loaded variants
+const hasSnd=k=>!!(SND[k] && SND[k].length);
 const NOTES=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99,880];
 const PENTA=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99,880,987.77];
 const VOL=[.3,.5,.78,1];
-const CV={wheat:'lua',soy:'dauxanh',carrot:'khoai',straw:'raumuong',corn:'ngo',pumpkin:'bido'}, MEL={lua:1,dauxanh:1,khoai:1};
+const CV={wheat:'lua',soy:'dauxanh',carrot:'khoai',straw:'raumuong',corn:'ngo',pumpkin:'bido',tomato:'dauxanh',apple:'lua'}, MEL={lua:1,dauxanh:1,khoai:1};
 function initAudio(){ if(ac){ if(ac.state==='suspended') ac.resume(); return; }
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; try{ ac=new AC(); }catch(e){ ac=null; return; }
   const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=3; comp.connect(ac.destination);
@@ -168,10 +273,47 @@ function initAudio(){ if(ac){ if(ac.state==='suspended') ac.resume(); return; }
   const lfo=ac.createOscillator(), lg=ac.createGain(); lfo.frequency.value=.07; lg.gain.value=260; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
   for(const [f,d] of [[146.83,-5],[146.83,5],[220,-3],[220,4],[369.99,0]]){ const o=ac.createOscillator(), g=ac.createGain(); o.type=f>300?'sine':'sawtooth'; o.frequency.value=f; o.detune.value=d; g.gain.value=f>300?.25:.12; o.connect(g); g.connect(lp); o.start(); }
   setInterval(chimes,250); setMusic(opt.music); loadSounds(); }
-function loadSounds(){ for(const [k,url] of Object.entries(SOUND_FILES)){ if(!url) continue;
-  fetch(url).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>ac.decodeAudioData(b)).then(buf=>{ BUF[k]=buf; if(k==='music') playMusicFile(); }).catch(()=>{}); } }
-function playMusicFile(){ const s=ac.createBufferSource(); s.buffer=BUF.music; s.loop=true; s.connect(musicG); s.start(); padG.gain.value=0; }
-function playBuf(k,v){ const s=ac.createBufferSource(), g=ac.createGain(); s.buffer=BUF[k]; g.gain.value=v||.9; s.playbackRate.value=.94+Math.random()*.12; s.connect(g); g.connect(vbus); s.start(); }
+/* ---------- loading your files: fetch + decode on a web server; plain <audio> when index.html is opened straight from the folder (file://) ---------- */
+const sndUrl=(k,i)=>SOUND_DIR+k+(i>1?'_'+i:'')+'.mp3';
+function loadOne(k,i){ const url=sndUrl(k,i), add=x=>{ (SND[k]=SND[k]||[]).push(x); sndChanged=true; };
+  if(location.protocol==='file:'){ const a=new Audio(); a.preload='auto'; a.addEventListener('canplaythrough',function f(){ a.removeEventListener('canplaythrough',f); add({el:a}); },{once:true}); a.src=url; a.load(); return; }
+  fetch(url).then(r=>{ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(b=>ac.decodeAudioData(b)).then(buf=>add({buf})).catch(()=>{}); }
+function loadSounds(){ for(const [k,,,o] of SOUND_LIST){ const n=(o&&o.v)||1; for(let i=1;i<=n;i++) loadOne(k,i); } }
+const pick=k=>SND[k][Math.floor(Math.random()*SND[k].length)];
+const elVol=v=>opt.muted?0:Math.max(0,Math.min(1,v*.9));
+/* one-shot: pan -1..1, rate = playback speed (used to repitch instruments) */
+function playSnd(k,vol,rate,pan,wet,dest){ const s=pick(k), r=rate||(SND_OPT[k].pitch?1:.95+Math.random()*.1);
+  if(s.el){ const a=s.el.cloneNode(); a.volume=elVol(vol); a.playbackRate=r; a.play().catch(()=>{}); return; }
+  const src=ac.createBufferSource(), g=ac.createGain(); src.buffer=s.buf; src.playbackRate.value=r; g.gain.value=vol; src.connect(g); let n=g;
+  if(pan){ const p=ac.createStereoPanner(); p.pan.value=pan; g.connect(p); n=p; } n.connect(dest||vbus); if(wet){ const w=ac.createGain(); w.gain.value=wet; n.connect(w); w.connect(rev); } src.start(); }
+/* loops with a volume you can fade (music, region ambience, machines) */
+const LOOPS={}; let sndChanged=false;
+function loopVol(k,target,dt,bus){ let L=LOOPS[k];
+  if(!L){ if(target<=0 || !hasSnd(k)) return; const s=SND[k][0];
+    if(s.el){ const a=s.el.cloneNode(); a.loop=true; a.volume=0; a.play().catch(()=>{}); L={el:a,v:0}; }
+    else { const src=ac.createBufferSource(), g=ac.createGain(); src.buffer=s.buf; src.loop=true; g.gain.value=0; src.connect(g); g.connect(bus==='music'?musicG:master); src.start(); L={src,g,v:0}; }
+    LOOPS[k]=L; }
+  L.v+=Math.max(-dt/2.5,Math.min(dt/2.5,target-L.v));                      // 2.5 s crossfade
+  if(L.el) L.el.volume=elVol(L.v*(bus==='music'?(opt.music?1:0):1)); else L.g.gain.value=L.v;
+  if(L.v<=0 && target<=0){ if(L.el) L.el.pause(); else L.src.stop(); delete LOOPS[k]; } }
+const REG_AMB=[null,'farm','forest','jungle','snow','lake','cave','temple','oasis','canyon','dune','pyramid'];
+let sndAmbOn=false;
+function soundTick(dt){ if(!ac || !started) return;
+  const night=(()=>{ const h=new Date().getHours(); return h>=18||h<6; })(), r=curRegion;
+  /* music: the most specific track you have, then "music", then the built-in pad */
+  let want=flight?'music_flight':island==='desert'?'music_desert':(r===6||r===7||r===11)?'music_cave':night?'music_night':'music_day';
+  want=[want,'music_day','music'].find(hasSnd)||null;
+  for(const [k,,,o] of SOUND_LIST) if(k.startsWith('music')) loopVol(k,k===want?.85:0,dt,'music');
+  if(padG) padG.gain.setTargetAtTime(want?0:1,ac.currentTime,.8);
+  /* region ambience loop: replaces the built-in ambience of that region */
+  let amb=flight||r===0?'amb_sky':REG_AMB[r]?'amb_'+REG_AMB[r]:null; if(amb==='amb_farm') amb=night?'amb_farm_night':'amb_farm_day';
+  if(amb==='amb_farm_night' && !hasSnd(amb)) amb='amb_farm_day'; if(amb && !hasSnd(amb)) amb=null; sndAmbOn=!!amb;
+  const ambV=opt.music?.7:0;
+  for(const [k] of SOUND_LIST) if(k.startsWith('amb_')) loopVol(k,k===amb?ambV:0,dt);
+  /* machines hum while a batch is running, louder when you stand close */
+  for(const [k,mk] of [['mill_loop','mill'],['ws_loop','ws']]){ let v=0;
+    if(island==='home' && bld[mk] && bld[mk].st===1 && proc[mk].some(j=>!jobDone(j))){ const c=bgeoOf(mk).cnt[0]; v=Math.max(0,1-Math.hypot(c[0]+.5-P.x,c[2]+.5-P.z)/14)*.8; }
+    loopVol(k,v,dt); } }
 function setMusic(v){ opt.music=v; if(!ac) return; const t=ac.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setTargetAtTime(v?1:0,t,.6); }
 function setMuted(v){ opt.muted=v; $('#bSnd').setAttribute('aria-pressed',String(!v)); if(master){ const t=ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(v?0:.9,t,.08); } dirtySave=true; }
 function out(node,wet){ let n=node; if(PAN){ const p=ac.createStereoPanner(); p.pan.value=PAN; node.connect(p); n=p; } n.connect(vbus); if(wet){ const s=ac.createGain(); s.gain.value=wet; n.connect(s); s.connect(rev); } }
@@ -191,7 +333,9 @@ const VI={
     const n=noise(t,.03), hp=filt('highpass',2500), ng=envG(t,.001,.05*v,.02); n.connect(hp); hp.connect(ng); ng.connect(g); out(g,.25); },
   ngo(t,v){ const n=noise(t,.12), bp=filt('bandpass',6800,1.2), hp=filt('highpass',3200), g=envG(t,.015,.13*v,.08); n.connect(bp); bp.connect(hp); hp.connect(g); out(g,.15); },
   bido(t,v){ const g=envG(t,.003,.6*v,.42), o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(125,t); o.frequency.exponentialRampToValueAtTime(46,t+.16); o.start(t); o.stop(t+.5); o.connect(g); out(g,.08); }};
-function cropVoice(c,ni,t,v,pan){ if(!ac || !CV[c] || opt.muted) return; const k=CV[c]; PAN=pan||0; try{ if(MEL[k]) VI[k](NOTES[clamp(ni|0,0,NOTES.length-1)],t,v); else VI[k](t,v); } finally { PAN=0; } }
+function cropVoice(c,ni,t,v,pan){ if(!ac || opt.muted) return; const fk='inst_'+c;
+  if(hasSnd(fk)){ const f=NOTES[clamp(ni|0,0,NOTES.length-1)], d=Math.max(0,(t-ac.currentTime)*1000); setTimeout(()=>playSnd(fk,.7*v,SND_OPT[fk].pitch?f/293.66:1,pan||0,.3,musicG),d); return; }
+  if(!CV[c]) return; const k=CV[c]; PAN=pan||0; try{ if(MEL[k]) VI[k](NOTES[clamp(ni|0,0,NOTES.length-1)],t,v); else VI[k](t,v); } finally { PAN=0; } }
 function panOf(x,z){ const s=toScreen(V3.set(x+.5,G+1,z+.5)); return clamp(s.x/Math.max(1,W_)*2-1,-1,1)*.6; }
 function whoosh(len,p0,p1,vol){
   const t=ac.currentTime+.03, s=ac.createBufferSource(), bp=filt('bandpass',300,.6), g=ac.createGain(), p=ac.createStereoPanner(), hs=filt('highpass',3500), hg=ac.createGain(), v=vol||.07;
@@ -203,9 +347,14 @@ function whoosh(len,p0,p1,vol){
 function tone(f,t,d,type,v,dest,wet){ const o=ac.createOscillator(), g=ac.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.008); g.gain.exponentialRampToValueAtTime(.0004,t+d);
   o.connect(g); g.connect(dest||vbus); if(wet){ const s=ac.createGain(); s.gain.value=wet; g.connect(s); s.connect(rev); } o.start(t); o.stop(t+d+.05); return o; }
 function chimes(){ if(!ac || !opt.music || opt.muted || document.hidden || wind.on || curRegion!==1) return; const t=ac.currentTime; if(t<chimeAt) return;
-  const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++) tone(PENTA[3+Math.floor(Math.random()*7)],t+.05+i*.24,1.6,'sine',.04,musicG,.6); chimeAt=t+2+Math.random()*3; }
+  const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const f=PENTA[3+Math.floor(Math.random()*7)]; if(hasSnd('chime')) setTimeout(()=>playSnd('chime',.35,f/293.66,(Math.random()-.5)*.8,.6,musicG),50+i*240); else tone(f,t+.05+i*.24,1.6,'sine',.04,musicG,.6); } chimeAt=t+2+Math.random()*3; }
 const STONY=new Set([STN,RCK,DRK,MOS,BRK,CPR,IRN,CRY,CRK,SNW]);
-function sfx(k,arg){ if(!ac || opt.muted) return; if(BUF[k]){ playBuf(k,k==='step'?.35:.9); return; } const t=ac.currentTime+.005;
+const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','jump','land','step']);
+const STEP_OF=t=>P.water?'step_water':t===GRS?'step_grass':t===SND?'step_sand':t===SNW?'step_snow':(t===PLK||t===BPK)?'step_wood':(t===PTH||t===DRT||t===FRM||t===FLD)?'step_dirt':'step_stone';
+function sfx(k,arg){ if(!ac || opt.muted) return;
+  if(k==='step'){ const sk=STEP_OF(arg); if(hasSnd(sk)){ playSnd(sk,.45); return; } }
+  else { const pan=typeof arg==='number'?arg:0; if(hasSnd(k)){ playSnd(k,.9,0,pan); return; } if(SND_FALLBACK[k] && !SYN.has(k)) return sfx(SND_FALLBACK[k],arg); if(!SYN.has(k)) return; }
+  const t=ac.currentTime+.005;
   switch(k){
     case 'place':{ const o=tone(420,t,.11,'triangle',.14); o.frequency.exponentialRampToValueAtTime(760,t+.08); break; }
     case 'break':{ tone(240,t,.12,'square',.04); const o=tone(180,t,.12,'triangle',.12); o.frequency.exponentialRampToValueAtTime(60,t+.1); nz(t,.18,'bandpass',900,1,.12,.1); break; }
@@ -235,7 +384,7 @@ function sfx(k,arg){ if(!ac || opt.muted) return; if(BUF[k]){ playBuf(k,k==='ste
     case 'step':{ const s=arg; if(P.water){ nz(t,.12,'bandpass',1100,.8,.06,.1); break; }
       if(STONY.has(s)) nz(t,.04,'bandpass',2300,2.5,.05,.12); else if(s===SND) nz(t,.07,'highpass',2200,0,.035,.05);
       else if(s===PLK){ tone(170,t,.06,'sine',.07); nz(t,.04,'bandpass',900,1,.03); } else nz(t,.06,'lowpass',800,0,.06,.04); break; } } }
-function ambience(){ if(!ac || opt.muted || !opt.music || document.hidden || !started) return; const t=ac.currentTime; if(t<ambAt) return; const r=curRegion; PAN=(Math.random()-.5)*1.4;
+function ambience(){ if(!ac || opt.muted || !opt.music || document.hidden || !started || sndAmbOn) return; const t=ac.currentTime; if(t<ambAt) return; const r=curRegion; PAN=(Math.random()-.5)*1.4;
   try{
     if(r===1 || r===2){ const n=2+Math.floor(Math.random()*3), f=2300+Math.random()*900; for(let i=0;i<n;i++){ const o=tone(f,t+i*.11,.08,'sine',.022,null,.3); o.frequency.exponentialRampToValueAtTime(f*1.35,t+i*.11+.06); } ambAt=t+(r===2?2.5:4)+Math.random()*5; }
     else if(r===3){ for(let i=0;i<3;i++) nz(t+i*.09,.06,'bandpass',4800+Math.random()*900,9,.03,.2); if(Math.random()<.35){ const o=tone(190,t+.3,.18,'square',.02); o.frequency.exponentialRampToValueAtTime(140,t+.46); } ambAt=t+1.5+Math.random()*2.5; }
@@ -262,7 +411,7 @@ function startWind(){ const a=Math.floor(Math.random()*4)*Math.PI/2, dir=[Math.r
   Object.assign(wind,{on:true,t0:clock,dir,start:p0-4,len:(p1-p0+8)/WSPD,seed:(Math.random()*1000)|0,cx:(x0+x1+1)/2,cz:(z0+z1+1)/2});
   if(Math.hypot(P.x-wind.cx,P.z-wind.cz)>42) return;
   if(wind.first && farms.size){ wind.first=false; toast('Một cơn gió thổi qua ruộng: cây trồng đung đưa và hát theo gió.',4500); }
-  if(!ac || opt.muted) return; const sx=dir[0]*Math.cos(view.yaw)-dir[1]*Math.sin(view.yaw); whoosh(wind.len,-sx*.7,sx*.7);
+  if(!ac || opt.muted) return; const sx=dir[0]*Math.cos(view.yaw)-dir[1]*Math.sin(view.yaw); if(hasSnd('wind_gust')) playSnd('wind_gust',.8,1,-sx*.5); else whoosh(wind.len,-sx*.7,sx*.7);
   if(!opt.music) return;
   const list=[]; let q0=1e9,q1=-1e9;
   for(const [i,f] of farms){ const st=cropStage(f); if(st<0 || st>3) continue; const [x,y,z]=XYZ(i); if(get(x,y+1,z)!==AIR) continue; const q=-x*dir[1]+z*dir[0]; q0=Math.min(q0,q); q1=Math.max(q1,q); list.push({c:f.c,st,x,y,z,q}); }

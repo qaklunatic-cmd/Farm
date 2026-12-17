@@ -13,7 +13,7 @@ function costOK(c){ for(const k in c){ if(k==='coins'){ if(coins<c.coins) return
 const costTxt=c=>Object.entries(c).map(([k,n])=>k==='coins'?`${n} lá (có ${coins})`:`${n} ${ITEM[k].n} (có ${have(k)})`).join(' · ');
 function pay(c){ for(const k in c){ if(k==='coins') coins-=c.coins; else give(k,-c[k]); } hud(); }
 function upgrade(k){ const t=tools[k], c=TOOLDEF[k].cost[t+1]; if(t>=3) return; if(!costOK(c)){ toast('Chưa đủ nguyên liệu.'); sfx('err'); return; }
-  pay(c); tools[k]=t+1; paintTools(); dirtySave=true; sfx('levelup'); burst(FORGE.x+1.5,FORGE.y+1.5,FORGE.z+1,['#ffb347','#ffe27a','#ffffff'],14,3);
+  pay(c); tools[k]=t+1; paintTools(); dirtySave=true; sfx('forge'); burst(FORGE.x+1.5,FORGE.y+1.5,FORGE.z+1,['#ffb347','#ffe27a','#ffffff'],14,3);
   toast(`Đã rèn ${toolName(k)}! ${TOOLDEF[k].fx[t+1]}.`,4500); drawPanel(); }
 function openForge(){ openPanel('Lò rèn',b=>{
   b.append(el('p',null,'Rèn công cụ tốt hơn bằng quặng và lá. Công cụ tốt làm nhanh hơn, mở khóa quặng mới và câu được cá hiếm.'));
@@ -44,7 +44,7 @@ function forageModel(k){ const g=new T.Group();
   return g; }
 function addForage(i,k){ if(forage.has(i)) return; const [x,y,z]=XYZ(i), g=forageModel(k); g.position.set(x+.5,y,z+.5); g.rotation.y=hash(x,y,z)*6.28; scene.add(g); forage.set(i,{k,g}); }
 function removeForage(i){ const f=forage.get(i); if(!f) return; scene.remove(f.g); forage.delete(i); }
-function pickForage(i,t){ const f=forage.get(i); if(!f) return; removeForage(i); give(f.k,1); gainXP('treasure',3); swing('pickup'); sfx('harvest');
+function pickForage(i,t){ const f=forage.get(i); if(!f) return; removeForage(i); give(f.k,1); gainXP('treasure',3); swing('pickup'); sfx('forage');
   float('+1 '+ITEM[f.k].n,V1.set(t.x+.5,t.y+1,t.z+.5),'gold'); burst(t.x+.5,t.y+.5,t.z+.5,[ITEM[f.k].c,'#ffffff'],6); dirtySave=true; }
 
 /* ================= secrets: hidden small chests and the desert sun stones ================= */
@@ -54,7 +54,7 @@ function openSmall(t){ const r=cellRegion(t.x,t.y,t.z); setB(t.x,t.y,t.z,AIR); f
   const n=25+Math.floor(Math.random()*40), pool=SMALL_LOOT[r]||['coin','wood'], k=pool[Math.floor(Math.random()*pool.length)], q=Math.random()<.4?2:1;
   coins+=n; hud(); give(k,q); gainXP('treasure',10); swing('pickup'); sfx('chest'); burst(t.x+.5,t.y+.8,t.z+.5,['#dfe3ea','#ffe9a3','#ffffff'],12,3);
   float(`+${n} lá · +${q} ${ITEM[k].n}`,V1.set(t.x+.5,t.y+1.4,t.z+.5),'leaf'); toast('Rương nhỏ bí mật! Mỗi lần vùng này thay đổi, một rương mới sẽ trốn ở chỗ khác.',4200); }
-function lightSun(t){ setB(t.x,t.y,t.z,SUL); gainXP('treasure',8); swing('pickup'); sfx('crystal'); burst(t.x+.5,t.y+1,t.z+.5,['#ffd34d','#fff3b0'],12,3);
+function lightSun(t){ setB(t.x,t.y,t.z,SUL); gainXP('treasure',8); swing('pickup'); sfx('sunstone'); burst(t.x+.5,t.y+1,t.z+.5,['#ffd34d','#fff3b0'],12,3);
   const lit=W.suns.filter(([x,y,z])=>get(x,y,z)===SUL).length;
   if(lit>=W.suns.length){ for(const [x,y,z] of W.pyrDoor) setB(x,y,z,AIR); setTimeout(()=>sfx('chest'),400); toast('Cả 3 đá mặt trời đã sáng! Cửa Kim Tự Tháp Cát đã mở ra.',5500); }
   else toast(`Đá mặt trời đã sáng (${lit}/${W.suns.length}). Còn ${W.suns.length-lit} viên nữa ở đâu đó trên đảo.`,4200); }
@@ -111,13 +111,13 @@ function openBalloon(){ openPanel('Khinh khí cầu',b=>{ const g=el('div','grid
   b.append(el('p',null,'Chọn nơi muốn bay tới. Chuyến bay qua biển mây mất vài giây.')); b.append(g);
   for(const id in ISLANDS){ if(id===island) continue; const D=ISLANDS[id], s=isl[id];
     card(g,{c:D.c,name:D.n,lines:[D.desc,s?`Rương vàng đã mở: ${s.chestsOpen||0}/${s.chestsTotal||'?'}`:'Chưa từng tới'],btn:'Bay tới đây',onClick:()=>{ closePanel(); startFlight(id); }}); } }); }
-function startFlight(dest){ if(fish) cancelFish(); setMode('work'); flight={dest,t:0,swapped:false,from:{x:BP.x,y:BP.y,z:BP.z}}; sfx('cast'); view.distT=18; }
+function startFlight(dest){ if(fish) cancelFish(); setMode('work'); flight={dest,t:0,swapped:false,from:{x:BP.x,y:BP.y,z:BP.z}}; sfx(hasSnd('balloon_fire')?'balloon_fire':'cast'); view.distT=18; }
 function tickFlight(dt){ const f=flight, B=BP; B.set=(x,y,z)=>{ B.x=x; B.y=y; B.z=z; }; f.t+=dt; flame.scale.y=.4+Math.random()*.2;
   if(!f.swapped){ const a=Math.min(1,f.t/3.2); B.set(f.from.x+a*a*16,f.from.y+a*26,f.from.z+a*a*8);
     if(f.t>2.2) $('#cloudfx').classList.add('show'); if(f.t>3.3){ swapIsland(f.dest); f.swapped=true; f.t=0; f.to={x:W.dock.x+1.5,y:W.dock.y,z:W.dock.z+1.5}; } }
   else { const a=Math.min(1,f.t/4.4), e=1-(1-a)*(1-a); B.set(f.to.x-(1-e)*16,f.to.y+(1-e)*26,f.to.z-(1-e)*8); if(f.t>.5) $('#cloudfx').classList.remove('show'); if(a>=1){ balloonG.position.set(B.x,B.y,B.z); land(); return; } }
   if(flight) balloonG.position.set(B.x,B.y,B.z); Object.assign(P,{x:B.x,y:B.y+.15,z:B.z,vx:0,vy:0,vz:0}); P.visY=P.y; }
-function land(){ flight=null; view.distT=13; const d=W.dock;
+function land(){ flight=null; sfx('balloon_land'); view.distT=13; const d=W.dock;
   for(const [ox,oz] of [[1.5,-1.2],[1.5,4.2],[-1.2,1.5],[4.2,1.5]]){ const x=d.x+ox, z=d.z+oz; let y=d.y+2; while(y>1 && !boxHit(x,y-1,z,HW,PH)) y--; if(!boxHit(x,y,z,HW,PH)){ Object.assign(P,{x,y,z}); P.visY=y; break; } }
   curRegion=-1; regCand=-1; showBanner(ISLANDS[island].n,island==='home'?'Về nhà rồi!':'Một hòn đảo mới trong cụm đảo bay'); saveNow(); }
 function stashIsland(){ const ed=[]; for(const [i,t] of edits) ed.push(i,t); const sp=[]; for(const [i,t] of W.sparkOrig) sp.push(i,t);

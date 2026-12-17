@@ -59,13 +59,13 @@ function placeBuilding(k,g){ const b=bld[k], first=b.st===0;
   if(built(k)) packVoxels(k);
   if(first) pay(BUILD[k].cost);
   b.st=1; b.o=g.o; b.f=g.f; b.y=g.y; b.orig=g.floor.map(c=>get(...c)); clearSigns(k); putVoxels(g); indexCells(); bldDirty=true;
-  swing('hammer'); sfx('levelup'); const c=g.pt((TPL[k].w-1)/2,(TPL[k].d-1)/2); burst(c[0],g.y+2.5,c[1],['#f5c451','#ffffff','#dcae74'],22,4); if(first) gainXP('farm',10);
+  swing('hammer'); sfx('build_done'); const c=g.pt((TPL[k].w-1)/2,(TPL[k].d-1)/2); burst(c[0],g.y+2.5,c[1],['#f5c451','#ffffff','#dcae74'],22,4); if(first) gainXP('farm',10);
   toast(first?`Đã xây xong ${BUILD[k].n}! Bấm vào quầy phía trước để dùng. Muốn dời đi thì đập vào tường ${KNOCK} nhát.`:`Đã dựng lại ${BUILD[k].n} ở chỗ mới.`,4500); dirtySave=true; return true; }
 function packVoxels(k){ const b=bld[k], g=bgeoOf(k);
   for(const c of [...g.roof,...g.walls,...g.wins,...g.cnt]) if(BPARTS.has(get(...c))||get(...c)===BLD) setB(...c,AIR);
   g.floor.forEach((c,i)=>setB(...c,(b.orig&&b.orig[i])||GRS)); }
 function packBuilding(k){ if(!built(k)) return; const g=bgeoOf(k), c=g.pt((TPL[k].w-1)/2,(TPL[k].d-1)/2); packVoxels(k); bld[k].st=2; indexCells(); bldDirty=true;
-  burst(c[0],g.y+2,c[1],['#dcae74','#f4e7cd','#e27c4a'],24,4); sfx('break'); closePanel();
+  burst(c[0],g.y+2,c[1],['#dcae74','#f4e7cd','#e27c4a'],24,4); sfx('pack'); closePanel();
   toast(`Đã dỡ ${BUILD[k].n} và cất vào kho. Vào chế độ Xây, chọn khối → mục Công trình để đặt lại ở chỗ khác. Mẻ đang làm dở vẫn được giữ.`,5200); dirtySave=true; }
 
 /* ---------- save ---------- */
@@ -124,7 +124,7 @@ function bldCards(b){ b.append(el('h3',null,'Công trình'));
 function wallInfo(t){ const k=cellOwner.get(I(t.x,t.y,t.z)); if(!k) return null; const n=knock.k===k && clock-knock.t<4 ? knock.n : 0;
   return {v:`Dỡ ${BUILD[k].n} để dời đi · còn ${KNOCK-n} nhát`,tool:'pick'}; }
 function wallAct(t){ const k=cellOwner.get(I(t.x,t.y,t.z)); if(!k) return; if(knock.k!==k || clock-knock.t>4) knock={k,n:0,t:0};
-  knock.n++; knock.t=clock; swing('pick'); sfx('mine'); burst(t.x+.5,t.y+.5,t.z+.5,['#dcae74','#f4e7cd'],6,2);
+  knock.n++; knock.t=clock; swing('pick'); sfx('knock'); burst(t.x+.5,t.y+.5,t.z+.5,['#dcae74','#f4e7cd'],6,2);
   if(knock.n>=KNOCK){ knock={k:null,n:0,t:0}; packBuilding(k); } }
 
 /* ---------- counters ---------- */
@@ -148,11 +148,11 @@ function openLot(k){ const B=BUILD[k]; openPanel('Xây '+B.n,b=>{
 function moveBtn(b,k){ const bt=el('button','go alt',`Dỡ ${lc(BUILD[k].n)} để dời đi chỗ khác`); bt.type='button'; bt.style.marginTop='14px'; bt.addEventListener('click',()=>packBuilding(k)); b.append(bt); }
 function collectJobs(k){ const done=proc[k].filter(jobDone); if(!done.length) return; const got={};
   for(const j of done){ const [it,n]=jobOut(k,j); give(it,n); got[it]=(got[it]||0)+n; }
-  proc[k]=proc[k].filter(j=>!jobDone(j)); swing('pickup'); sfx('harvest'); const c=bgeoOf(k).cnt[0];
+  proc[k]=proc[k].filter(j=>!jobDone(j)); swing('pickup'); sfx('collect'); const c=bgeoOf(k).cnt[0];
   burst(c[0]+.5,c[1]+1,c[2]+.5,Object.keys(got).map(i=>ITEM[i].c).concat('#ffffff'),10,2.5);
   float(Object.entries(got).map(([i,n])=>`+${n} ${ITEM[i].n}`).join(', '),V1.set(c[0]+.5,c[1]+1.6,c[2]+.5),k==='ws'?'gold':null); gainXP(k==='ws'?'farm':'ranch',2*done.length); dirtySave=true; }
 function startJob(k,r,n,t){ if(proc[k].length>=BUILD[k].slots){ toast('Máy đang chạy hết chỗ. Chờ xong một mẻ rồi lấy ra nhé.',2800); sfx('err'); return false; }
-  proc[k].push({r,n,t,at:now()}); swing('pickup'); sfx('soil'); dirtySave=true; return true; }
+  proc[k].push({r,n,t,at:now()}); swing('pickup'); sfx(k==='mill'?'mill_start':'ws_start'); dirtySave=true; return true; }
 function jobBox(b,k){ const B=BUILD[k]; b.append(el('h3',null,`Đang chạy (${proc[k].length}/${B.slots})`));
   if(!proc[k].length){ b.append(el('p','note','Chưa có mẻ nào. Chọn món bên dưới để bắt đầu.')); return; }
   for(const j of proc[k]){ const [it,n]=jobOut(k,j), left=j.at+j.t*1000-now(); b.append(el('p','note',`${n} ${ITEM[it].n}: ${left>0?'còn '+fmtLeft(left):'xong, bấm Lấy'}`)); }

@@ -95,9 +95,9 @@ function openMap(){ openPanel('Bản đồ Little Island',b=>{
 /* ================= panels ================= */
 let panelFill=null, panelTick=null, lastFocus=null;
 function el(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-function openPanel(title,fill){ if(panelEl.hidden) lastFocus=document.activeElement; pTitle.textContent=title; panelFill=fill; drawPanel(); panelEl.hidden=false; veil.hidden=false; keys.clear(); actHeld=false; $('#pClose').focus(); }
+function openPanel(title,fill){ if(panelEl.hidden){ lastFocus=document.activeElement; sfx('ui_open'); } pTitle.textContent=title; panelFill=fill; drawPanel(); panelEl.hidden=false; veil.hidden=false; keys.clear(); actHeld=false; $('#pClose').focus(); }
 function drawPanel(){ if(!panelFill) return; const st=pBody.scrollTop; pBody.textContent=''; panelTick=null; panelFill(pBody); pBody.scrollTop=st; }
-function closePanel(){ if(panelEl.hidden) return; panelEl.hidden=true; veil.hidden=true; panelFill=null; panelTick=null; try{ if(lastFocus && lastFocus.focus) lastFocus.focus(); }catch(e){} }
+function closePanel(){ if(panelEl.hidden) return; sfx('ui_close'); panelEl.hidden=true; veil.hidden=true; panelFill=null; panelTick=null; try{ if(lastFocus && lastFocus.focus) lastFocus.focus(); }catch(e){} }
 setInterval(()=>{ if(panelTick && !panelEl.hidden) panelTick(); },500);
 function card(par,o){ const it=el('div','it'+(o.hot?' hot':'')+(o.done?' done':'')), b=el('b'); if(o.c){ const d=el('span','dotc'); d.style.setProperty('--c',o.c); b.append(d); }
   b.append(document.createTextNode(o.name)); if(o.lv){ b.append(el('span','lv',o.lv)); } it.append(b); if(o.bar!=null){ const x=el('div','xp'), i=el('i'); i.style.width=Math.round(o.bar*100)+'%'; i.style.setProperty('--c',o.c); x.append(i); it.append(x); }
@@ -132,7 +132,7 @@ function openMats(){ openPanel('Chọn khối hoặc công trình để xây',b=
   b.append(el('p',null,'Mỗi khối tốn vật liệu trong túi và một ít lá. Chuyển sang chế độ Làm việc để gỡ khối đã đặt và nhận lại vật liệu.'));
   const g=el('div','grid'); b.append(g);
   for(const k in MATB){ const M=MATB[k]; card(g,{hot:k===mat,c:BL[M.b].top[0],name:M.n,lines:[`Tốn 1 ${ITEM[M.item].n} và ${M.c} lá · bạn có ${have(M.item)}`],btn:k===mat&&!placingBld?'Đang chọn':'Chọn',onClick:()=>{ mat=k; placingBld=null; closePanel(); hintKey=''; dirtySave=true; }}); } bldCards(b); }); }
-function openStall(){ openPanel('Cửa hàng của Pip',b=>{ const deals=bld.market?[]:hotDeals(), per=stallPer();
+function openStall(){ setTimeout(()=>sfx('pip'),120); openPanel('Cửa hàng của Pip',b=>{ const deals=bld.market?[]:hotDeals(), per=stallPer();
   b.append(el('p',null,bld.market ? 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và vẫn mua đồ thô giá thường. Muốn bán giá cao hơn, đơn hàng giá hời và thành phẩm, hãy mang tới Sạp thu mua cạnh nhà.' : 'Pip bán hạt giống, mồi câu, vật nuôi, cá giống và mua đồ thô bạn mang về. Xây Sạp thu mua (tấm bảng phía bắc nhà) để bán giá cao hơn 20% và bán được thành phẩm từ xưởng.'));
   const tl=el('p','note'); if(!bld.market){ b.append(el('h3',null,'Pip đang cần')); b.append(tl); }
   const g=el('div','grid'); b.append(g);
@@ -143,6 +143,14 @@ function openStall(){ openPanel('Cửa hàng của Pip',b=>{ const deals=bld.mar
   const sb=el('button','go alt','Mua hạt giống'); sb.type='button'; sb.style.marginTop='12px'; sb.addEventListener('click',openSeeds);
   const rb2=el('button','go alt','Mồi câu, thức ăn, vật nuôi, cá giống'); rb2.type='button'; rb2.style.cssText='margin:12px 0 0 8px'; rb2.addEventListener('click',openRanch); b.append(sb,rb2);
   panelTick=()=>{ if(bld.market) return; if(stallPer()!==per){ drawPanel(); return; } tl.textContent='Đổi món cần mua sau '+fmtLeft(STALL_T*1000*(per+1)-now())+'.'; }; panelTick(); }); }
+function openSounds(){ openPanel('Âm thanh của bạn',b=>{
+  b.append(el('p',null,`Thả file .mp3 vào thư mục sounds cạnh index.html, đặt đúng tên trong danh sách. Tải lại trang để game nạp file mới. Đã nạp ${SOUND_LIST.filter(r=>hasSnd(r[0])).length}/${SOUND_LIST.length}.`));
+  let grp=null, g=null;
+  for(const [k,cat,desc,o] of SOUND_LIST){ if(cat!==grp){ grp=cat; b.append(el('h3',null,cat)); g=el('div','grid'); b.append(g); }
+    const n=SND[k]?SND[k].length:0, extra=[o.loop?'phát lặp':'',o.v?`tối đa ${o.v} biến thể (_2, _3)`:'',o.pitch?'thu ở nốt D4':'',o.len?'dài '+o.len:''].filter(Boolean).join(' · ');
+    card(g,{c:n?'#5fb04a':'#c9c2b3',name:k+'.mp3',lines:[desc,extra,n?`✓ Đã nạp${n>1?' '+n+' biến thể':''}`:'Chưa có file, đang dùng âm tạm'],hot:!!n}); }
+  const bt=el('button','go alt','Phát thử ngẫu nhiên các âm đã nạp'); bt.type='button'; bt.style.marginTop='12px'; bt.addEventListener('click',()=>{ const ks=SOUND_LIST.map(r=>r[0]).filter(k=>hasSnd(k)&&!SND_OPT[k].loop); if(!ks.length){ toast('Chưa nạp được file âm thanh nào.'); return; } playSnd(ks[Math.floor(Math.random()*ks.length)],.9); }); b.append(bt); }); }
+document.addEventListener('click',e=>{ if(e.target.closest && e.target.closest('#panel .go, #panel .x')) sfx('ui_click'); },true);
 let resetArm=0;
 function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
   const chk=(label,val,fn)=>{ const l=el('label','chk'), i=el('input'); i.type='checkbox'; i.checked=val; i.addEventListener('change',()=>fn(i.checked)); l.append(i,label); b.append(l); };
@@ -157,7 +165,8 @@ function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
     :['W A S D hoặc phím mũi tên: đi · Shift: chạy · Space: nhảy, bơi lên','E hoặc bấm chuột: làm việc với thứ đang được viền trắng. Giữ E để làm liên tục.','Kéo chuột: xoay camera · Lăn chuột: phóng to · Q và R: xoay 45 độ','1 Làm việc · 2 Cuốc đất · 3 Xây · M bản đồ · B túi đồ · N nghề']).concat(['Viền đỏ nghĩa là chưa làm được: đọc dòng gợi ý phía dưới để biết cần gì.','Lò rèn cạnh nhà nâng cấp rìu, cuốc chim và cần câu bằng quặng.','Khinh khí cầu phía nam nhà đưa bạn sang Đảo Cát Hoàng Hôn sau khi sửa xong.','Trồng cây: bấm vào đất ruộng khô để cào đất, rồi gieo hạt, tưới nước, chờ chín và thu hoạch. Cây chín quá 2 tiếng mà chưa thu hoạch sẽ héo.','Chuồng trại phía nam nhà: mua vật nuôi và thức ăn ở sạp của Pip, rồi đứng cạnh con vật bấm E để cho ăn, chơi và thu sản phẩm. Ao cá nằm phía bắc ruộng.','Tiến trình tự lưu trong trình duyệt này.'])) ul.append(el('li',null,t));
   b.append(ul);
   b.append(el('h3',null,'Âm thanh của riêng bạn'));
-  b.append(el('p','note','Mở file index.html, tìm SOUND_FILES và ghi đường dẫn file âm thanh của bạn (ví dụ sounds/chop.mp3). Ô để trống sẽ dùng âm thanh tổng hợp sẵn. Cách này chạy khi game được đưa lên GitHub Pages cùng thư mục sounds.'));
+  b.append(el('p','note',`Thả file .mp3 đúng tên vào thư mục sounds cạnh index.html. Đã nạp ${SOUND_LIST.filter(r=>hasSnd(r[0])).length}/${SOUND_LIST.length} âm thanh.`));
+  const sb2=el('button','go alt','Xem danh sách âm thanh'); sb2.type='button'; sb2.addEventListener('click',openSounds); b.append(sb2);
   const rb=el('button','go alt','Chơi lại từ đầu'); rb.type='button'; rb.style.cssText='margin-top:8px;color:#b3412e';
   rb.addEventListener('click',()=>{ if(Date.now()-resetArm<3000){ try{ localStorage.removeItem(SKEY); }catch(e){} location.reload(); } else { resetArm=Date.now(); rb.textContent='Bấm lần nữa để xoá tiến trình'; setTimeout(()=>{ rb.textContent='Chơi lại từ đầu'; },3000); } });
   b.append(rb); }); }
@@ -262,7 +271,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }

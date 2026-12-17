@@ -2,6 +2,19 @@
 
 Bản mới nhất ở trên cùng.
 
+## v3.9 (17/12/2026): Hệ thống âm thanh cắm file
+
+- Thả file `.mp3` đúng tên vào thư mục `sounds/` cạnh `index.html`, game tự nạp. File nào chưa có thì game dùng âm tạm như cũ.
+- 94 chỗ cắm âm thanh: nhạc nền (ngày, đêm, đảo cát, hang, lúc bay), âm nền 13 khu vực, bước chân theo 7 loại mặt đất, làm việc, câu cá, chăn nuôi, công trình, kho báu, mua bán, giao diện, khinh khí cầu, gió hát, 8 biểu cảm.
+- Danh sách đầy đủ (tên file, lúc dùng, độ dài gợi ý): `sounds/DANH_SACH_AM_THANH.md`.
+- Biến thể: `chop.mp3`, `chop_2.mp3`, `chop_3.mp3`, phát ngẫu nhiên và lệch cao độ nhẹ.
+- Nhạc nền và âm nền khu vực phát lặp, tự chuyển mờ dần 2,5 giây khi đổi chỗ hoặc đổi giờ.
+- Máy xay và xưởng có tiếng máy chạy lặp, to dần khi lại gần.
+- Nhạc cụ "gió hát" và chuông gió: thu một nốt D4, game tự đổi cao độ theo giai điệu.
+- Âm mới đã gắn vào game: thu hoạch cây thấp, dọn cây héo, hái lượm, cá chạy mất, chơi với vật nuôi, thu sản phẩm, thả cá giống, xây xong, đập tường, dỡ công trình, bắt đầu xay hoặc chế biến, rèn, đào kho báu, đá mặt trời, bán hàng, Pip chào, mở và đóng bảng, bấm nút, chọn nhân vật, khinh khí cầu cất cánh và hạ cánh, 8 biểu cảm.
+- Cài đặt → "Xem danh sách âm thanh": xem file nào đã nạp, có nút phát thử.
+- Mở `index.html` trực tiếp từ thư mục cũng nghe được file (không có hiệu ứng trái phải và vang).
+
 ## v3.8 (17/12/2026): Công trình đập dỡ được và dời đi chỗ khác
 
 - Máy xay thức ăn, xưởng chế biến và sạp thu mua giờ đặt được ở bất kỳ chỗ đất phẳng nào trên Đảo Nhà, không chỉ ở lô gợi ý.
