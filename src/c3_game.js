@@ -120,7 +120,7 @@ function openJobs(){ openPanel('Nghề và sổ tay',b=>{
   const g=el('div','grid'); b.append(g);
   for(const j in JOBS){ const J=JOBS[j], L=level(j), x=xp[j]||0, lo=LV[L-1], hi=LV[L];
     card(g,{c:J.c,name:J.n,lv:'Cấp '+L,bar:hi?(x-lo)/(hi-lo):1,lines:[hi?`${x-lo}/${hi-lo} điểm tới cấp ${L+1}`:'Đã đạt cấp cao nhất'].concat(J.perks)}); }
-  const tf=fishTime(); b.append(el('p','note',tf?`Bây giờ là ${tf==='dawnfish'?'buổi sáng':'buổi tối'} theo đồng hồ của bạn: ${ITEM[tf].n.toLowerCase()} đang cắn câu.`:'Bây giờ là buổi chiều: cá hồng bình minh cắn câu từ 5 giờ tới 11 giờ sáng, cá trăng từ 18 giờ tới 5 giờ sáng.'));
+  const tf=fishTime(); b.append(el('p','note',tf?`Bây giờ là ${tf==='dawnfish'?'buổi sáng':'buổi tối'} trong game: ${ITEM[tf].n.toLowerCase()} đang cắn câu.`:'Bây giờ là buổi chiều: cá hồng bình minh cắn câu từ 5 giờ tới 11 giờ sáng, cá trăng từ 18 giờ tới 5 giờ sáng.'));
   b.append(el('h3',null,`${ISLANDS[island].n}: rương vàng ${openedCount()}/${W.chests.length}`));
   const g2=el('div','grid'); b.append(g2); W.chests.forEach((c,k)=>{ const open=get(c.x,c.y,c.z)===CHO; card(g2,{c:open?'#c9a25a':'#f5c451',name:`Rương ${k+1}${open?' · đã mở':''}`,lines:[c.hint],done:open}); });
   for(const id in ISLANDS){ if(id===island) continue; const s0=isl[id]; b.append(el('p','note',`${ISLANDS[id].n}: ${s0?`đã mở ${s0.chestsOpen||0}/${s0.chestsTotal} rương vàng`:'chưa tới. Sửa khinh khí cầu cạnh nhà để bay sang.'}`)); }
@@ -164,7 +164,7 @@ function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
   chk('Chế độ nhẹ: tắt đổ bóng, nhìn gần hơn (đỡ giật trên điện thoại)',opt.light,v=>{ opt.light=v; applyQuality(); dirtySave=true; });
   chk('Nhạc nền, gió hát và âm thanh môi trường',opt.music,v=>{ initAudio(); setMusic(v); dirtySave=true; });
   chk('Thử nhanh: cây lớn và cây mọc lại nhanh gấp 10',clk.speed>1,v=>{ const n=now(); clk={base:n,real:Date.now(),speed:v?10:1}; dirtySave=true; });
-  const cb=el('button','go',`Đổi nhân vật hoặc tên (${PC.sex==='f'?'Nữ':PC.sex==='m'?'Nam':'chưa chọn'}${PC.name?' · '+PC.name:''})`); cb.type='button'; cb.style.cssText='margin:0 0 4px';
+  const cb=el('button','go',`Đổi nhân vật hoặc tên (${PC.sex==='f'?'Nữ':PC.sex==='m'?'Nam':PC.sex==='u'?'Unknown':'chưa chọn'}${PC.name?' · '+PC.name:''})`); cb.type='button'; cb.style.cssText='margin:0 0 4px';
   cb.addEventListener('click',()=>{ closePanel(); openCreator('edit'); }); b.append(cb);
   b.append(el('h3',null,'Cách chơi'));
   const ul=el('ul'); ul.style.cssText='margin:0 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15px';
@@ -230,7 +230,7 @@ $('#pClose').onclick=closePanel; veil.onclick=closePanel;
 
 /* ================= save / load (v2: one record per island) ================= */
 function serialize(){ return {v:2,island,opt:{light:opt.light,muted:opt.muted,music:opt.music},clk:{base:now(),real:Date.now(),speed:clk.speed},view:[+view.yawT.toFixed(3),+view.pitchT.toFixed(3),+view.distT.toFixed(2)],
-  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
+  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,sky:skySave(),seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
 function saveNow(){ if(!started || flight) return; try{ localStorage.setItem(SKEY,JSON.stringify(serialize())); }catch(e){} dirtySave=false; }
 function applyGlobal(d){
   if(d.clk) clk={base:+d.clk.base||Date.now(),real:+d.clk.real||Date.now(),speed:clamp(+d.clk.speed||1,1,10)};
@@ -238,8 +238,8 @@ function applyGlobal(d){
   xp={}; if(d.xp) for(const k in d.xp) if(JOBS[k]) xp[k]=Math.max(0,+d.xp[k]||0);
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
   if(!d.gift42){ items.s_wheat=(items.s_wheat||0)+6; items.s_corn=(items.s_corn||0)+3; items.f_perch=(items.f_perch||0)+3; }  // v4.2: seeds now come from the bag, start everyone with a few
-  ranchLoad(d.ranch); bldLoad(d.build);
-  if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
+  ranchLoad(d.ranch); bldLoad(d.build); skyLoad(d.sky);
+  if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m' || d.pc.sex==='u')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
   if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build','dig'].includes(d.mode)) mode=d.mode;
   if(d.stall && Number.isFinite(+d.stall.per)) stallSt={per:+d.stall.per,got:Object.assign({},d.stall.got||{})};
   if(Array.isArray(d.view)){ view.yaw=view.yawT=+d.view[0]||.35; view.pitch=view.pitchT=clamp(+d.view[1]||.58,.16,1.32); view.dist=view.distT=clamp(+d.view[2]||13,5,26); }
@@ -279,7 +279,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }

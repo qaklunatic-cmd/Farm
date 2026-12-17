@@ -2,6 +2,23 @@
 
 Bản mới nhất ở trên cùng.
 
+## v1.1 (18/12/2026): Ngày đêm và thời tiết
+
+**Ngày và đêm**
+- Trong game giờ có giờ riêng, hiện ở góc trên: ví dụ "☀️ 09:30 · Ngày 3 · Nắng".
+- Ban ngày (6 giờ tới 18 giờ trong game) kéo dài khoảng **30 phút** chơi thật, ban đêm khoảng **10 phút**, rồi trời lại sáng. Giờ vẫn chạy khi đóng game, giống như cây trồng.
+- Mặt trời đi từ đông sang tây nên bóng đổ dài ngắn theo giờ. Bình minh và hoàng hôn có ánh cam. Ban đêm trời tối, có sao và trăng, quanh nhân vật có ánh đèn lồng nhỏ.
+- Cá bình minh, cá trăng và nhạc ban đêm giờ theo giờ trong game (trước đây theo đồng hồ máy).
+
+**Thời tiết** (đổi sau khoảng 4–9 phút)
+- Nắng, Nhiều mây, Mưa, Mưa giông, Sương mù. Đảo Sa Mạc không có mưa và sương mù.
+- **Mưa tưới giúp ruộng**: khi mưa, các ô ruộng trên Đảo Nhà đã gieo mà chưa tưới sẽ được tưới tự động.
+- Mưa giông có chớp sáng và sấm. Sương mù làm nhìn không xa được.
+- 3 chỗ cắm âm thanh mới, nhóm "Thời tiết": `wx_rain` (tiếng mưa, phát lặp), `rain_start`, `thunder`. Chưa có file thì game dùng tiếng mưa và sấm có sẵn.
+
+**Khác**
+- Thư viện Three.js nằm sẵn trong `vendor/`, game chạy được khi không có mạng.
+
 ## v1.0 (17/12/2026): Bản phát hành đầu tiên
 
 - Đóng gói bản v4.3.1 thành Little Island v1.0, chỉ giữ những file game dùng: `index.html`, 2 file nhân vật `.js`, thư mục `sounds`, mã nguồn `src`.

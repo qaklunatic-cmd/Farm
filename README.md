@@ -3,7 +3,7 @@
 Game nông trại và khám phá trên đảo bay, đồ hoạ khối (voxel), chơi ngay trên trình duyệt.
 
 ## Chơi
-- Trên máy: mở file `index.html` bằng Chrome. Máy cần có mạng để tải thư viện 3D.
+- Trên máy: mở file `index.html` bằng Chrome. Không cần mạng.
 - Trên mạng: bật GitHub Pages cho repo này (Settings → Pages → nhánh `main`, thư mục `/ (root)`).
 
 ## Các thư mục
@@ -16,3 +16,5 @@ Game nông trại và khám phá trên đảo bay, đồ hoạ khối (voxel), c
 | `CHANGELOG.md` | Nhật ký thay đổi |
 
 Bản này chỉ chứa những gì game dùng. File làm việc (Blender, GLB gốc, Animation Lab, công cụ chuyển đổi) vẫn nằm ở thư mục `Little Island` cũ và repo cũ.
+
+Thư viện Three.js cần cho game được đặt sẵn trong `vendor/` để chạy cả khi không có mạng.

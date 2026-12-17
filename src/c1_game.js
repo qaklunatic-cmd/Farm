@@ -18,7 +18,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xd6edf6,52,130);
 const cam=new T.PerspectiveCamera(52,1,.1,600);
-scene.add(new T.HemisphereLight(0xcfe6ff,0xa08c6e,.55));                     // sky light + warm bounce
+const hemi=new T.HemisphereLight(0xcfe6ff,0xa08c6e,.55); scene.add(hemi);                     // sky light + warm bounce
 const SUNDIR=new T.Vector3(-.55,1,.42).normalize();
 const sun=new T.DirectionalLight(0xffe7c2,.75);                             // warm key light, fixed upper-left
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0005; sun.shadow.normalBias=.03;

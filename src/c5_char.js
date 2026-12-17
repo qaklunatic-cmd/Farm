@@ -4,7 +4,7 @@ const PC={sex:null,name:''};                       // saved as pc:{sex,name}
 const CHAR_H=1.6;                                  // shown 1.6 blocks tall
 const pcName=()=>PC.name||'Momo';
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
-const CHAR_FILE={m:'Island_male_anim',f:'Island_female_anim'};
+const CHAR_FILE={m:'Island_male_anim',f:'Island_female_anim',u:'Island_unknown'};
 const CHARS={}, CHAR_WAIT={}; let CH=null;
 function b64buf(s){ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
 /* model data comes as models/<name>.js (base64), so the game also runs when index.html is opened straight from disk */
@@ -52,7 +52,7 @@ function getChar(sex){ if(CHARS[sex]!==undefined) return Promise.resolve(CHARS[s
   if(CHAR_WAIT[sex]) return CHAR_WAIT[sex];
   if(!T.GLTFLoader){ CHARS[sex]=null; return Promise.resolve(null); }
   return CHAR_WAIT[sex]=charData(sex).then(b=>new Promise((ok,no)=>new T.GLTFLoader().parse(b64buf(b),'',ok,no)))
-    .then(g=>CHARS[sex]=buildChar(g)).catch(e=>{ console.warn('Không dựng được nhân vật',e); return CHARS[sex]=null; }); }
+    .then(g=>CHARS[sex]=sex==='u'?buildUnknown(g):buildChar(g)).catch(e=>{ console.warn('Không dựng được nhân vật',e); return CHARS[sex]=null; }); }
 /* show the chosen character in place of Momo */
 function setChar(sex){ return (sex?getChar(sex):Promise.resolve(null)).then(c=>{
   if(sex!==(crSex||PC.sex) && creating) return c;            // a newer pick won the race
@@ -96,10 +96,10 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
   else { c.idleT=(c.base==='idle'||c.base==='dance')&&P.ground&&started ? (c.idleT||0)+dt : 0;
     playBase(c, c.idleT>DANCE_AFTER && c.clips.dance ? 'dance' : 'idle', c.base==='dance'||c.idleT>DANCE_AFTER?.6:.3, 1); }
   if(c.act || moving || swim) c.idleT=0;
-  c.mixer.update(dt); }
+  c.mixer.update(dt); if(c.updateHands) c.updateHands(dt,typeof toolShow!=='undefined' && !!toolShow); }
 /* emotes, from the button or key T */
 const EMOTES=[['emote_wave','Vẫy tay'],['emote_happy','Vui'],['emote_clap','Vỗ tay'],['emote_surprised','Ngạc nhiên'],['emote_think','Suy nghĩ'],['emote_sad','Buồn'],['emote_angry','Giận'],['emote_tired','Mệt']];
-function emote(name){ if(!CH){ toast('Chọn nhân vật Nam hoặc Nữ để dùng biểu cảm.'); return; } sfx('emote_'+name.replace('emote_','')); P.vx=P.vz=0; playAct(name,{once:true}); }
+function emote(name){ if(!CH){ toast('Chọn nhân vật để dùng biểu cảm.'); return; } sfx('emote_'+name.replace('emote_','')); P.vx=P.vz=0; playAct(name,{once:true}); }
 function openEmotes(){ openPanel('Biểu cảm', b=>{ const g=el('div','emoGrid'); for(const [k,n] of EMOTES){ const bt=el('button','go',n); bt.type='button';
     bt.addEventListener('click',()=>{ closePanel(); emote(k); }); g.append(bt); } b.append(g); b.append(el('p','soft','Phím T mở bảng này. Đi lại sẽ dừng biểu cảm.')); }); }
 

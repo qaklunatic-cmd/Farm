@@ -1,0 +1,94 @@
+/* Unknown has a single continuous body. A rigid body bone drives its pose,
+   while two independent spherical hands follow procedural animation clips. */
+function buildUnknown(g){
+  const root=new T.Group(), rig=new T.Bone();
+  rig.name='UnknownBodyRig'; rig.position.y=.48; root.add(rig);
+  let original=null;
+  g.scene.traverse(o=>{ if(o.isMesh && !original) original=o; });
+  if(!original) throw Error('Unknown không có lưới');
+  const geo=original.geometry.clone(), count=geo.attributes.position.count;
+  const weights=new Float32Array(count*4), joints=new Uint16Array(count*4);
+  for(let i=0;i<count;i++) weights[i*4]=1;
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4));
+  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  const body=new T.SkinnedMesh(geo,original.material);
+  // Avoid self-shadow artifacts on the continuous textured body.
+  body.castShadow=true; body.receiveShadow=false; body.frustumCulled=false;
+  root.add(body); root.updateMatrixWorld(true);
+  body.bind(new T.Skeleton([rig]));
+  const hands=[];
+  const handMat=new T.MeshStandardMaterial({color:0x18181b,roughness:.5});
+  for(const side of [-1,1]){
+    const hand=new T.Group();
+    hand.name=side<0?'UnknownRightHand':'UnknownLeftHand';
+    hand.position.set(side*.39,.06,.13);
+    const ball=new T.Mesh(new T.SphereGeometry(.065,16,12),handMat);
+    ball.castShadow=true; ball.visible=false; hand.add(ball); rig.add(hand); hands.push(hand);
+  }
+  const holder=new T.Group(); hands[0].add(holder);
+  root.scale.setScalar(CHAR_H/1.12);
+  holder.scale.setScalar(1/root.scale.x);
+  const mixer=new T.AnimationMixer(root), clips={};
+  const actions=['idle','walk','run','jump','dance','chop','build','dig','harvest','pickup','plant','water','feed','pet_play',
+    'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired'];
+  for(const name of actions){
+    const duration=name==='run'?.48:name==='walk'?.75:name==='idle'?2.4:name==='jump'?.8:1.15;
+    const times=[], rotations=[], positions=[], right=[], left=[];
+    for(let i=0;i<=16;i++){
+      const u=i/16, phase=u*Math.PI*2, s=Math.sin(phase), pulse=(1-Math.cos(phase))/2;
+      let tilt=0, lean=0, bob=0, r=[-.39,.06,.13], l=[.39,.06,.13];
+      if(name==='walk'||name==='run'){
+        const power=name==='run'?1.5:1;
+        bob=.025*power*Math.abs(s); lean=.07*power; tilt=.055*s;
+        r[2]+=.14*power*s; l[2]-=.14*power*s;
+        r[1]+=.035*s; l[1]-=.035*s;
+      } else if(name==='idle'){
+        bob=.006*s; tilt=.015*s; r[1]+=.015*s; l[1]-=.015*s;
+      } else if(name==='jump'){
+        lean=-.09*pulse; r[1]+=.15*pulse; l[1]+=.15*pulse;
+      } else if(name==='emote_wave'){
+        r[1]+=.34*pulse; r[0]-=.08*pulse+.035*s*pulse;
+      } else if(name==='emote_clap'){
+        r[0]+=.30*pulse; l[0]-=.30*pulse; r[2]+=.19*pulse; l[2]+=.19*pulse;
+      } else if(name==='emote_surprised'||name==='emote_happy'||name==='dance'){
+        bob=.025*pulse; tilt=.10*s; r[1]+=.17*pulse; l[1]+=.17*pulse;
+      } else if(name==='emote_think'){
+        r[1]+=.18*pulse; r[0]+=.14*pulse; r[2]+=.13*pulse;
+      } else if(name==='emote_sad'||name==='emote_tired'){
+        lean=.08*pulse; r[1]-=.06*pulse; l[1]-=.06*pulse;
+      } else if(name==='emote_angry'){
+        tilt=.04*s; r[2]+=.08*pulse; l[2]+=.08*pulse;
+      } else {
+        lean=.12*pulse; r[2]+=.25*pulse; r[1]+=.13*s;
+        l[2]+=.09*pulse;
+      }
+      times.push(u*duration); positions.push(0,.48+bob,0);
+      const q=new T.Quaternion().setFromEuler(new T.Euler(lean,0,tilt));
+      rotations.push(q.x,q.y,q.z,q.w); right.push(...r); left.push(...l);
+    }
+    const tracks=[
+      new T.VectorKeyframeTrack('UnknownBodyRig.position',times,positions),
+      new T.QuaternionKeyframeTrack('UnknownBodyRig.quaternion',times,rotations),
+      new T.VectorKeyframeTrack('UnknownRightHand.position',times,right),
+      new T.VectorKeyframeTrack('UnknownLeftHand.position',times,left)
+    ];
+    const clip=new T.AnimationClip(name,duration,tracks);
+    clips[name]={dur:duration,a:mixer.clipAction(clip),s:mixer.clipAction(new T.AnimationClip(name+'#sw',duration,[]))};
+  }
+  const c={root,mixer,clips,holder,bones:{},base:null,act:null,actEnd:0,sw:null,gs:{walk:.8,run:1.9}};
+  // Hands are only shown for gestures and interactions that use them.
+  const both=new Set(['emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
+  const right=new Set(['emote_wave','emote_think','chop','build','dig','harvest','pickup']);
+  const amounts=[0,0];
+  c.updateHands=(dt,showTool)=>{
+    const action=c.act||c.base;
+    for(let i=0;i<2;i++){
+      const wanted=both.has(action)||(i===0&&(right.has(action)||!!showTool));
+      amounts[i]=Math.max(0,Math.min(1,amounts[i]+(wanted?1:-1)*dt*10));
+      const ball=hands[i].children[0];
+      ball.visible=amounts[i]>.01;
+      ball.scale.setScalar(Math.max(.001,amounts[i]));
+    }
+  };
+  playBase(c,'idle',0); return c;
+}

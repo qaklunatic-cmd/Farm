@@ -125,7 +125,7 @@ function startFish(t){ if(have('bait')<1){ toast(`Hết mồi câu. Mua mồi �
   faceTo(t); showTool('rod'); sfx('cast'); }
 function cancelFish(){ fish=null; bobber.visible=false; line.visible=false; bubEl.hidden=true; toolHide=.45; }
 function reel(){ if(fish.state==='bite') catchFish(); else { toast('Chưa có cá cắn câu. Đợi phao chìm và dấu ! hiện ra rồi mới giật.',3000); sfx('plop'); } cancelFish(); }
-function fishTime(){ const h=new Date().getHours(); return h>=5 && h<11 ? 'dawnfish' : (h>=18 || h<5) ? 'moonfish' : null; }
+function fishTime(){ const h=gameHour(); return h>=5 && h<11 ? 'dawnfish' : (h>=18 || h<5) ? 'moonfish' : null; }
 function catchFish(){ const L=level('fish'), R=tools.rod, tf=fishTime();
   const tbl = island==='desert' ? [['oasisfish',30],['carp',22],['perch',14],['boot',Math.max(1,5-R)],['vase',3]] : [['perch',40],['carp',30],['salmon',(fish.river?24:9)+L*2+R*2],['boot',Math.max(1,7-R*2)],['vase',2]];
   if(R>=2 || L>=3) tbl.push(['goldfish',5+L*2+R*2]); if(R>=3) tbl.push(['starfish',2+L]); if(tf) tbl.push([tf,14+R*2]);
@@ -158,7 +158,7 @@ const SOUND_DIR='sounds/';
 const SOUND_LIST=[
   // [tên file, nhóm, mô tả, tuỳ chọn]  loop:1 = phát lặp; v:3 = có thể có 3 biến thể; pitch:1 = thu ở nốt D4
   ['music_day','Nhạc nền','Đảo Nhà ban ngày (6 giờ tới 18 giờ theo đồng hồ máy)',{loop:1,len:'1–3 phút'}],
-  ['music_night','Nhạc nền','Đảo Nhà ban đêm (18 giờ tới 6 giờ)',{loop:1,len:'1–3 phút'}],
+  ['music_night','Nhạc nền','Đảo Nhà ban đêm trong game (khoảng 18h30 tới 5h30)',{loop:1,len:'1–3 phút'}],
   ['music_desert','Nhạc nền','Đảo Cát Hoàng Hôn',{loop:1,len:'1–3 phút'}],
   ['music_cave','Nhạc nền','Trong Hang Pha Lê, Đền Cổ và Kim Tự Tháp',{loop:1,len:'1–2 phút'}],
   ['music_flight','Nhạc nền','Lúc bay khinh khí cầu giữa hai đảo',{loop:1,len:'30–60 giây'}],
@@ -176,6 +176,9 @@ const SOUND_LIST=[
   ['amb_dune','Âm nền khu vực','Đồi Cát Gió',{loop:1,len:'30–90 giây'}],
   ['amb_pyramid','Âm nền khu vực','Kim Tự Tháp Cát',{loop:1,len:'30–90 giây'}],
   ['amb_sky','Âm nền khu vực','Mép đảo, trên mây và lúc bay',{loop:1,len:'30–60 giây'}],
+  ['wx_rain','Thời tiết','Tiếng mưa rơi (phát lặp khi trời mưa, to hơn khi mưa giông)',{loop:1,len:'30–60 giây'}],
+  ['rain_start','Thời tiết','Lúc trời bắt đầu đổ mưa',{len:'1–3 giây'}],
+  ['thunder','Thời tiết','Sấm khi có mưa giông',{v:3,len:'2–5 giây'}],
   ['mill_loop','Âm nền khu vực','Máy xay đang chạy (nghe khi đứng gần, nhỏ dần khi đi xa)',{loop:1,len:'3–10 giây'}],
   ['ws_loop','Âm nền khu vực','Xưởng chế biến đang làm món (nghe khi đứng gần)',{loop:1,len:'3–10 giây'}],
   ['step_grass','Bước chân','Đi trên cỏ',{v:3,len:'0,1–0,3 giây'}],
@@ -238,7 +241,7 @@ const SOUND_LIST=[
   ['ui_open','Mua bán và giao diện','Mở bảng (túi đồ, cửa hàng, cài đặt…)',{len:'0,1–0,3 giây'}],
   ['ui_close','Mua bán và giao diện','Đóng bảng',{len:'0,1–0,3 giây'}],
   ['ui_click','Mua bán và giao diện','Bấm nút trong bảng',{len:'0,05–0,15 giây'}],
-  ['char_select','Mua bán và giao diện','Chọn nhân vật Nam hoặc Nữ ở màn tạo nhân vật',{len:'0,3–0,6 giây'}],
+  ['char_select','Mua bán và giao diện','Chọn nhân vật ở màn tạo nhân vật',{len:'0,3–0,6 giây'}],
   ['balloon_fire','Khinh khí cầu','Đốt lửa, khinh khí cầu cất cánh',{len:'1–2 giây'}],
   ['balloon_land','Khinh khí cầu','Khinh khí cầu hạ cánh',{len:'1–2 giây'}],
   ['wind_gust','Gió hát','Cơn gió quét qua ruộng (game tự lia trái phải)',{len:'3–6 giây'}],
@@ -261,7 +264,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants
@@ -310,7 +313,7 @@ function loopVol(k,target,dt,bus){ let L=LOOPS[k];
 const REG_AMB=[null,'farm','forest','jungle','snow','lake','cave','temple','oasis','canyon','dune','pyramid'];
 let sndAmbOn=false;
 function soundTick(dt){ if(!ac || !started) return;
-  const night=(()=>{ const h=new Date().getHours(); return h>=18||h<6; })(), r=curRegion;
+  const night=isNight(), r=curRegion;
   /* music: the most specific track you have, then "music", then the built-in pad */
   let want=flight?'music_flight':island==='desert'?'music_desert':(r===6||r===7||r===11)?'music_cave':night?'music_night':'music_day';
   want=[want,'music_day','music'].find(hasSnd)||null;
@@ -324,7 +327,13 @@ function soundTick(dt){ if(!ac || !started) return;
   /* machines hum while a batch is running, louder when you stand close */
   for(const [k,mk] of [['mill_loop','mill'],['ws_loop','ws']]){ let v=0;
     if(island==='home' && bld[mk] && bld[mk].st===1 && proc[mk].some(j=>!jobDone(j))){ const c=bgeoOf(mk).cnt[0]; v=Math.max(0,1-Math.hypot(c[0]+.5-P.x,c[2]+.5-P.z)/14)*.8; }
-    loopVol(k,v,dt); } }
+    loopVol(k,v,dt); }
+  /* rain on top of everything: your file, or a soft built-in hiss */
+  const rv=flight?0:wAmt.rain*(under>.5?.25:1);
+  if(hasSnd('wx_rain')) loopVol('wx_rain',rv*.8,dt); else rainHiss(rv); }
+let rainG=null;
+function rainHiss(v){ if(!rainG){ if(v<=0) return; const s=ac.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const lp=filt('lowpass',2200), hp=filt('highpass',400); rainG=ac.createGain(); rainG.gain.value=0; s.connect(hp); hp.connect(lp); lp.connect(rainG); rainG.connect(master); s.start(); }
+  rainG.gain.setTargetAtTime(v*.11,ac.currentTime,.8); }
 function setMusic(v){ opt.music=v; if(!ac) return; const t=ac.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setTargetAtTime(v?1:0,t,.6); }
 function setMuted(v){ opt.muted=v; $('#bSnd').setAttribute('aria-pressed',String(!v)); if(master){ const t=ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(v?0:.9,t,.08); } dirtySave=true; }
 function out(node,wet){ let n=node; if(PAN){ const p=ac.createStereoPanner(); p.pan.value=PAN; node.connect(p); n=p; } n.connect(vbus); if(wet){ const s=ac.createGain(); s.gain.value=wet; n.connect(s); s.connect(rev); } }
@@ -360,7 +369,7 @@ function tone(f,t,d,type,v,dest,wet){ const o=ac.createOscillator(), g=ac.create
 function chimes(){ if(!ac || !opt.music || opt.muted || document.hidden || wind.on || curRegion!==1) return; const t=ac.currentTime; if(t<chimeAt) return;
   const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const f=PENTA[3+Math.floor(Math.random()*7)]; if(hasSnd('chime')) setTimeout(()=>playSnd('chime',.35,f/293.66,(Math.random()-.5)*.8,.6,musicG),50+i*240); else tone(f,t+.05+i*.24,1.6,'sine',.04,musicG,.6); } chimeAt=t+2+Math.random()*3; }
 const STONY=new Set([STN,RCK,DRK,MOS,BRK,CPR,IRN,CRY,CRK,SNW]);
-const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','oink','jump','land','step']);
+const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','oink','thunder','jump','land','step']);
 const STEP_OF=t=>P.water?'step_water':t===GRS?'step_grass':t===SAN?'step_sand':t===SNW?'step_snow':(t===PLK||t===BPK)?'step_wood':(t===PTH||t===DRT||t===FRM||t===FLD)?'step_dirt':'step_stone';
 function sfx(k,arg){ if(!ac || opt.muted) return;
   if(k==='step'){ const sk=STEP_OF(arg); if(hasSnd(sk)){ playSnd(sk,.45); return; } }
@@ -390,6 +399,7 @@ function sfx(k,arg){ if(!ac || opt.muted) return;
     case 'quack':[0,.17].forEach(d=>{ const o=tone(430,t+d,.13,'sawtooth',.045,null,.2); o.frequency.exponentialRampToValueAtTime(250,t+d+.11); }); break;
     case 'baa':{ const o=tone(330,t,.55,'sawtooth',.045,null,.3); o.frequency.linearRampToValueAtTime(290,t+.5); tone(335,t,.55,'sine',.03,null,.3); break; }
     case 'oink':[0,.16].forEach(d=>{ const o=tone(260,t+d,.12,'sawtooth',.05,null,.15); o.frequency.exponentialRampToValueAtTime(180,t+d+.1); nz(t+d,.1,'bandpass',500,2,.06,.1); }); break;
+    case 'thunder':{ const b=nz(t,2.6,'lowpass',260,0,.5,.4); b.frequency.exponentialRampToValueAtTime(70,t+2.4); nz(t,.25,'bandpass',900,.7,.25,.3); break; }
     case 'moo':{ const o=tone(135,t,.9,'sawtooth',.06,null,.35); o.frequency.exponentialRampToValueAtTime(100,t+.8); tone(270,t,.8,'sine',.025,null,.35); break; }
     case 'jump':{ const o=tone(330,t,.12,'sine',.06); o.frequency.exponentialRampToValueAtTime(560,t+.1); break; }
     case 'land':{ const o=tone(130,t,.14,'sine',.18); o.frequency.exponentialRampToValueAtTime(60,t+.12); break; }

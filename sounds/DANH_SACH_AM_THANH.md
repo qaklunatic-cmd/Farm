@@ -1,6 +1,6 @@
 # Danh sách âm thanh của Little Island
 
-Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (102 âm thanh).
+Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (105 âm thanh).
 
 ## Cách cắm file
 
@@ -33,7 +33,7 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | Tên file | Dùng khi | Độ dài gợi ý | Ghi chú | Khi chưa có file |
 |---|---|---|---|---|
 | `music_day.mp3` | Đảo Nhà ban ngày (6 giờ tới 18 giờ theo đồng hồ máy) | 1–3 phút | Phát lặp | Im lặng |
-| `music_night.mp3` | Đảo Nhà ban đêm (18 giờ tới 6 giờ) | 1–3 phút | Phát lặp | Im lặng |
+| `music_night.mp3` | Đảo Nhà ban đêm trong game (khoảng 18h30 tới 5h30) | 1–3 phút | Phát lặp | Im lặng |
 | `music_desert.mp3` | Đảo Cát Hoàng Hôn | 1–3 phút | Phát lặp | Im lặng |
 | `music_cave.mp3` | Trong Hang Pha Lê, Đền Cổ và Kim Tự Tháp | 1–2 phút | Phát lặp | Im lặng |
 | `music_flight.mp3` | Lúc bay khinh khí cầu giữa hai đảo | 30–60 giây | Phát lặp | Im lặng |
@@ -100,6 +100,14 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `grass_sow.mp3` | Gieo cỏ lên đất trống | 0,3–0,6 giây |  | Mượn âm tạm của `soil` |
 | `island_grow.mp3` | Đảo mọc thêm một ô đất ở mép | 0,8–1,5 giây |  | Mượn âm tạm của `place` |
 | `fall_void.mp3` | Rơi khỏi đảo, mây đỡ về chỗ xuất phát | 1–2 giây |  | Mượn âm tạm của `land` |
+
+## Thời tiết
+
+| Tên file | Dùng khi | Độ dài gợi ý | Ghi chú | Khi chưa có file |
+|---|---|---|---|---|
+| `wx_rain.mp3` | Tiếng mưa rơi, phát lặp khi trời mưa (to hơn khi mưa giông) | 30–60 giây | Phát lặp | Tiếng mưa tổng hợp sẵn |
+| `rain_start.mp3` | Lúc trời bắt đầu đổ mưa | 1–3 giây |  | Mượn âm tạm của `water` |
+| `thunder.mp3` | Sấm khi có mưa giông | 2–5 giây | 3 biến thể | Âm tổng hợp sẵn |
 
 ## Câu cá
 

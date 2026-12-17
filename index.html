@@ -96,6 +96,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 </style>
 <header id="top">
   <div class="card brand"><h2>Little Island</h2><p id="who">Khám phá đảo lớn</p></div>
+  <div class="card stats" id="clockC" title="Giờ trong game và thời tiết"><span id="wxI" aria-hidden="true">☀️</span><b id="clockT">06:00</b><small id="wxT">Ngày 1 · Nắng</small></div>
   <div class="card stats" title="Leaf Coin"><svg viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-15 0 10-6 15-15 15z" fill="#a8d871" stroke="#4f8a32" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l8-8" stroke="#4f8a32" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><small>lá</small></div>
 </header>
 <nav id="side" aria-label="Bản đồ và bảng">
@@ -227,7 +228,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="creator" class="card" role="dialog" aria-labelledby="crT" hidden>
   <h2 id="crT">Tạo nhân vật</h2>
   <p>Chọn bạn nhỏ sẽ sống trên đảo và đặt cho bạn ấy một cái tên. Kéo màn hình để xem quanh nhân vật.</p>
-  <div class="sexes" role="group" aria-label="Giới tính">
+  <div class="sexes" role="group" aria-label="Chọn nhân vật">
     <button type="button" data-sex="f" aria-pressed="false">Nữ<small>Cô bé nông dân</small></button>
     <button type="button" data-sex="m" aria-pressed="false">Nam<small>Cậu bé nông dân</small></button>
   </div>
@@ -241,8 +242,8 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="veil" hidden></div>
 <div id="panel" class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden><header><h2 id="pTitle"></h2><button class="x" id="pClose" type="button" aria-label="Đóng">×</button></header><div id="pBody"></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -695,7 +696,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();
 scene.fog=new T.Fog(0xd6edf6,52,130);
 const cam=new T.PerspectiveCamera(52,1,.1,600);
-scene.add(new T.HemisphereLight(0xcfe6ff,0xa08c6e,.55));                     // sky light + warm bounce
+const hemi=new T.HemisphereLight(0xcfe6ff,0xa08c6e,.55); scene.add(hemi);                     // sky light + warm bounce
 const SUNDIR=new T.Vector3(-.55,1,.42).normalize();
 const sun=new T.DirectionalLight(0xffe7c2,.75);                             // warm key light, fixed upper-left
 sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0005; sun.shadow.normalBias=.03;
@@ -1042,13 +1043,107 @@ function digAct(t,first){ const inf=digInfo(t); if(!inf) return; if(inf.bad){ if
   if(hitCount('d'+I(t.x,t.y,t.z))<Math.max(1,g.h-(tools.pick>=2?1:0))) return; hitS.key=null;
   setB(t.x,t.y,t.z,AIR); digLog.set(I(t.x,t.y,t.z),id); sfx('break');
   if(g.it){ give(g.it,1); float(`+1 ${ITEM[g.it].n}`,V1.set(t.x+.5,t.y+1,t.z+.5)); } }
+/* Unknown has a single continuous body. A rigid body bone drives its pose,
+   while two independent spherical hands follow procedural animation clips. */
+function buildUnknown(g){
+  const root=new T.Group(), rig=new T.Bone();
+  rig.name='UnknownBodyRig'; rig.position.y=.48; root.add(rig);
+  let original=null;
+  g.scene.traverse(o=>{ if(o.isMesh && !original) original=o; });
+  if(!original) throw Error('Unknown không có lưới');
+  const geo=original.geometry.clone(), count=geo.attributes.position.count;
+  const weights=new Float32Array(count*4), joints=new Uint16Array(count*4);
+  for(let i=0;i<count;i++) weights[i*4]=1;
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(joints,4));
+  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  const body=new T.SkinnedMesh(geo,original.material);
+  // Avoid self-shadow artifacts on the continuous textured body.
+  body.castShadow=true; body.receiveShadow=false; body.frustumCulled=false;
+  root.add(body); root.updateMatrixWorld(true);
+  body.bind(new T.Skeleton([rig]));
+  const hands=[];
+  const handMat=new T.MeshStandardMaterial({color:0x18181b,roughness:.5});
+  for(const side of [-1,1]){
+    const hand=new T.Group();
+    hand.name=side<0?'UnknownRightHand':'UnknownLeftHand';
+    hand.position.set(side*.39,.06,.13);
+    const ball=new T.Mesh(new T.SphereGeometry(.065,16,12),handMat);
+    ball.castShadow=true; ball.visible=false; hand.add(ball); rig.add(hand); hands.push(hand);
+  }
+  const holder=new T.Group(); hands[0].add(holder);
+  root.scale.setScalar(CHAR_H/1.12);
+  holder.scale.setScalar(1/root.scale.x);
+  const mixer=new T.AnimationMixer(root), clips={};
+  const actions=['idle','walk','run','jump','dance','chop','build','dig','harvest','pickup','plant','water','feed','pet_play',
+    'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired'];
+  for(const name of actions){
+    const duration=name==='run'?.48:name==='walk'?.75:name==='idle'?2.4:name==='jump'?.8:1.15;
+    const times=[], rotations=[], positions=[], right=[], left=[];
+    for(let i=0;i<=16;i++){
+      const u=i/16, phase=u*Math.PI*2, s=Math.sin(phase), pulse=(1-Math.cos(phase))/2;
+      let tilt=0, lean=0, bob=0, r=[-.39,.06,.13], l=[.39,.06,.13];
+      if(name==='walk'||name==='run'){
+        const power=name==='run'?1.5:1;
+        bob=.025*power*Math.abs(s); lean=.07*power; tilt=.055*s;
+        r[2]+=.14*power*s; l[2]-=.14*power*s;
+        r[1]+=.035*s; l[1]-=.035*s;
+      } else if(name==='idle'){
+        bob=.006*s; tilt=.015*s; r[1]+=.015*s; l[1]-=.015*s;
+      } else if(name==='jump'){
+        lean=-.09*pulse; r[1]+=.15*pulse; l[1]+=.15*pulse;
+      } else if(name==='emote_wave'){
+        r[1]+=.34*pulse; r[0]-=.08*pulse+.035*s*pulse;
+      } else if(name==='emote_clap'){
+        r[0]+=.30*pulse; l[0]-=.30*pulse; r[2]+=.19*pulse; l[2]+=.19*pulse;
+      } else if(name==='emote_surprised'||name==='emote_happy'||name==='dance'){
+        bob=.025*pulse; tilt=.10*s; r[1]+=.17*pulse; l[1]+=.17*pulse;
+      } else if(name==='emote_think'){
+        r[1]+=.18*pulse; r[0]+=.14*pulse; r[2]+=.13*pulse;
+      } else if(name==='emote_sad'||name==='emote_tired'){
+        lean=.08*pulse; r[1]-=.06*pulse; l[1]-=.06*pulse;
+      } else if(name==='emote_angry'){
+        tilt=.04*s; r[2]+=.08*pulse; l[2]+=.08*pulse;
+      } else {
+        lean=.12*pulse; r[2]+=.25*pulse; r[1]+=.13*s;
+        l[2]+=.09*pulse;
+      }
+      times.push(u*duration); positions.push(0,.48+bob,0);
+      const q=new T.Quaternion().setFromEuler(new T.Euler(lean,0,tilt));
+      rotations.push(q.x,q.y,q.z,q.w); right.push(...r); left.push(...l);
+    }
+    const tracks=[
+      new T.VectorKeyframeTrack('UnknownBodyRig.position',times,positions),
+      new T.QuaternionKeyframeTrack('UnknownBodyRig.quaternion',times,rotations),
+      new T.VectorKeyframeTrack('UnknownRightHand.position',times,right),
+      new T.VectorKeyframeTrack('UnknownLeftHand.position',times,left)
+    ];
+    const clip=new T.AnimationClip(name,duration,tracks);
+    clips[name]={dur:duration,a:mixer.clipAction(clip),s:mixer.clipAction(new T.AnimationClip(name+'#sw',duration,[]))};
+  }
+  const c={root,mixer,clips,holder,bones:{},base:null,act:null,actEnd:0,sw:null,gs:{walk:.8,run:1.9}};
+  // Hands are only shown for gestures and interactions that use them.
+  const both=new Set(['emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
+  const right=new Set(['emote_wave','emote_think','chop','build','dig','harvest','pickup']);
+  const amounts=[0,0];
+  c.updateHands=(dt,showTool)=>{
+    const action=c.act||c.base;
+    for(let i=0;i<2;i++){
+      const wanted=both.has(action)||(i===0&&(right.has(action)||!!showTool));
+      amounts[i]=Math.max(0,Math.min(1,amounts[i]+(wanted?1:-1)*dt*10));
+      const ball=hands[i].children[0];
+      ball.visible=amounts[i]>.01;
+      ball.scale.setScalar(Math.max(.001,amounts[i]));
+    }
+  };
+  playBase(c,'idle',0); return c;
+}
 
 /* ================= player character: the chosen boy or girl (animated GLB from Animation Lab), Momo the rabbit as fallback ================= */
 const PC={sex:null,name:''};                       // saved as pc:{sex,name}
 const CHAR_H=1.6;                                  // shown 1.6 blocks tall
 const pcName=()=>PC.name||'Momo';
 const cleanName=s=>String(s||'').replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
-const CHAR_FILE={m:'Island_male_anim',f:'Island_female_anim'};
+const CHAR_FILE={m:'Island_male_anim',f:'Island_female_anim',u:'Island_unknown'};
 const CHARS={}, CHAR_WAIT={}; let CH=null;
 function b64buf(s){ const bin=atob(s), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
 /* model data comes as models/<name>.js (base64), so the game also runs when index.html is opened straight from disk */
@@ -1096,7 +1191,7 @@ function getChar(sex){ if(CHARS[sex]!==undefined) return Promise.resolve(CHARS[s
   if(CHAR_WAIT[sex]) return CHAR_WAIT[sex];
   if(!T.GLTFLoader){ CHARS[sex]=null; return Promise.resolve(null); }
   return CHAR_WAIT[sex]=charData(sex).then(b=>new Promise((ok,no)=>new T.GLTFLoader().parse(b64buf(b),'',ok,no)))
-    .then(g=>CHARS[sex]=buildChar(g)).catch(e=>{ console.warn('Không dựng được nhân vật',e); return CHARS[sex]=null; }); }
+    .then(g=>CHARS[sex]=sex==='u'?buildUnknown(g):buildChar(g)).catch(e=>{ console.warn('Không dựng được nhân vật',e); return CHARS[sex]=null; }); }
 /* show the chosen character in place of Momo */
 function setChar(sex){ return (sex?getChar(sex):Promise.resolve(null)).then(c=>{
   if(sex!==(crSex||PC.sex) && creating) return c;            // a newer pick won the race
@@ -1140,10 +1235,10 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
   else { c.idleT=(c.base==='idle'||c.base==='dance')&&P.ground&&started ? (c.idleT||0)+dt : 0;
     playBase(c, c.idleT>DANCE_AFTER && c.clips.dance ? 'dance' : 'idle', c.base==='dance'||c.idleT>DANCE_AFTER?.6:.3, 1); }
   if(c.act || moving || swim) c.idleT=0;
-  c.mixer.update(dt); }
+  c.mixer.update(dt); if(c.updateHands) c.updateHands(dt,typeof toolShow!=='undefined' && !!toolShow); }
 /* emotes, from the button or key T */
 const EMOTES=[['emote_wave','Vẫy tay'],['emote_happy','Vui'],['emote_clap','Vỗ tay'],['emote_surprised','Ngạc nhiên'],['emote_think','Suy nghĩ'],['emote_sad','Buồn'],['emote_angry','Giận'],['emote_tired','Mệt']];
-function emote(name){ if(!CH){ toast('Chọn nhân vật Nam hoặc Nữ để dùng biểu cảm.'); return; } sfx('emote_'+name.replace('emote_','')); P.vx=P.vz=0; playAct(name,{once:true}); }
+function emote(name){ if(!CH){ toast('Chọn nhân vật để dùng biểu cảm.'); return; } sfx('emote_'+name.replace('emote_','')); P.vx=P.vz=0; playAct(name,{once:true}); }
 function openEmotes(){ openPanel('Biểu cảm', b=>{ const g=el('div','emoGrid'); for(const [k,n] of EMOTES){ const bt=el('button','go',n); bt.type='button';
     bt.addEventListener('click',()=>{ closePanel(); emote(k); }); g.append(bt); } b.append(g); b.append(el('p','soft','Phím T mở bảng này. Đi lại sẽ dừng biểu cảm.')); }); }
 
@@ -1299,7 +1394,7 @@ function startFish(t){ if(have('bait')<1){ toast(`Hết mồi câu. Mua mồi �
   faceTo(t); showTool('rod'); sfx('cast'); }
 function cancelFish(){ fish=null; bobber.visible=false; line.visible=false; bubEl.hidden=true; toolHide=.45; }
 function reel(){ if(fish.state==='bite') catchFish(); else { toast('Chưa có cá cắn câu. Đợi phao chìm và dấu ! hiện ra rồi mới giật.',3000); sfx('plop'); } cancelFish(); }
-function fishTime(){ const h=new Date().getHours(); return h>=5 && h<11 ? 'dawnfish' : (h>=18 || h<5) ? 'moonfish' : null; }
+function fishTime(){ const h=gameHour(); return h>=5 && h<11 ? 'dawnfish' : (h>=18 || h<5) ? 'moonfish' : null; }
 function catchFish(){ const L=level('fish'), R=tools.rod, tf=fishTime();
   const tbl = island==='desert' ? [['oasisfish',30],['carp',22],['perch',14],['boot',Math.max(1,5-R)],['vase',3]] : [['perch',40],['carp',30],['salmon',(fish.river?24:9)+L*2+R*2],['boot',Math.max(1,7-R*2)],['vase',2]];
   if(R>=2 || L>=3) tbl.push(['goldfish',5+L*2+R*2]); if(R>=3) tbl.push(['starfish',2+L]); if(tf) tbl.push([tf,14+R*2]);
@@ -1332,7 +1427,7 @@ const SOUND_DIR='sounds/';
 const SOUND_LIST=[
   // [tên file, nhóm, mô tả, tuỳ chọn]  loop:1 = phát lặp; v:3 = có thể có 3 biến thể; pitch:1 = thu ở nốt D4
   ['music_day','Nhạc nền','Đảo Nhà ban ngày (6 giờ tới 18 giờ theo đồng hồ máy)',{loop:1,len:'1–3 phút'}],
-  ['music_night','Nhạc nền','Đảo Nhà ban đêm (18 giờ tới 6 giờ)',{loop:1,len:'1–3 phút'}],
+  ['music_night','Nhạc nền','Đảo Nhà ban đêm trong game (khoảng 18h30 tới 5h30)',{loop:1,len:'1–3 phút'}],
   ['music_desert','Nhạc nền','Đảo Cát Hoàng Hôn',{loop:1,len:'1–3 phút'}],
   ['music_cave','Nhạc nền','Trong Hang Pha Lê, Đền Cổ và Kim Tự Tháp',{loop:1,len:'1–2 phút'}],
   ['music_flight','Nhạc nền','Lúc bay khinh khí cầu giữa hai đảo',{loop:1,len:'30–60 giây'}],
@@ -1350,6 +1445,9 @@ const SOUND_LIST=[
   ['amb_dune','Âm nền khu vực','Đồi Cát Gió',{loop:1,len:'30–90 giây'}],
   ['amb_pyramid','Âm nền khu vực','Kim Tự Tháp Cát',{loop:1,len:'30–90 giây'}],
   ['amb_sky','Âm nền khu vực','Mép đảo, trên mây và lúc bay',{loop:1,len:'30–60 giây'}],
+  ['wx_rain','Thời tiết','Tiếng mưa rơi (phát lặp khi trời mưa, to hơn khi mưa giông)',{loop:1,len:'30–60 giây'}],
+  ['rain_start','Thời tiết','Lúc trời bắt đầu đổ mưa',{len:'1–3 giây'}],
+  ['thunder','Thời tiết','Sấm khi có mưa giông',{v:3,len:'2–5 giây'}],
   ['mill_loop','Âm nền khu vực','Máy xay đang chạy (nghe khi đứng gần, nhỏ dần khi đi xa)',{loop:1,len:'3–10 giây'}],
   ['ws_loop','Âm nền khu vực','Xưởng chế biến đang làm món (nghe khi đứng gần)',{loop:1,len:'3–10 giây'}],
   ['step_grass','Bước chân','Đi trên cỏ',{v:3,len:'0,1–0,3 giây'}],
@@ -1412,7 +1510,7 @@ const SOUND_LIST=[
   ['ui_open','Mua bán và giao diện','Mở bảng (túi đồ, cửa hàng, cài đặt…)',{len:'0,1–0,3 giây'}],
   ['ui_close','Mua bán và giao diện','Đóng bảng',{len:'0,1–0,3 giây'}],
   ['ui_click','Mua bán và giao diện','Bấm nút trong bảng',{len:'0,05–0,15 giây'}],
-  ['char_select','Mua bán và giao diện','Chọn nhân vật Nam hoặc Nữ ở màn tạo nhân vật',{len:'0,3–0,6 giây'}],
+  ['char_select','Mua bán và giao diện','Chọn nhân vật ở màn tạo nhân vật',{len:'0,3–0,6 giây'}],
   ['balloon_fire','Khinh khí cầu','Đốt lửa, khinh khí cầu cất cánh',{len:'1–2 giây'}],
   ['balloon_land','Khinh khí cầu','Khinh khí cầu hạ cánh',{len:'1–2 giây'}],
   ['wind_gust','Gió hát','Cơn gió quét qua ruộng (game tự lia trái phải)',{len:'3–6 giây'}],
@@ -1435,7 +1533,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants
@@ -1484,7 +1582,7 @@ function loopVol(k,target,dt,bus){ let L=LOOPS[k];
 const REG_AMB=[null,'farm','forest','jungle','snow','lake','cave','temple','oasis','canyon','dune','pyramid'];
 let sndAmbOn=false;
 function soundTick(dt){ if(!ac || !started) return;
-  const night=(()=>{ const h=new Date().getHours(); return h>=18||h<6; })(), r=curRegion;
+  const night=isNight(), r=curRegion;
   /* music: the most specific track you have, then "music", then the built-in pad */
   let want=flight?'music_flight':island==='desert'?'music_desert':(r===6||r===7||r===11)?'music_cave':night?'music_night':'music_day';
   want=[want,'music_day','music'].find(hasSnd)||null;
@@ -1498,7 +1596,13 @@ function soundTick(dt){ if(!ac || !started) return;
   /* machines hum while a batch is running, louder when you stand close */
   for(const [k,mk] of [['mill_loop','mill'],['ws_loop','ws']]){ let v=0;
     if(island==='home' && bld[mk] && bld[mk].st===1 && proc[mk].some(j=>!jobDone(j))){ const c=bgeoOf(mk).cnt[0]; v=Math.max(0,1-Math.hypot(c[0]+.5-P.x,c[2]+.5-P.z)/14)*.8; }
-    loopVol(k,v,dt); } }
+    loopVol(k,v,dt); }
+  /* rain on top of everything: your file, or a soft built-in hiss */
+  const rv=flight?0:wAmt.rain*(under>.5?.25:1);
+  if(hasSnd('wx_rain')) loopVol('wx_rain',rv*.8,dt); else rainHiss(rv); }
+let rainG=null;
+function rainHiss(v){ if(!rainG){ if(v<=0) return; const s=ac.createBufferSource(); s.buffer=noiseBuf; s.loop=true; const lp=filt('lowpass',2200), hp=filt('highpass',400); rainG=ac.createGain(); rainG.gain.value=0; s.connect(hp); hp.connect(lp); lp.connect(rainG); rainG.connect(master); s.start(); }
+  rainG.gain.setTargetAtTime(v*.11,ac.currentTime,.8); }
 function setMusic(v){ opt.music=v; if(!ac) return; const t=ac.currentTime; musicG.gain.cancelScheduledValues(t); musicG.gain.setTargetAtTime(v?1:0,t,.6); }
 function setMuted(v){ opt.muted=v; $('#bSnd').setAttribute('aria-pressed',String(!v)); if(master){ const t=ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(v?0:.9,t,.08); } dirtySave=true; }
 function out(node,wet){ let n=node; if(PAN){ const p=ac.createStereoPanner(); p.pan.value=PAN; node.connect(p); n=p; } n.connect(vbus); if(wet){ const s=ac.createGain(); s.gain.value=wet; n.connect(s); s.connect(rev); } }
@@ -1534,7 +1638,7 @@ function tone(f,t,d,type,v,dest,wet){ const o=ac.createOscillator(), g=ac.create
 function chimes(){ if(!ac || !opt.music || opt.muted || document.hidden || wind.on || curRegion!==1) return; const t=ac.currentTime; if(t<chimeAt) return;
   const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++){ const f=PENTA[3+Math.floor(Math.random()*7)]; if(hasSnd('chime')) setTimeout(()=>playSnd('chime',.35,f/293.66,(Math.random()-.5)*.8,.6,musicG),50+i*240); else tone(f,t+.05+i*.24,1.6,'sine',.04,musicG,.6); } chimeAt=t+2+Math.random()*3; }
 const STONY=new Set([STN,RCK,DRK,MOS,BRK,CPR,IRN,CRY,CRK,SNW]);
-const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','oink','jump','land','step']);
+const SYN=new Set(['place','break','err','soil','harvest','coin','chop','fell','mine','crystal','dig','chest','levelup','cast','plop','bite','catch','water','feed','cluck','quack','baa','moo','oink','thunder','jump','land','step']);
 const STEP_OF=t=>P.water?'step_water':t===GRS?'step_grass':t===SAN?'step_sand':t===SNW?'step_snow':(t===PLK||t===BPK)?'step_wood':(t===PTH||t===DRT||t===FRM||t===FLD)?'step_dirt':'step_stone';
 function sfx(k,arg){ if(!ac || opt.muted) return;
   if(k==='step'){ const sk=STEP_OF(arg); if(hasSnd(sk)){ playSnd(sk,.45); return; } }
@@ -1564,6 +1668,7 @@ function sfx(k,arg){ if(!ac || opt.muted) return;
     case 'quack':[0,.17].forEach(d=>{ const o=tone(430,t+d,.13,'sawtooth',.045,null,.2); o.frequency.exponentialRampToValueAtTime(250,t+d+.11); }); break;
     case 'baa':{ const o=tone(330,t,.55,'sawtooth',.045,null,.3); o.frequency.linearRampToValueAtTime(290,t+.5); tone(335,t,.55,'sine',.03,null,.3); break; }
     case 'oink':[0,.16].forEach(d=>{ const o=tone(260,t+d,.12,'sawtooth',.05,null,.15); o.frequency.exponentialRampToValueAtTime(180,t+d+.1); nz(t+d,.1,'bandpass',500,2,.06,.1); }); break;
+    case 'thunder':{ const b=nz(t,2.6,'lowpass',260,0,.5,.4); b.frequency.exponentialRampToValueAtTime(70,t+2.4); nz(t,.25,'bandpass',900,.7,.25,.3); break; }
     case 'moo':{ const o=tone(135,t,.9,'sawtooth',.06,null,.35); o.frequency.exponentialRampToValueAtTime(100,t+.8); tone(270,t,.8,'sine',.025,null,.35); break; }
     case 'jump':{ const o=tone(330,t,.12,'sine',.06); o.frequency.exponentialRampToValueAtTime(560,t+.1); break; }
     case 'land':{ const o=tone(130,t,.14,'sine',.18); o.frequency.exponentialRampToValueAtTime(60,t+.12); break; }
@@ -2145,6 +2250,94 @@ function gateAct(t,first){ if(!first) return; const {x,y,z}=t, id=get(x,y,z);
   if(id===GTO){ if(Math.abs(P.x-(x+.5))<.85 && Math.abs(P.z-(z+.5))<.85 && P.y<y+1.5 && P.y>y-1.5){ toast('Bước ra khỏi cổng rồi hãy đóng nhé.',2200); return; } setB(x,y,z,GAT); sfx('gate_close'); }
   else { setB(x,y,z,GTO); sfx('gate_open'); }
   swing('pickup'); }
+/* ================= day, night and weather =================
+   One game day: daytime 06:00–18:00 lasts 30 real minutes, the night 18:00–06:00 lasts 10 real minutes.
+   The clock keeps running while the game is closed, like the crops. Weather changes every few minutes. */
+const DAY_LEN=30*60, NIGHT_LEN=10*60, CYCLE=DAY_LEN+NIGHT_LEN;
+let skyEpoch=Date.now()/1000-60;                                  // a new game starts just after 06:00
+const cyc=()=>(((Date.now()/1000-skyEpoch)%CYCLE)+CYCLE)%CYCLE;
+function gameHour(){ const s=cyc(); return s<DAY_LEN ? 6+12*s/DAY_LEN : (18+12*(s-DAY_LEN)/NIGHT_LEN)%24; }
+const dayNum=()=>Math.floor((Date.now()/1000-skyEpoch)/CYCLE)+1;
+const isNight=()=>{ const h=gameHour(); return h>=18.5 || h<5.5; };
+/* 1 in full day, 0 at night, smooth through dawn (5–7h) and dusk (17–19h) */
+function dayF(){ const h=gameHour(); return h>=7&&h<17?1:h>=19||h<5?0:h<7?sstep(5,7,h):1-sstep(17,19,h); }
+function hhmm(){ const h=gameHour(), m=Math.floor((h%1)*60); return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor(m/10)*10).padStart(2,'0'); }
+
+const WEATHER={clear:{n:'Nắng',nn:'Trời quang',w:6,ico:'☀️',nico:'🌙'},cloudy:{n:'Nhiều mây',w:3,ico:'⛅',nico:'☁️'},rain:{n:'Mưa',w:2,ico:'🌧️',nico:'🌧️'},storm:{n:'Mưa giông',w:.7,ico:'⛈️',nico:'⛈️'},fog:{n:'Sương mù',w:1,ico:'🌫️',nico:'🌫️'}};
+let wx={k:'clear',until:Date.now()+6*60e3};                          // current weather and when it changes
+const wAmt={cloud:0,rain:0,fog:0};                                   // smoothed amounts actually shown
+function pickWeather(){ const desert=island==='desert', h=gameHour(); let list=Object.keys(WEATHER).filter(k=>!(desert && (k==='rain'||k==='storm'||k==='fog')) && !(k==='fog' && h>10 && h<17));
+  let tot=list.reduce((a,k)=>a+WEATHER[k].w,0), r=Math.random()*tot; for(const k of list){ r-=WEATHER[k].w; if(r<=0) return k; } return 'clear'; }
+function setWeather(k,quiet){ if(k===wx.k){ wx.until=Date.now()+(4+Math.random()*5)*60e3; return; } const was=wx.k; wx={k,until:Date.now()+(k==='storm'?2.5+Math.random()*2:4+Math.random()*5)*60e3}; dirtySave=true;
+  if(quiet || !started) return;
+  if(k==='rain'||k==='storm'){ sfx('rain_start'); toast(k==='storm'?'Trời nổi giông! Mưa sẽ tưới giúp ruộng, nhưng coi chừng sấm sét.':'Trời đổ mưa. Ruộng trên Đảo Nhà được tưới tự động.',3600); }
+  else if(was==='rain'||was==='storm') toast(k==='clear'?'Mưa tạnh, nắng lên rồi. Nhìn lên trời xem có cầu vồng không!':'Mưa đã tạnh.',3200);
+  else if(k==='fog') toast('Sương mù kéo tới, nhìn không xa được.',2800); }
+const wetNow=()=>wx.k==='rain'||wx.k==='storm';
+
+/* ---------- night sky and weather overlays (CSS layers under the 3D view) ---------- */
+const skyN=document.createElement('div'), skyW=document.createElement('div'), flashEl=document.createElement('div');
+skyN.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 27% 8%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 44% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 61% 12%,#fff 50%,transparent),radial-gradient(2px 2px at 78% 6%,#fff 50%,transparent),radial-gradient(1px 1px at 88% 24%,#fff 50%,transparent),radial-gradient(1px 1px at 35% 30%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 70% 32%,#fff 50%,transparent),radial-gradient(40px 40px at 82% 14%,#fdf6d8 45%,rgba(253,246,216,.25) 55%,transparent 75%),linear-gradient(#0d1633 0%,#1c2a55 45%,#34406e 70%,#4a5279 100%)';
+skyW.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(#6f7c88 0%,#97a3ad 55%,#b7c0c6 100%)';
+flashEl.style.cssText='position:fixed;inset:0;pointer-events:none;opacity:0;background:#eef4ff;z-index:1';
+{ const sk=document.getElementById('sky'); sk.after(skyN); skyN.after(skyW); document.body.append(flashEl); }
+
+/* ---------- rain: falling streaks in a box around the camera ---------- */
+const RAIN_N=opt.light?700:1600, rainPos=new Float32Array(RAIN_N*6), rainV=new Float32Array(RAIN_N);
+const rainGeo=new T.BufferGeometry(); rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));
+const rainMat=new T.LineBasicMaterial({color:0xcfe2f2,transparent:true,opacity:0,depthWrite:false});
+const rain=new T.LineSegments(rainGeo,rainMat); rain.frustumCulled=false; rain.visible=false; scene.add(rain);
+for(let i=0;i<RAIN_N;i++){ rainV[i]=14+Math.random()*6; const o=i*6; rainPos[o]=(Math.random()-.5)*40; rainPos[o+1]=Math.random()*24; rainPos[o+2]=(Math.random()-.5)*40; }
+function tickRain(dt,show){ rain.visible=show>.02; if(!rain.visible) return; rainMat.opacity=.55*show; const cx=cam.position.x, cz=cam.position.z, by=cam.position.y-12;
+  for(let i=0;i<RAIN_N;i++){ const o=i*6; let x=rainPos[o], y=rainPos[o+1]-rainV[i]*dt, z=rainPos[o+2];
+    if(y<0 || Math.abs(x)>20 || Math.abs(z)>20){ y=18+Math.random()*6; x=(Math.random()-.5)*40; z=(Math.random()-.5)*40; }
+    rainPos[o]=x; rainPos[o+1]=y; rainPos[o+2]=z; rainPos[o+3]=x+.06; rainPos[o+4]=y+.55; rainPos[o+5]=z; }
+  rain.position.set(cx,by,cz); rainGeo.attributes.position.needsUpdate=true; }
+
+/* ---------- rain waters the farm on the home island ---------- */
+let rainWaterT=0;
+function rainWater(){ if(island!=='home') return; let n=0; const T0=now();
+  for(const [i,f] of farms){ if(f.at || vox[i]!==FRM) continue; f.at=f.re ? T0-(CROP[f.c].t-CROP[f.c].re)*1000 : T0; n++; }
+  if(n) dirtySave=true; return n; }
+
+/* ---------- lightning ---------- */
+let boltT=0, flashA=0;
+function lightning(){ flashA=1; setTimeout(()=>sfx('thunder'),400+Math.random()*1600); }
+
+/* ---------- colours ---------- */
+const CDAY={sky:new T.Color(0xcfe6ff),gnd:new T.Color(0xa08c6e),fog:new T.Color(0xd6edf6),sun:new T.Color(0xffe7c2)};
+const CNIGHT={sky:new T.Color(0x5d6fae),gnd:new T.Color(0x2e2c44),fog:new T.Color(0x1f2b4c),sun:new T.Color(0x9fb4ff)};
+const CDUSK=new T.Color(0xffa565), CGREY=new T.Color(0x9aa6b0), tmpC=new T.Color();
+const clockEl=document.getElementById('clockT'), wxEl=document.getElementById('wxT'), wxIco=document.getElementById('wxI');
+let skyHud='';
+function tickSky(dt){
+  if(Date.now()>wx.until) setWeather(pickWeather());
+  const k=wx.k, rate=Math.min(1,dt*.25), indoor=under>.5;
+  const tc=({cloudy:.6,rain:.85,storm:1,fog:.5})[k]||0; wAmt.cloud+=clamp(tc-wAmt.cloud,-rate,rate);
+  const tr=k==='storm'?1:k==='rain'?.7:0, tf=k==='fog'?1:0;
+  wAmt.rain+=(tr-wAmt.rain)*rate; wAmt.fog+=(tf-wAmt.fog)*rate;
+  const f=dayF(), h=gameHour(), dusk=Math.max(0,1-Math.abs(f-.5)*2)*(1-wAmt.cloud*.7), cl=wAmt.cloud;
+  /* sun path: rises in the east, highest at noon; the moon takes over at night */
+  if(f>.02){ const a=clamp((h-6)/12,0,1)*Math.PI; SUNDIR.set(-Math.cos(a)*.85,Math.max(.32,Math.sin(a)*1.1),.42).normalize(); }
+  else SUNDIR.set(.45,1,-.35).normalize();
+  sun.intensity=(.07+.68*f)*(1-.5*cl); sun.color.copy(CNIGHT.sun).lerp(CDAY.sun,f).lerp(CDUSK,dusk*.6);
+  hemi.intensity=(.11+.44*f)*(1-.15*cl); hemi.color.copy(CNIGHT.sky).lerp(CDAY.sky,f).lerp(CGREY,cl*.35); hemi.groundColor.copy(CNIGHT.gnd).lerp(CDAY.gnd,f);
+  fillL.intensity=.04+.16*f;
+  scene.fog.color.copy(CNIGHT.fog).lerp(CDAY.fog,f).lerp(tmpC.copy(CGREY).multiplyScalar(.35+.65*f),cl*.6).lerp(CDUSK,dusk*.25);
+  const ff=lodR*(1-.62*wAmt.fog)*(1-.18*wAmt.rain); scene.fog.far=ff; scene.fog.near=Math.min((opt.light?46:66)*(1-.75*wAmt.fog),ff*.6);
+  skyN.style.opacity=(1-f).toFixed(3); skyW.style.opacity=(cl*.85*(.25+.75*f)).toFixed(3);
+  const cm=cloudG.children[0]; if(cm){ cm.material.emissive.setHex(0x5a6672).multiplyScalar(.15+.85*f); cm.material.color.setHex(0xffffff).lerp(CGREY,cl*.7); }
+  /* a little lantern glow around you at night */
+  const lamp=(1-f)*.9; if(lamp>lantern.intensity) lantern.intensity=lamp, lantern.position.set(P.x,P.y+1.6,P.z);
+  /* rain, rain watering, lightning */
+  tickRain(dt,indoor||flight?0:wAmt.rain);
+  if(wetNow() && wAmt.rain>.4 && (rainWaterT-=dt)<=0){ rainWaterT=4; const n=rainWater(); if(n && started) float(`Mưa tưới ${n} ô ruộng`,V1.set(P.x,P.y+2.4,P.z)); }
+  if(k==='storm' && !indoor && (boltT-=dt)<=0){ boltT=8+Math.random()*14; lightning(); }
+  flashA=Math.max(0,flashA-dt*3.2); flashEl.style.opacity=(flashA>.6?.55:flashA*.4).toFixed(2);
+  /* HUD clock */
+  const hud=hhmm()+'|'+k+'|'+(f>.3)+'|'+dayNum(); if(hud!==skyHud){ skyHud=hud; clockEl.textContent=hhmm(); wxIco.textContent=f>.3?WEATHER[k].ico:WEATHER[k].nico; wxEl.textContent=`Ngày ${dayNum()} · ${f>.3||!WEATHER[k].nn?WEATHER[k].n:WEATHER[k].nn}`; } }
+function skySave(){ return {e:skyEpoch,k:wx.k,u:wx.until}; }
+function skyLoad(d){ if(d && Number.isFinite(+d.e)){ skyEpoch=+d.e; if(WEATHER[d.k]) wx={k:d.k,until:Math.min(+d.u||0,Date.now()+10*60e3)}; } }
 
 /* ================= HUD: coins, hints, floating numbers, region banner ================= */
 const coinsEl=$('#coins'), hintEl=$('#hint'), chipEl=$('#chip'), toastEl=$('#toast'), bubEl=$('#bub'), panelEl=$('#panel'), pTitle=$('#pTitle'), pBody=$('#pBody'), veil=$('#veil'), actT=$('#actT');
@@ -2267,7 +2460,7 @@ function openJobs(){ openPanel('Nghề và sổ tay',b=>{
   const g=el('div','grid'); b.append(g);
   for(const j in JOBS){ const J=JOBS[j], L=level(j), x=xp[j]||0, lo=LV[L-1], hi=LV[L];
     card(g,{c:J.c,name:J.n,lv:'Cấp '+L,bar:hi?(x-lo)/(hi-lo):1,lines:[hi?`${x-lo}/${hi-lo} điểm tới cấp ${L+1}`:'Đã đạt cấp cao nhất'].concat(J.perks)}); }
-  const tf=fishTime(); b.append(el('p','note',tf?`Bây giờ là ${tf==='dawnfish'?'buổi sáng':'buổi tối'} theo đồng hồ của bạn: ${ITEM[tf].n.toLowerCase()} đang cắn câu.`:'Bây giờ là buổi chiều: cá hồng bình minh cắn câu từ 5 giờ tới 11 giờ sáng, cá trăng từ 18 giờ tới 5 giờ sáng.'));
+  const tf=fishTime(); b.append(el('p','note',tf?`Bây giờ là ${tf==='dawnfish'?'buổi sáng':'buổi tối'} trong game: ${ITEM[tf].n.toLowerCase()} đang cắn câu.`:'Bây giờ là buổi chiều: cá hồng bình minh cắn câu từ 5 giờ tới 11 giờ sáng, cá trăng từ 18 giờ tới 5 giờ sáng.'));
   b.append(el('h3',null,`${ISLANDS[island].n}: rương vàng ${openedCount()}/${W.chests.length}`));
   const g2=el('div','grid'); b.append(g2); W.chests.forEach((c,k)=>{ const open=get(c.x,c.y,c.z)===CHO; card(g2,{c:open?'#c9a25a':'#f5c451',name:`Rương ${k+1}${open?' · đã mở':''}`,lines:[c.hint],done:open}); });
   for(const id in ISLANDS){ if(id===island) continue; const s0=isl[id]; b.append(el('p','note',`${ISLANDS[id].n}: ${s0?`đã mở ${s0.chestsOpen||0}/${s0.chestsTotal} rương vàng`:'chưa tới. Sửa khinh khí cầu cạnh nhà để bay sang.'}`)); }
@@ -2311,7 +2504,7 @@ function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
   chk('Chế độ nhẹ: tắt đổ bóng, nhìn gần hơn (đỡ giật trên điện thoại)',opt.light,v=>{ opt.light=v; applyQuality(); dirtySave=true; });
   chk('Nhạc nền, gió hát và âm thanh môi trường',opt.music,v=>{ initAudio(); setMusic(v); dirtySave=true; });
   chk('Thử nhanh: cây lớn và cây mọc lại nhanh gấp 10',clk.speed>1,v=>{ const n=now(); clk={base:n,real:Date.now(),speed:v?10:1}; dirtySave=true; });
-  const cb=el('button','go',`Đổi nhân vật hoặc tên (${PC.sex==='f'?'Nữ':PC.sex==='m'?'Nam':'chưa chọn'}${PC.name?' · '+PC.name:''})`); cb.type='button'; cb.style.cssText='margin:0 0 4px';
+  const cb=el('button','go',`Đổi nhân vật hoặc tên (${PC.sex==='f'?'Nữ':PC.sex==='m'?'Nam':PC.sex==='u'?'Unknown':'chưa chọn'}${PC.name?' · '+PC.name:''})`); cb.type='button'; cb.style.cssText='margin:0 0 4px';
   cb.addEventListener('click',()=>{ closePanel(); openCreator('edit'); }); b.append(cb);
   b.append(el('h3',null,'Cách chơi'));
   const ul=el('ul'); ul.style.cssText='margin:0 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15px';
@@ -2377,7 +2570,7 @@ $('#pClose').onclick=closePanel; veil.onclick=closePanel;
 
 /* ================= save / load (v2: one record per island) ================= */
 function serialize(){ return {v:2,island,opt:{light:opt.light,muted:opt.muted,music:opt.music},clk:{base:now(),real:Date.now(),speed:clk.speed},view:[+view.yawT.toFixed(3),+view.pitchT.toFixed(3),+view.distT.toFixed(2)],
-  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
+  coins,items,xp,tools,pc:{sex:PC.sex,name:PC.name},ranch:ranchSave(),build:bldSave(),balloon:balloonOK,gift42:1,sky:skySave(),seed,mat,mode,stall:stallSt,isl:Object.assign({},isl,{[island]:stashIsland()}),saved:Date.now()}; }
 function saveNow(){ if(!started || flight) return; try{ localStorage.setItem(SKEY,JSON.stringify(serialize())); }catch(e){} dirtySave=false; }
 function applyGlobal(d){
   if(d.clk) clk={base:+d.clk.base||Date.now(),real:+d.clk.real||Date.now(),speed:clamp(+d.clk.speed||1,1,10)};
@@ -2385,8 +2578,8 @@ function applyGlobal(d){
   xp={}; if(d.xp) for(const k in d.xp) if(JOBS[k]) xp[k]=Math.max(0,+d.xp[k]||0);
   if(d.tools) for(const k in tools) tools[k]=clamp(d.tools[k]|0,0,3); balloonOK=!!d.balloon;
   if(!d.gift42){ items.s_wheat=(items.s_wheat||0)+6; items.s_corn=(items.s_corn||0)+3; items.f_perch=(items.f_perch||0)+3; }  // v4.2: seeds now come from the bag, start everyone with a few
-  ranchLoad(d.ranch); bldLoad(d.build);
-  if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
+  ranchLoad(d.ranch); bldLoad(d.build); skyLoad(d.sky);
+  if(d.pc && (d.pc.sex==='f' || d.pc.sex==='m' || d.pc.sex==='u')){ PC.sex=d.pc.sex; PC.name=cleanName(d.pc.name); }
   if(CROP[d.seed]) seed=d.seed; if(MATB[d.mat]) mat=d.mat; if(['work','hoe','build','dig'].includes(d.mode)) mode=d.mode;
   if(d.stall && Number.isFinite(+d.stall.per)) stallSt={per:+d.stall.per,got:Object.assign({},d.stall.got||{})};
   if(Array.isArray(d.view)){ view.yaw=view.yawT=+d.view[0]||.35; view.pitch=view.pitchT=clamp(+d.view[1]||.58,.16,1.32); view.dist=view.distT=clamp(+d.view[2]||13,5,26); }
@@ -2426,7 +2619,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }

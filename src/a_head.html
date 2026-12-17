@@ -96,6 +96,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 </style>
 <header id="top">
   <div class="card brand"><h2>Little Island</h2><p id="who">Khám phá đảo lớn</p></div>
+  <div class="card stats" id="clockC" title="Giờ trong game và thời tiết"><span id="wxI" aria-hidden="true">☀️</span><b id="clockT">06:00</b><small id="wxT">Ngày 1 · Nắng</small></div>
   <div class="card stats" title="Leaf Coin"><svg viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-15 0 10-6 15-15 15z" fill="#a8d871" stroke="#4f8a32" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l8-8" stroke="#4f8a32" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><small>lá</small></div>
 </header>
 <nav id="side" aria-label="Bản đồ và bảng">
@@ -227,7 +228,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="creator" class="card" role="dialog" aria-labelledby="crT" hidden>
   <h2 id="crT">Tạo nhân vật</h2>
   <p>Chọn bạn nhỏ sẽ sống trên đảo và đặt cho bạn ấy một cái tên. Kéo màn hình để xem quanh nhân vật.</p>
-  <div class="sexes" role="group" aria-label="Giới tính">
+  <div class="sexes" role="group" aria-label="Chọn nhân vật">
     <button type="button" data-sex="f" aria-pressed="false">Nữ<small>Cô bé nông dân</small></button>
     <button type="button" data-sex="m" aria-pressed="false">Nam<small>Cậu bé nông dân</small></button>
   </div>
@@ -241,8 +242,8 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="veil" hidden></div>
 <div id="panel" class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden><header><h2 id="pTitle"></h2><button class="x" id="pClose" type="button" aria-label="Đóng">×</button></header><div id="pBody"></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
