@@ -47,9 +47,9 @@ function buildUnknown(g){
   holder.scale.setScalar(1/root.scale.x);
   const mixer=new T.AnimationMixer(root), clips={};
   const actions=['idle','walk','run','jump','dance','chop','build','dig','harvest','pickup','plant','water','feed','pet_play',
-    'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired'];
+    'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired','swim','tread'];
   for(const name of actions){
-    const duration=name==='run'?.48:name==='walk'?.75:name==='idle'?2.4:name==='jump'?.8:1.15;
+    const duration=name==='run'?.48:name==='walk'?.75:name==='swim'?1.5:name==='tread'?1.6:name==='idle'?2.4:name==='jump'?.8:1.15;
     const times=[], rotations=[], positions=[], right=[], left=[];
     for(let i=0;i<=16;i++){
       const u=i/16, phase=u*Math.PI*2, s=Math.sin(phase), pulse=(1-Math.cos(phase))/2;
@@ -59,6 +59,12 @@ function buildUnknown(g){
         bob=.025*power*Math.abs(s); lean=.07*power; tilt=.055*s;
         r[2]+=.14*power*s; l[2]-=.14*power*s;
         r[1]+=.035*s; l[1]-=.035*s;
+      } else if(name==='swim'){
+        lean=.95; tilt=.07*s; bob=.012*s;                 // body lies forward on the water, the two hands paddle in turns
+        r[2]+=.2*s; l[2]-=.2*s; r[1]-=.1*pulse; l[1]-=.1*(1-pulse); r[0]-=.05; l[0]+=.05;
+      } else if(name==='tread'){
+        lean=.04; bob=.025*s; tilt=.03*s;                 // upright, bobbing, hands sculling at the sides
+        r[1]-=.12+.05*s; l[1]-=.12-.05*s; r[0]-=.07+.05*Math.cos(phase); l[0]+=.07+.05*Math.cos(phase);
       } else if(name==='idle'){
         bob=.006*s; tilt=.015*s; r[1]+=.015*s; l[1]-=.015*s;
       } else if(name==='jump'){
@@ -94,7 +100,7 @@ function buildUnknown(g){
   }
   const c={root,mixer,clips,holder,bones:{},base:null,act:null,actEnd:0,sw:null,gs:{walk:.8,run:1.9}};
   // Hands are only shown for gestures and interactions that use them.
-  const both=new Set(['emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
+  const both=new Set(['swim','tread','emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
   const right=new Set(['emote_wave','emote_think','chop','build','dig','harvest','pickup']);
   const amounts=[0,0];
   c.updateHands=(dt,showTool)=>{

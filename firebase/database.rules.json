@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "island": {
+      "$code": {
+        ".read": "auth != null",
+        "meta": { ".write": "auth != null" },
+        "slots": {
+          "$slot": {
+            ".validate": "$slot === '0' || $slot === '1' || $slot === '2' || $slot === '3'",
+            ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid)"
+          }
+        },
+        "edits": { ".write": "auth != null" },
+        "world": { ".write": "auth != null" }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Danh sách âm thanh của Little Island
 
-Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (108 âm thanh).
+Đây là danh sách tên file và chỗ cắm cho toàn bộ âm thanh trong game (112 âm thanh).
 
 ## Cách cắm file
 
@@ -70,6 +70,8 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `step_wood.mp3` | Đi trên ván gỗ, sàn công trình | 0,1–0,3 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `step_snow.mp3` | Đi trên tuyết | 0,1–0,3 giây | 3 biến thể | Âm tổng hợp sẵn |
 | `step_water.mp3` | Lội và bơi trong nước | 0,2–0,4 giây | 3 biến thể | Âm tổng hợp sẵn |
+| `splash_in.mp3` | Nhảy hoặc lội xuống chỗ nước sâu, bắt đầu bơi | 0,4–0,8 giây |  | Mượn âm tạm của `plop` |
+| `swim_stroke.mp3` | Mỗi nhịp sải tay khi bơi | 0,3–0,6 giây | 3 biến thể | Mượn âm tạm của `water` |
 | `jump.mp3` | Nhảy lên | 0,2 giây |  | Âm tổng hợp sẵn |
 | `land.mp3` | Rơi từ cao xuống đất | 0,3 giây |  | Âm tổng hợp sẵn |
 
@@ -205,3 +207,9 @@ Mở `index.html` trực tiếp từ thư mục vẫn nghe được file của b
 | `emote_surprised.mp3` | Biểu cảm ngạc nhiên | 0,5–1,5 giây |  | Im lặng |
 | `emote_think.mp3` | Biểu cảm suy nghĩ | 0,5–1,5 giây |  | Im lặng |
 | `emote_tired.mp3` | Biểu cảm mệt | 0,5–1,5 giây |  | Im lặng |
+
+## Co-op
+| Tên file | Dùng khi | Độ dài gợi ý | Ghi chú | Khi chưa có file |
+|---|---|---|---|---|
+| `player_join.mp3` | Có bạn vào đảo | 0,5–1 giây |  | Mượn âm tạm của `coin` |
+| `player_leave.mp3` | Có bạn rời đảo | 0,5–1 giây |  | Mượn âm tạm của `plop` |

@@ -62,6 +62,7 @@ function arrow(g,x,y,a,s,fill){ g.save(); g.translate(x,y); g.rotate(a); g.begin
 function marker(g,x,y,s,kind){ g.save(); g.translate(x,y); g.lineWidth=Math.max(1.5,s*.2); g.strokeStyle='#fff';
   if(kind==='chest'||kind==='open'){ g.fillStyle=kind==='open'?'#c9a25a':'#f5c451'; g.fillRect(-s*.7,-s*.5,s*1.4,s); g.strokeRect(-s*.7,-s*.5,s*1.4,s); g.fillStyle='#7a4a24'; if(kind==='chest'){ g.font=`800 ${s*1.2}px Nunito,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('?',0,s*.08); } else { g.beginPath(); g.moveTo(-s*.4,0); g.lineTo(-s*.1,s*.3); g.lineTo(s*.45,-s*.3); g.strokeStyle='#5a3a1c'; g.stroke(); } }
   else if(kind==='home'){ g.fillStyle='#e27c4a'; g.beginPath(); g.moveTo(0,-s); g.lineTo(s,0); g.lineTo(s*.7,0); g.lineTo(s*.7,s*.8); g.lineTo(-s*.7,s*.8); g.lineTo(-s*.7,0); g.lineTo(-s,0); g.closePath(); g.fill(); g.stroke(); }
+  else if(/^p[0-3]$/.test(kind)){ g.fillStyle=SLOTCOL[+kind[1]]; g.beginPath(); g.arc(0,0,s*.55,0,6.283); g.fill(); g.stroke(); }
   else if(kind==='pip'){ g.fillStyle='#d0612f'; g.beginPath(); g.arc(0,0,s*.6,0,6.283); g.fill(); g.stroke(); }
   else if(kind==='spark'){ g.fillStyle='#ffe27a'; g.beginPath(); g.arc(0,0,s*.35,0,6.283); g.fill(); }
   else if(kind==='forge'){ g.fillStyle='#7a7c86'; g.fillRect(-s*.6,-s*.6,s*1.2,s*1.2); g.strokeRect(-s*.6,-s*.6,s*1.2,s*1.2); g.fillStyle='#ff9a3c'; g.fillRect(-s*.25,-s*.1,s*.5,s*.4); }
@@ -75,7 +76,8 @@ function mapMarks(g,toXY,s,near){
   if(W.dock){ const [dx,dy]=toXY(W.dock.x+1.5,W.dock.z+1.5); marker(g,dx,dy,s*.9,'dock'); }
   for(const [x,y,z] of W.suns){ const lit=get(x,y,z)===SUL; if(!lit && near && Math.hypot(x-P.x,z-P.z)>near) continue; const [a,b]=toXY(x+.5,z+.5); marker(g,a,b,s,lit?'sunlit':'sun'); }
   if(level('treasure')>=2) for(const i of sparks){ const [x,,z]=XYZ(i); const [a,b]=toXY(x+.5,z+.5); marker(g,a,b,s,'spark'); }
-  for(const c of W.chests){ const open=get(c.x,c.y,c.z)===CHO; if(!open && near && Math.hypot(c.x-P.x,c.z-P.z)>near) continue; const [a,b]=toXY(c.x+.5,c.z+.5); marker(g,a,b,s,open?'open':'chest'); } }
+  for(const c of W.chests){ const open=get(c.x,c.y,c.z)===CHO; if(!open && near && Math.hypot(c.x-P.x,c.z-P.z)>near) continue; const [a,b]=toXY(c.x+.5,c.z+.5); marker(g,a,b,s,open?'open':'chest'); }
+  if(COOP.on) for(const n in COOP.rp){ const r=COOP.rp[n]; if(!r.seen) continue; const [a,b]=toXY(r.grp.position.x,r.grp.position.z); marker(g,a,b,s*.85,'p'+n); } }
 let mmT=0;
 function drawMM(){ sizeMM(); if(mmDirty){ bctx.putImageData(img,0,0); mmDirty=false; } const S=mmc.width, R=34, g=mmx;
   g.fillStyle='#cfe7f4'; g.fillRect(0,0,S,S); g.imageSmoothingEnabled=false; g.drawImage(base,P.x-R,P.z-R,R*2,R*2,0,0,S,S);
@@ -166,9 +168,10 @@ function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
   const chk=(label,val,fn)=>{ const l=el('label','chk'), i=el('input'); i.type='checkbox'; i.checked=val; i.addEventListener('change',()=>fn(i.checked)); l.append(i,label); b.append(l); };
   chk('Chế độ nhẹ: tắt đổ bóng, nhìn gần hơn (đỡ giật trên điện thoại)',opt.light,v=>{ opt.light=v; applyQuality(); dirtySave=true; });
   chk('Nhạc nền, gió hát và âm thanh môi trường',opt.music,v=>{ initAudio(); setMusic(v); dirtySave=true; });
-  chk('Thử nhanh: cây lớn và cây mọc lại nhanh gấp 10',clk.speed>1,v=>{ const n=now(); clk={base:n,real:Date.now(),speed:v?10:1}; dirtySave=true; });
+  if(!COOP.code) chk('Thử nhanh: cây lớn và cây mọc lại nhanh gấp 10',clk.speed>1,v=>{ const n=now(); clk={base:n,real:Date.now(),speed:v?10:1}; dirtySave=true; });
   const cb=el('button','go',`Đổi nhân vật hoặc tên (${PC.sex==='f'?'Nữ':PC.sex==='m'?'Nam':PC.sex==='u'?'Unknown':'chưa chọn'}${PC.name?' · '+PC.name:''})`); cb.type='button'; cb.style.cssText='margin:0 0 4px';
   cb.addEventListener('click',()=>{ closePanel(); openCreator('edit'); }); b.append(cb);
+  const cob=el('button','go alt',COOP.code?`Đảo co-op ${COOP.code}`:'Chơi cùng bạn bè (co-op)'); cob.type='button'; cob.style.cssText='margin:0 0 4px'; cob.addEventListener('click',()=>{ closePanel(); openCoop(); }); b.append(cob);
   b.append(el('h3',null,'Cách chơi'));
   const ul=el('ul'); ul.style.cssText='margin:0 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15px';
   for(const t of (touchUI?['Cần điều khiển trái: đi. Đẩy hết cỡ để chạy.','Nút tròn lớn: làm việc với thứ đang được viền trắng. Giữ nút để đào hay chặt liên tục.','Kéo màn hình: xoay camera. Chụm hai ngón: phóng to, thu nhỏ.','Chạm thẳng vào một khối ở gần cũng làm việc được.']
@@ -251,7 +254,7 @@ function applyGlobal(d){
   else { isl=d.isl && typeof d.isl==='object' ? d.isl : {}; island=ISLANDS[d.island] ? d.island : 'home'; } }
 function placeFromSave(){ const p=(isl[island]||{}).p;
   if(Array.isArray(p) && p.length>=4 && p.every(Number.isFinite)){ Object.assign(P,{x:clamp(p[0],0,SX-1),y:p[1],z:clamp(p[2],0,SZ-1),face:p[3]}); if(boxHit(P.x,P.y,P.z,HW,PH) || P.y<0) respawnHome(); P.visY=P.y; } else respawnHome(); }
-function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); give('xmastree',1); xmasGift=true; respawnHome(); P.face=Math.PI; }
+function newGame(){ if(!COOP.code) for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); give('xmastree',1); xmasGift=true; if(COOP.code){ give('feed',5); give('bait',10); } respawnHome(); P.face=Math.PI; }
 function welcomeBack(){ const ms=Date.now()-(+saved.saved||Date.now()); if(ms<60e3) return;
   const list=island==='home' ? [...farms.values()] : ((isl.home && isl.home.farms)||[]).map(f=>({c:f[1],at:f[2]})).filter(f=>CROP[f.c]);
   let ripe=0, dead=0; for(const f of list){ const st=cropStage(f); if(st===3) ripe++; else if(st===4) dead++; }
@@ -273,7 +276,8 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
     ix+=joy.x; iz-=joy.y; run=keys.has('shift') || Math.hypot(joy.x,joy.y)>.97; jump=keys.has(' ') || jumpHeld; }
   if(flight) tickFlight(dt); else physics(dt,ix,iz,run,jump);
   if(free){ const holding=keys.has('e')||keys.has('f')||keys.has('enter')||actHeld; if(holding){ actTm-=dt; if(actTm<=0){ doAction(actFirst,null); actFirst=false; actTm=.3; } } else { actTm=0; actFirst=true; } }
-  P.visY+=(P.y-P.visY)*Math.min(1,dt*14);
+  { const lift=P.swim && Math.hypot(P.vx,P.vz)>.35 ? .55 : 0; P.swimLift=(P.swimLift||0)+(lift-(P.swimLift||0))*Math.min(1,dt*5);   // lying flat while swimming: sit higher in the water
+    P.visY+=(P.y+P.swimLift-P.visY)*Math.min(1,dt*14); }
   const moving=Math.hypot(P.vx,P.vz)>.6 && P.ground, hop=moving&&!reduce?Math.abs(Math.sin(P.walk*2.2))*.12:0;
   momo.position.set(P.x,P.visY+(CH?hop*.35:hop),P.z); momo.rotation.y=P.face+(creating && !reduce?Math.sin(clock*.6)*.35:0); mBody.scale.y=moving?1:1+Math.sin(clock*3)*.025;
   if(swingT>0){ swingT=Math.max(0,swingT-dt); const s=Math.sin((1-swingT/.3)*Math.PI); if(!CH){ mBody.rotation.x=s*.28; toolG.rotation.x=-1.7*s; } }
@@ -283,7 +287,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); tickNight(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); tickNight(dt); tickCoop(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }
@@ -294,8 +298,14 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
 const progEl=$('#prog'); const prog=p=>{ progEl.style.width=Math.round(p)+'%'; };
 function boot(){ prog(6); setTimeout(()=>{ try{
     buildStall(); buildForge(); buildBalloon();
+    if(COOP.code){ coopBoot().then(bootWorld).catch(coopFail); return; }
+    bootWorld();
+  }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); } },60); }
+function bootWorld(){ try{
     if(saved) applyGlobal(saved);
-    loadIsland(saved ? isl[island] : null); prog(40);
+    if(COOP.code){ island='home'; clk={base:Date.now(),real:Date.now(),speed:1}; if(!saved && soloPC && (soloPC.sex==='f'||soloPC.sex==='m'||soloPC.sex==='u')){ PC.sex=soloPC.sex; PC.name=cleanName(soloPC.name); } }   // everyone shares one clock
+    loadIsland(COOP.code ? coopRecord() : (saved ? isl[island] : null)); prog(40);
+    if(COOP.code) coopAfterLoad();
     if(saved) placeFromSave(); else newGame();
     if(PC.sex) setChar(PC.sex); paintWho();
     paintTools(); applyQuality(); hud(); setMode(mode);
@@ -304,11 +314,11 @@ function boot(){ prog(6); setTimeout(()=>{ try{
     const step=()=>{ const t0=performance.now(); try{ while(k<order.length && performance.now()-t0<30) buildChunk(order[k++]); }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); return; }
       prog(40+60*k/order.length); if(k<order.length) requestAnimationFrame(step); else ready(); };
     requestAnimationFrame(step);
-  }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); } },60); }
-function ready(){ const b=$('#startB'); b.disabled=false; b.textContent=saved?'Chơi tiếp':'Bắt đầu chơi'; try{ b.focus(); }catch(e){} requestAnimationFrame(ts=>{ last=ts; frame(ts); }); }
+  }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); } }
+function ready(){ const b=$('#startB'); b.disabled=false; b.textContent=COOP.code?'Vào đảo co-op':saved?'Chơi tiếp':'Bắt đầu chơi'; if(COOP.code) coopReady(); try{ b.focus(); }catch(e){} requestAnimationFrame(ts=>{ last=ts; frame(ts); }); }
 function paintWho(){ $('#who').textContent=PC.name?`Bạn là ${PC.name}`:'Khám phá đảo lớn'; }
 $('#startB').onclick=()=>{ $('#loading').hidden=true; initAudio(); if(PC.sex && PC.name) beginPlay(); else openCreator('new'); };
-function beginPlay(){ started=true; setMuted(opt.muted); curRegion=-1; paintWho(); dirtySave=true;
+function beginPlay(){ started=true; setMuted(opt.muted); curRegion=-1; paintWho(); dirtySave=true; coopStarted();
   if(!saved) setTimeout(()=>toast(`Chào ${pcName()}! `+'Ruộng lúa mì cạnh nhà sắp chín rồi. Lại gần, bấm để thu hoạch, rồi theo lối mòn đi khám phá nhé!',6000),500); else welcomeBack(); };
 window.__li={get CH(){return CH},P,get clock(){return clock},playAct,stopAct,emote};   // for debugging in the browser console
 boot();

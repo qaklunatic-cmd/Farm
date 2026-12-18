@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Island v1.0.0.1</title>
+<title>Little Island v1.0.0.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -40,6 +40,8 @@ button{font:inherit;color:inherit}
 .bar{height:12px;border-radius:99px;background:#efe3cd;overflow:hidden;border:2px solid var(--edge)}
 .bar i{display:block;height:100%;width:0;background:var(--meadow);transition:width .2s}
 #startB{min-height:48px;border:2px solid #4f8a32;border-radius:14px;background:var(--meadow);color:#fff;font:800 18px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #4f8a32}
+#coopBack{min-height:44px;margin-top:8px;border:2px solid var(--edge);border-radius:14px;background:#fff;color:var(--ink);font:800 16px/1 Nunito,sans-serif;cursor:pointer}
+#coopBack[hidden]{display:none}
 #startB:disabled{background:#efe6d6;color:#9a8b78;border-color:#ddd0bb;box-shadow:none;cursor:default}
 kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:2px 5px;white-space:nowrap}
 .tonly{display:none}.touch .tonly{display:grid}.touch .donly{display:none}
@@ -49,7 +51,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="vig"></div><div id="dark"></div>
 <div id="loading">
   <div class="card intro">
-    <h1>Little Island <small style="font-size:.45em;opacity:.6;white-space:nowrap">v1.0.0.1</small></h1>
+    <h1>Little Island <small style="font-size:.45em;opacity:.6;white-space:nowrap">v1.0.0.2</small></h1>
     <p>Bạn vừa chuyển tới một hòn đảo bay rộng lớn. Trồng trọt và nuôi gà, vịt, cừu, bò, cá quanh nhà, theo lối mòn khám phá rừng, núi tuyết, hang pha lê và đền cổ. Rèn công cụ ở lò rèn, rồi sửa khinh khí cầu để bay sang Đảo Cát Hoàng Hôn.</p>
     <ul class="donly">
       <li><kbd>W A S D</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy</li>
@@ -64,6 +66,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
     </ul>
     <div class="bar" aria-hidden="true"><i id="prog"></i></div>
     <button id="startB" type="button" disabled>Đang dựng hòn đảo…</button>
+    <button id="coopBack" type="button" hidden>Chơi đảo của mình</button>
   </div>
 </div>
 
@@ -77,6 +80,12 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 .stats b{font:800 22px/1 "Baloo 2",Nunito,sans-serif;font-variant-numeric:tabular-nums}
 .stats svg{width:24px;height:24px;flex:none}
 .stats small{font-size:13px;color:var(--soft)}
+button.stats{cursor:pointer;font-family:inherit;color:inherit;border:0}
+#coopC[hidden]{display:none}#coopC.off{opacity:.55}
+.coopCode{font:800 34px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.22em;text-align:center;padding:10px 0 12px;margin:2px 0 4px;background:#fffaf0;border:2px dashed var(--edge);border-radius:14px}
+.coopList{display:grid;gap:6px;margin:4px 0 8px}.coopRow{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#fffaf0;border:2px solid var(--edge);border-radius:12px;min-height:40px}.coopRow b{font-weight:800}.coopRow small{margin-left:auto;color:var(--soft);font-size:13px}.coopRow.empty{opacity:.55;border-style:dashed}
+.coopIn{flex:1;min-width:0;min-height:40px;margin-top:6px;padding:0 10px;border:2px solid var(--edge);border-radius:12px;font:800 18px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;background:#fff;color:var(--ink)}
+#pBody p.coopMsg:empty{display:none}
 @media(max-width:600px){.brand{display:none}.stats b{font-size:19px}}
 #side{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:148px}
 #mm{padding:5px;cursor:pointer;display:block}
@@ -97,6 +106,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <header id="top">
   <div class="card brand"><h2>Little Island</h2><p id="who">Khám phá đảo lớn</p></div>
   <div class="card stats" id="clockC" title="Giờ trong game và thời tiết"><span id="wxI" aria-hidden="true">☀️</span><b id="clockT">06:00</b><small id="wxT">Ngày 1 · Nắng</small></div>
+  <button class="card stats" id="coopC" type="button" title="Đảo co-op" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#3d8fd9" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.3 2.7-5 5.5-5s5.1 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6-.2 4.3 1.2 4.7 4"/></svg><b id="coopT">1/4</b></button>
   <div class="card stats" title="Leaf Coin"><svg viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-15 0 10-6 15-15 15z" fill="#a8d871" stroke="#4f8a32" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l8-8" stroke="#4f8a32" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><small>lá</small></div>
 </header>
 <nav id="side" aria-label="Bản đồ và bảng">
@@ -107,6 +117,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
     <button class="ib" id="bSnd" type="button" aria-label="Âm thanh" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="ib" id="bCam" type="button" aria-label="Xoay camera"><svg viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 1 1-2.2-5.3l2.7 2.8"/><path d="M20 5v5.5h-5.5"/></svg></button>
     <button class="ib" id="bEmo" type="button" aria-label="Biểu cảm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1.9 2.2 5.1 2.2 7 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg></button>
+    <button class="ib" id="bCoop" type="button" aria-label="Chơi cùng bạn bè"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.3 2.7-5 5.5-5s5.1 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6-.2 4.3 1.2 4.7 4"/></svg></button>
     <button class="ib" id="bMenu" type="button" aria-label="Cài đặt và hướng dẫn"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </div>
 </nav>
@@ -687,7 +698,9 @@ const T=THREE;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touchUI=matchMedia('(pointer: coarse)').matches;
 if(touchUI) document.body.classList.add('touch');
-const SKEY='little-island-explore-v1';
+const COOPCODE=(()=>{ try{ const c=(new URLSearchParams(location.search).get('dao')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); return c.length===6?c:''; }catch(e){ return ''; } })();   // ?dao=CODE opens a co-op island
+const SKEY=COOPCODE?'little-island-coop-'+COOPCODE:'little-island-explore-v1';
+let soloPC=null; if(COOPCODE){ try{ const d=JSON.parse(localStorage.getItem('little-island-explore-v1')||'null'); if(d && d.pc) soloPC=d.pc; }catch(e){} }   // a newcomer keeps the character they made in their own game
 let saved=null; try{ const s=localStorage.getItem(SKEY), d=s?JSON.parse(s):null; if(d && (d.v===1 || d.v===2)) saved=d; }catch(e){ saved=null; }
 const opt={light:touchUI, muted:false, music:true};
 if(saved && saved.opt){ opt.light=!!saved.opt.light; opt.muted=!!saved.opt.muted; opt.music=saved.opt.music!==false; }
@@ -823,27 +836,35 @@ const bobber=new T.Group(); vb(bobber,.14,.1,.14,'#ffffff',0,0,0); vb(bobber,.14
 
 /* ---------- player physics ---------- */
 const HW=.32, PH=1.65, REACH=4.9;
-const P={x:W.spawn[0],y:W.spawn[1],z:W.spawn[2],vx:0,vy:0,vz:0,face:Math.PI,ground:false,water:false,walk:0,step:0,vy0:0,visY:W.spawn[1]};
+const P={x:W.spawn[0],y:W.spawn[1],z:W.spawn[2],vx:0,vy:0,vz:0,face:Math.PI,ground:false,water:false,swim:false,walk:0,step:0,vy0:0,visY:W.spawn[1]};
 function respawnHome(msg){ Object.assign(P,{x:W.spawn[0],y:W.spawn[1]+.2,z:W.spawn[2],vx:0,vy:0,vz:0}); P.visY=P.y; if(msg) toast(msg,4200); }
 function stepAxis(ax,d){ const nx=ax==='x'?P.x+d:P.x, nz=ax==='z'?P.z+d:P.z;
   if(!boxHit(nx,P.y,nz,HW,PH)){ P.x=nx; P.z=nz; return; }
-  const up=Math.floor(P.y+.01)+1;   // climb one block automatically
+  const up=P.swim ? Math.ceil(P.y+1.1) : Math.floor(P.y+.01)+1;   // climb one block automatically (a swimmer hauls out onto the bank)
   if((P.ground || P.water) && !boxHit(nx,up,nz,HW,PH) && !boxHit(P.x,up,P.z,HW,PH)){ P.y=up; P.x=nx; P.z=nz; return; }
   if(ax==='x') P.vx=0; else P.vz=0; }
 function physics(dt,ix,iz,run,jump){
   const fx=-Math.sin(view.yaw), fz=-Math.cos(view.yaw), rx=Math.cos(view.yaw), rz=-Math.sin(view.yaw);
   let wx=fx*iz+rx*ix, wz=fz*iz+rz*ix; const L=Math.hypot(wx,wz), mag=Math.min(1,L); if(L>1e-3){ wx/=L; wz/=L; }
   P.water=boxWater(P.x,P.y,P.z);
+  /* deep water: the character floats at the surface and swims; shallow water is only waded through */
+  const wasSwim=P.swim; let swimY=0;
+  if(P.water){ const fx=Math.floor(P.x), fz=Math.floor(P.z); let wy=Math.floor(P.y+.5); while(get(fx,wy+1,fz)===WTR) wy++;
+    let by=wy; while(by>0 && get(fx,by,fz)===WTR) by--; const surf=wy+1-.14, depth=surf-(by+1);
+    P.swim=depth>=1.7; swimY=surf-1.15; } else P.swim=false;
+  if(P.swim && !wasSwim) sfx('splash_in'); 
   const sp=(run?3.8:1.8)*(P.water?.55:1)*mag, k=Math.min(1,dt*(P.ground?14:5));
   P.vx+=(wx*sp-P.vx)*k; P.vz+=(wz*sp-P.vz)*k;
   if(mag>.1 && !fish){ const tgt=Math.atan2(wx,wz); let d=tgt-P.face; d=Math.atan2(Math.sin(d),Math.cos(d)); P.face+=d*Math.min(1,dt*12); }
   if(jump && (P.ground || P.water)){ P.vy=P.water?4.4:8.3; P.ground=false; if(!P.water) sfx('jump'); }
   const n=Math.ceil(dt/.016), h=dt/n, wasAir=!P.ground;
   for(let s=0;s<n;s++){ P.vy=Math.max(P.water?-3:-30,P.vy-(P.water?9:26)*h);
+    if(P.swim && !jump) P.vy+=((swimY-P.y)*18-P.vy*5)*h+9*h;   // buoyancy: a soft spring toward the surface
     stepAxis('x',P.vx*h); stepAxis('z',P.vz*h);
     const ny=P.y+P.vy*h;
     if(P.vy<=0){ if(boxHit(P.x,ny,P.z,HW,PH)){ P.y=Math.floor(ny)+1; if(P.vy<-12 && wasAir) sfx('land'); P.vy=0; P.ground=true; } else { P.y=ny; P.ground=false; } }
     else { if(boxHit(P.x,ny,P.z,HW,PH)) P.vy=0; else P.y=ny; P.ground=false; } }
+  if(P.swim && mag>.1){ P.step+=dt*sp; if(P.step>1.5){ P.step=0; sfx('swim_stroke'); } }
   if(P.ground && mag>.1){ P.walk+=dt*sp; P.step+=dt*sp; if(P.step>1.7){ P.step=0; footstep(); } }
   if(P.y<-8){ sfx('fall_void'); const nf=refillHoles(); respawnHome(`${pcName()} rơi khỏi đảo! Một đám mây đã đỡ và đưa về chỗ xuất phát.`+(nf?' Các hố đã đào được lấp lại.':'')); }; }
 function footstep(){ const t=get(Math.floor(P.x),Math.floor(P.y-.1),Math.floor(P.z)); sfx('step',t); }
@@ -1100,9 +1121,9 @@ function buildUnknown(g){
   holder.scale.setScalar(1/root.scale.x);
   const mixer=new T.AnimationMixer(root), clips={};
   const actions=['idle','walk','run','jump','dance','chop','build','dig','harvest','pickup','plant','water','feed','pet_play',
-    'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired'];
+    'emote_wave','emote_happy','emote_clap','emote_surprised','emote_think','emote_sad','emote_angry','emote_tired','swim','tread'];
   for(const name of actions){
-    const duration=name==='run'?.48:name==='walk'?.75:name==='idle'?2.4:name==='jump'?.8:1.15;
+    const duration=name==='run'?.48:name==='walk'?.75:name==='swim'?1.5:name==='tread'?1.6:name==='idle'?2.4:name==='jump'?.8:1.15;
     const times=[], rotations=[], positions=[], right=[], left=[];
     for(let i=0;i<=16;i++){
       const u=i/16, phase=u*Math.PI*2, s=Math.sin(phase), pulse=(1-Math.cos(phase))/2;
@@ -1112,6 +1133,12 @@ function buildUnknown(g){
         bob=.025*power*Math.abs(s); lean=.07*power; tilt=.055*s;
         r[2]+=.14*power*s; l[2]-=.14*power*s;
         r[1]+=.035*s; l[1]-=.035*s;
+      } else if(name==='swim'){
+        lean=.95; tilt=.07*s; bob=.012*s;                 // body lies forward on the water, the two hands paddle in turns
+        r[2]+=.2*s; l[2]-=.2*s; r[1]-=.1*pulse; l[1]-=.1*(1-pulse); r[0]-=.05; l[0]+=.05;
+      } else if(name==='tread'){
+        lean=.04; bob=.025*s; tilt=.03*s;                 // upright, bobbing, hands sculling at the sides
+        r[1]-=.12+.05*s; l[1]-=.12-.05*s; r[0]-=.07+.05*Math.cos(phase); l[0]+=.07+.05*Math.cos(phase);
       } else if(name==='idle'){
         bob=.006*s; tilt=.015*s; r[1]+=.015*s; l[1]-=.015*s;
       } else if(name==='jump'){
@@ -1147,7 +1174,7 @@ function buildUnknown(g){
   }
   const c={root,mixer,clips,holder,bones:{},base:null,act:null,actEnd:0,sw:null,gs:{walk:.8,run:1.9}};
   // Hands are only shown for gestures and interactions that use them.
-  const both=new Set(['emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
+  const both=new Set(['swim','tread','emote_clap','emote_happy','emote_surprised','dance','feed','pet_play','water','plant']);
   const right=new Set(['emote_wave','emote_think','chop','build','dig','harvest','pickup']);
   const amounts=[0,0];
   c.updateHands=(dt,showTool)=>{
@@ -1232,12 +1259,12 @@ function playBase(c,name,fade=.22,ts=1){ const k=c.clips[name]; if(!k) return; i
   if(old && fade>0) k.a.crossFadeFrom(old.a,fade,false); else if(old) old.a.stop();
   c.base=name; if(!c.act) swOnly(c,name); }
 /* one action on top of the walk/idle cycle: tool swings, planting, emotes… */
-function playAct(name,{ts=1,once=false,from=0}={}){ const c=CH; if(!c || !c.clips[name]) return;
+function playAct(name,{ts=1,once=false,from=0}={},cc){ const c=cc||CH; if(!c || !c.clips[name]) return; if(!cc) COOP.actSeq=(COOP.actSeq+1)|0;   // cc: another player's character (co-op)
   const k=c.clips[name], now=clock;
   if(c.act===name && !once){ c.actEnd=Math.max(c.actEnd,now+k.dur/ts*.95); return; }
   stopAct(.08); k.a.reset(); k.a.time=from; k.a.timeScale=ts; k.a.setLoop(once?T.LoopOnce:T.LoopRepeat); k.a.clampWhenFinished=true; k.a.enabled=true; k.a.setEffectiveWeight(1); k.a.play();
   k.a.crossFadeFrom(c.clips[c.base].a,.12,false); c.act=name; c.actOnce=once; c.actEnd=now+(k.dur-from)/ts; swOnly(c,name); }
-function stopAct(fade=.18){ const c=CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
+function stopAct(fade=.18,cc){ const c=cc||CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
   b.a.reset(); b.a.enabled=true; b.a.setEffectiveWeight(1); b.a.play(); b.a.crossFadeFrom(k.a,fade,false); c.act=null; swOnly(c,c.base); }
 /* game swings → the Animation Lab clip that fits */
 const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],harvestLow:['pickup',1.7],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3],water:['water',1.7],feed:['feed',1.5],play:['pet_play',1.3]};
@@ -1246,7 +1273,7 @@ let wasGround=true;
 /* every frame: pick walk / run / idle from the real speed, end actions, play the jump */
 const DANCE_AFTER=20;                 // seconds standing still before the character starts dancing
 function poseChar(dt,moving){ const c=CH; if(!c) return;
-  const sp=Math.hypot(P.vx,P.vz), swim=P.water && !P.ground;
+  const sp=Math.hypot(P.vx,P.vz), swim=P.swim, wade=P.water && !P.ground && !P.swim;
   if(!P.ground && wasGround && P.vy>2 && !swim) playAct('jump',{once:true,from:.3,ts:1.15});
   wasGround=P.ground;
   if(c.act){ const k=c.clips[c.act];
@@ -1254,7 +1281,8 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
     else if((moving && sp>1.2) || swim) stopAct(.12);
     else if(clock>=c.actEnd) stopAct(); }
   if(c.act) {}
-  else if(swim) playBase(c,'walk',.25,.55);
+  else if(swim) { if(sp>.35) playBase(c,c.clips.swim?'swim':'walk',.3,clamp(sp/.95,.7,2)); else playBase(c,c.clips.tread?'tread':'idle',.3,1); }
+  else if(wade) playBase(c,'walk',.25,.55);
   else if(moving && sp>2.6) playBase(c,'run',.2,clamp(sp/c.gs.run,.6,2.4));                // Shift: run, feet speed follows real speed
   else if(moving && sp>.3) playBase(c,'walk',.2,clamp(sp/c.gs.walk,.5,2.2));                // normal: walk
   else { c.idleT=(c.base==='idle'||c.base==='dance')&&P.ground&&started ? (c.idleT||0)+dt : 0;
@@ -1489,6 +1517,10 @@ const SOUND_LIST=[
   ['step_wood','Bước chân','Đi trên ván gỗ, sàn công trình',{v:3,len:'0,1–0,3 giây'}],
   ['step_snow','Bước chân','Đi trên tuyết',{v:3,len:'0,1–0,3 giây'}],
   ['step_water','Bước chân','Lội và bơi trong nước',{v:3,len:'0,2–0,4 giây'}],
+  ['splash_in','Bước chân','Nhảy hoặc lội xuống chỗ nước sâu, bắt đầu bơi',{len:'0,4–0,8 giây'}],
+  ['swim_stroke','Bước chân','Mỗi nhịp sải tay khi bơi',{v:3,len:'0,3–0,6 giây'}],
+  ['player_join','Co-op','Có bạn vào đảo',{len:'0,5–1 giây'}],
+  ['player_leave','Co-op','Có bạn rời đảo',{len:'0,5–1 giây'}],
   ['jump','Bước chân','Nhảy lên',{len:'0,2 giây'}],
   ['land','Bước chân','Rơi từ cao xuống đất',{len:'0,3 giây'}],
   ['chop','Làm việc','Rìu chặt vào thân cây',{v:3,len:'0,2–0,4 giây'}],
@@ -1568,7 +1600,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={firefly_catch:'forage',xmas_place:'build_done',rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={splash_in:'plop',swim_stroke:'water',player_join:'coin',player_leave:'plop',firefly_catch:'forage',xmas_place:'build_done',rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants
@@ -1878,7 +1910,7 @@ function openBalloon(){ openPanel('Khinh khí cầu',b=>{ const g=el('div','grid
   b.append(el('p',null,'Chọn nơi muốn bay tới. Chuyến bay qua biển mây mất vài giây.')); b.append(g);
   for(const id in ISLANDS){ if(id===island) continue; const D=ISLANDS[id], s=isl[id];
     card(g,{c:D.c,name:D.n,lines:[D.desc,s?`Rương vàng đã mở: ${s.chestsOpen||0}/${s.chestsTotal||'?'}`:'Chưa từng tới'],btn:'Bay tới đây',onClick:()=>{ closePanel(); startFlight(id); }}); } }); }
-function startFlight(dest){ if(fish) cancelFish(); setMode('work'); flight={dest,t:0,swapped:false,from:{x:BP.x,y:BP.y,z:BP.z}}; sfx(hasSnd('balloon_fire')?'balloon_fire':'cast'); view.distT=18; }
+function startFlight(dest){ if(COOP.on){ toast('Khinh khí cầu chưa bay được khi chơi co-op. Về đảo của mình để đi thăm đảo khác nhé.',4200); return; } if(fish) cancelFish(); setMode('work'); flight={dest,t:0,swapped:false,from:{x:BP.x,y:BP.y,z:BP.z}}; sfx(hasSnd('balloon_fire')?'balloon_fire':'cast'); view.distT=18; }
 function tickFlight(dt){ const f=flight, B=BP; B.set=(x,y,z)=>{ B.x=x; B.y=y; B.z=z; }; f.t+=dt; flame.scale.y=.4+Math.random()*.2;
   if(!f.swapped){ const a=Math.min(1,f.t/3.2); B.set(f.from.x+a*a*16,f.from.y+a*26,f.from.z+a*a*8);
     if(f.t>2.2) $('#cloudfx').classList.add('show'); if(f.t>3.3){ swapIsland(f.dest); f.swapped=true; f.t=0; f.to={x:W.dock.x+1.5,y:W.dock.y,z:W.dock.z+1.5}; } }
@@ -2427,7 +2459,7 @@ const CDUSK=new T.Color(0xffa565), CGREY=new T.Color(0x9aa6b0), tmpC=new T.Color
 const clockEl=document.getElementById('clockT'), wxEl=document.getElementById('wxT'), wxIco=document.getElementById('wxI');
 let skyHud='';
 function tickSky(dt){
-  if(Date.now()>wx.until) setWeather(pickWeather());
+  if(Date.now()>wx.until && (!COOP.on || COOP.leader)) setWeather(pickWeather());
   const k=wx.k, rate=Math.min(1,dt*.14), indoor=under>.5;
   const tc=({cloudy:.6,rain:.85,storm:1,fog:.5})[k]||0; wAmt.cloud+=clamp(tc-wAmt.cloud,-rate,rate);
   const tr=k==='storm'?1:k==='rain'?.7:0, tf=k==='fog'?1:0;
@@ -2551,6 +2583,257 @@ function tickNight(dt){ const f=dayF(), night=f<.35;
   tickFlies(dt,night && !flight && under<.5 && wAmt.rain<.4 && island!=='desert'); tickOwls(dt,night && !flight); tickXmas(dt,night);
   if(xmasGift && started){ xmasGift=false; setTimeout(()=>toast('Quà Giáng sinh: 1 cây thông Noel đã vào túi! Vào chế độ Xây, chọn "Cây thông Noel" để dựng.',6000),2500); } }
 
+/* ================= CO-OP (v1.0.0.2): up to 4 players share one island through Firebase Realtime Database =================
+   Database layout (matches the security rules in the guide):
+     island/<CODE>/meta                 { host, at }
+     island/<CODE>/slots/0..3           one record per player present: { uid, n(name), s(sex), x,y,z,f, b(base clip), ts, a(act), as, ao, at }
+     island/<CODE>/edits/b<index>       block id of every changed block
+     island/<CODE>/world/farms/f<i>     "crop|plantedAt|regrow"
+     island/<CODE>/world/felled/t<id>   time a tree was felled
+     island/<CODE>/world/{ranch,build,xmas}   JSON strings
+     island/<CODE>/world/sky            { e, k, u }  (day epoch, weather, weather end) - written by the player in the lowest slot
+   Everything that is NOT in this list (bag, coins, XP, tools, forage) stays personal and is saved locally per island code. */
+const FB_CFG={apiKey:"AIzaSyA6QyrDKSKbLbYGluwaU6u3VM0KsGsjZjg",authDomain:"little-island-fc90e.firebaseapp.com",projectId:"little-island-fc90e",storageBucket:"little-island-fc90e.firebasestorage.app",messagingSenderId:"782065928829",appId:"1:782065928829:web:47dcd73fd65c799478ff14"};
+const FB_DB_URL='';          // normally empty: the game finds the database address itself. If it cannot, paste the address shown at the top of the Realtime Database page here.
+const SLOTCOL=['#e5533f','#3d8fd9','#e0a82e','#7a5cc4'];
+const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const COOP={code:COOPCODE.length===6?COOPCODE:'',on:false,db:null,uid:null,slot:-1,slotRef:null,applying:0,leader:true,actSeq:0,initial:true,online:true,
+  q:{edits:new Set(),farms:new Set(),felled:new Set()},last:{},rp:{},players:{},pendFarm:new Map(),snap:null,sendT:0,flushT:0,blobT:0,unstickT:0,lastSent:'',skyKey:''};
+const genCode=()=>{ const a=new Uint32Array(6); crypto.getRandomValues(a); let s=''; for(const v of a) s+=CODE_CH[v%CODE_CH.length]; return s; };
+const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+const withTimeout=(p,ms,msg)=>new Promise((ok,no)=>{ const t=setTimeout(()=>no(new Error(msg)),ms); p.then(v=>{ clearTimeout(t); ok(v); },e=>{ clearTimeout(t); no(e); }); });
+const fetchT=(u,ms)=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),ms); return fetch(u,{signal:c.signal,cache:'no-store'}).finally(()=>clearTimeout(t)); };
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('Không tải được '+src)); document.head.appendChild(s); }); }
+
+/* ---------- friendly error text ---------- */
+function fbErr(e){ const c=String((e&&e.code)||''), m=String((e&&e.message)||e||'');
+  if(/operation-not-allowed|admin-restricted/.test(c)) return 'Firebase chưa bật đăng nhập ẩn danh. Vào Build → Authentication → Sign-in method → Anonymous → Enable → Save.';
+  if(/PERMISSION_DENIED|permission_denied/i.test(c+m)) return 'Firebase từ chối truy cập. Kiểm tra mục Rules của Realtime Database đã dán đúng và bấm Publish chưa.';
+  if(/network|Failed to fetch|Không tải được/i.test(c+m)) return 'Không kết nối được Firebase. Kiểm tra mạng, và mở game bằng link GitHub Pages (không phải khung xem thử).';
+  return m||'Có lỗi khi kết nối co-op.'; }
+
+/* ---------- Firebase start-up ---------- */
+let fbP=null;
+async function findDbUrl(){ if(FB_DB_URL) return FB_DB_URL; try{ const s=localStorage.getItem('li-fb-url'); if(s) return s; }catch(e){}
+  const pid=FB_CFG.projectId, list=[`https://${pid}-default-rtdb.asia-southeast1.firebasedatabase.app`,`https://${pid}-default-rtdb.firebaseio.com`,`https://${pid}-default-rtdb.europe-west1.firebasedatabase.app`];
+  for(const u of list){ try{ const r=await fetchT(u+'/.json?shallow=true',4500); if(r.status!==404){ try{ localStorage.setItem('li-fb-url',u); }catch(e){} return u; } }catch(e){} }
+  return list[0]; }
+function fbInit(){ return fbP||(fbP=(async()=>{
+  if(!window.firebase){ await loadScript('vendor/firebase-app-compat.js'); await loadScript('vendor/firebase-auth-compat.js'); await loadScript('vendor/firebase-database-compat.js'); }
+  const url=await findDbUrl();
+  const app=firebase.apps.length?firebase.app():firebase.initializeApp(Object.assign({},FB_CFG,{databaseURL:url}));
+  const cred=await withTimeout(firebase.auth().signInAnonymously(),15000,'Không kết nối được Firebase (đăng nhập quá lâu).');
+  COOP.uid=cred.user.uid; COOP.db=firebase.database(app); return COOP.db; })().catch(e=>{ fbP=null; throw e; })); }
+const R=p=>COOP.db.ref('island/'+COOP.code+(p?'/'+p:''));
+const RC=(code,p)=>COOP.db.ref('island/'+code+(p?'/'+p:''));
+
+/* ---------- what the world looks like, as the database stores it ---------- */
+const farmStr=f=>`${f.c}|${f.at||0}|${f.re?1:0}`;
+const farmParse=s=>{ const p=String(s).split('|'); return CROP[p[0]] ? {c:p[0],at:+p[1]||0,re:p[2]==='1'} : null; };
+const blobRanch=()=>{ const r=ranchSave(); return JSON.stringify(r?{a:r.a,p:r.p}:null); };
+const blobBuild=()=>JSON.stringify(bldSave());
+const blobXmas=()=>JSON.stringify(xmasList);
+const BLOBS=[['ranch',blobRanch],['build',blobBuild],['xmas',blobXmas]];
+function worldSnap(){ const ed={}, fa={}, fe={}; for(const [i,t] of edits) ed['b'+i]=t; for(const [i,f] of farms) fa['f'+i]=farmStr(f); for(const [id,at] of felled) fe['t'+id]=Math.round(at);
+  return {edits:ed,farms:fa,felled:fe,ranch:blobRanch(),build:blobBuild(),xmas:blobXmas(),sky:{e:skyEpoch,k:wx.k,u:Math.round(wx.until)}}; }
+async function pushWorld(code,sn){ const ent=Object.entries(sn.edits);
+  for(let k=0;k<ent.length;k+=2500) await RC(code,'edits').update(Object.fromEntries(ent.slice(k,k+2500)));
+  const fa=Object.entries(sn.farms), fe=Object.entries(sn.felled), w={ranch:sn.ranch,build:sn.build,xmas:sn.xmas,sky:sn.sky};
+  for(const [k,v] of fa) w['farms/'+k]=v; for(const [k,v] of fe) w['felled/'+k]=v;
+  await RC(code,'world').update(w); }
+
+/* ---------- create / join (from the solo game, before the page reloads into co-op mode) ---------- */
+async function coopCreate(say){
+  if(island!=='home') throw new Error('Hãy về đảo nhà trước khi tạo đảo co-op.');
+  say('Đang kết nối Firebase…'); await fbInit();
+  let code='', ok=false;
+  for(let t=0;t<8 && !ok;t++){ code=genCode();
+    const r=await withTimeout(RC(code,'meta').transaction(c=>c===null?{host:COOP.uid,at:Date.now()}:undefined,undefined,false),15000,'Không ghi được vào cơ sở dữ liệu. Kiểm tra Rules và databaseURL.'); ok=r.committed; }
+  if(!ok) throw new Error('Không tạo được mã đảo, thử lại nhé.');
+  say('Đang đưa đảo của bạn lên mạng…'); saveNow();
+  await withTimeout(pushWorld(code,worldSnap()),60000,'Tải đảo lên quá lâu, kiểm tra mạng.');
+  try{ localStorage.setItem('little-island-coop-'+code,localStorage.getItem(SKEY)||JSON.stringify(serialize())); }catch(e){}
+  return code; }
+async function coopCheck(code,say){
+  say('Đang kết nối Firebase…'); await fbInit();
+  const m=await withTimeout(RC(code,'meta').once('value'),15000,'Không đọc được cơ sở dữ liệu. Kiểm tra databaseURL và Rules.');
+  if(!m.val()) throw new Error('Không tìm thấy đảo '+code+'. Kiểm tra lại mã nhé.');
+  const sl=(await withTimeout(RC(code,'slots').once('value'),15000,'Không đọc được danh sách người chơi.')).val()||{};
+  if([0,1,2,3].every(n=>sl[n] && sl[n].uid!==COOP.uid)) throw new Error('Đảo '+code+' đã đủ 4 người.');
+  return true; }
+const goCoop=code=>{ location.href=location.pathname+'?dao='+code; };
+const leaveCoop=()=>{ try{ if(COOP.slotRef) COOP.slotRef.remove(); }catch(e){} setTimeout(()=>{ location.href=location.pathname; },120); };
+
+/* ---------- boot in co-op mode: sign in, take a seat, download the island ---------- */
+const meNow=()=>({uid:COOP.uid,n:PC.name||'Bạn',s:PC.sex||'f'});
+async function claimSlot(){
+  for(let n=0;n<4;n++){ const ref=R('slots/'+n); let res;
+    try{ res=await withTimeout(ref.transaction(cur=>{ if(cur && cur.uid!==COOP.uid) return; return meNow(); },undefined,false),15000,'Không giữ được chỗ trên đảo.'); }catch(e){ if(/PERMISSION/i.test(String(e.code||e.message))) continue; throw e; }
+    if(res.committed){ COOP.slot=n; COOP.slotRef=ref; ref.onDisconnect().remove(); return n; } }
+  throw new Error('Đảo '+COOP.code+' đã đủ 4 người.'); }
+function setLoadMsg(t){ const b=$('#startB'); b.textContent=t; b.disabled=true; }
+async function coopBoot(){
+  setLoadMsg('Đang kết nối co-op…'); await fbInit();
+  const m=await withTimeout(R('meta').once('value'),15000,'Không đọc được cơ sở dữ liệu. Kiểm tra databaseURL và Rules.');
+  if(!m.val()) throw new Error('Không tìm thấy đảo '+COOP.code+'. Kiểm tra lại mã nhé.');
+  setLoadMsg('Đang giữ chỗ trên đảo…'); await claimSlot();
+  setLoadMsg('Đang tải đảo của cả nhóm…');
+  const [e,w]=await withTimeout(Promise.all([R('edits').once('value'),R('world').once('value')]),45000,'Tải đảo quá lâu, kiểm tra mạng.');
+  COOP.snap={edits:e.val()||{},world:w.val()||{}}; }
+function coopFail(e){ console.error(e); const b=$('#startB'); b.textContent=fbErr(e); b.disabled=true; $('#loading').hidden=false; const bb=$('#coopBack'); if(bb){ bb.hidden=false; bb.onclick=()=>{ location.href=location.pathname; }; } }
+/* the island record the game already knows how to load */
+function coopRecord(){ const sn=COOP.snap, ed=[], fa=[], fe=[];
+  for(const k in sn.edits) if(k[0]==='b') ed.push(+k.slice(1),+sn.edits[k]);
+  const f=sn.world.farms||{}; for(const k in f){ const p=farmParse(f[k]); if(p) fa.push([+k.slice(1),p.c,p.at]); }
+  const t=sn.world.felled||{}; for(const k in t) fe.push([+k.slice(1),+t[k]||0]);
+  return {edits:ed,farms:fa,felled:fe}; }
+function coopAfterLoad(){ const w=COOP.snap.world; COOP.applying++;
+  try{ const f=w.farms||{}; for(const k in f){ const p=farmParse(f[k]), i=+k.slice(1); if(p && p.re && farms.has(i)) farms.set(i,p); }
+    applyBlob('ranch',w.ranch,true); applyBlob('build',w.build,true); applyBlob('xmas',w.xmas,true);
+    if(w.sky && Number.isFinite(+w.sky.e)) skyLoad(w.sky); }
+  finally{ COOP.applying--; }
+  if(!saved) for(const r of REG_ISL[island]){ placeForage(r,2); if(r!==1 && Math.random()<.5) placeSmall(r); }   // a first visit gets its own forage
+  for(const [k,fn] of BLOBS) COOP.last[k]=fn(); }
+
+/* ---------- applying what other players did ---------- */
+function applyBlob(k,s,boot){ if(typeof s!=='string') return; let d; try{ d=JSON.parse(s); }catch(e){ return; }
+  if(k==='ranch'){ if(!d){ return; } if(!boot && ranchReady) ranchApplyLive(d); else { const keep=ranchPending&&ranchPending.ps; ranchLoad(Object.assign({},d,keep?{ps:keep}:{})); } }
+  else if(k==='build'){ bldLoad(d); }
+  else if(k==='xmas'){ xmasLoad(d); } }
+function ranchApplyLive(d){ const A=Array.isArray(d.a)?d.a:[];
+  for(let k=0;k<A.length;k++){ const x=A[k]; if(!Array.isArray(x) || !SPECIES[x[0]]) continue;
+    for(;;){ const a=animals[k]; if(!a){ spawnAnimal(x[0],{fed:+x[1]||0,played:!!x[2]}); break; }
+      if(a.sp===x[0]){ a.fed=+x[1]||0; a.played=!!x[2]; break; }
+      ranchG.remove(a.m.g); ranchG.remove(a.ind.g); animals.splice(k,1); } }
+  while(animals.length>A.length){ const a=animals.pop(); ranchG.remove(a.m.g); ranchG.remove(a.ind.g); }
+  if(Array.isArray(d.p)){ pond=d.p.filter(f=>Array.isArray(f) && POND_SP[f[0]]).slice(0,POND_MAX).map(f=>({k:f[0],at:+f[1]||0})); } }
+function applyEdit(k,v){ if(k[0]!=='b') return; const i=+k.slice(1), t=+v; if(!(i>=0 && i<vox.length) || !BL[t] || vox[i]===t) return;
+  const [x,y,z]=XYZ(i); COOP.applying++; try{ setB(x,y,z,t); }finally{ COOP.applying--; }
+  const pf=COOP.pendFarm.get(i); if(pf && vox[i]===FRM){ COOP.pendFarm.delete(i); COOP.applying++; try{ farms.set(i,pf); }finally{ COOP.applying--; } } }
+function applyFarm(k,v){ if(k[0]!=='f') return; const i=+k.slice(1);
+  if(v==null){ COOP.pendFarm.delete(i); if(farms.has(i)){ COOP.applying++; try{ farms.delete(i); }finally{ COOP.applying--; } } return; }
+  const p=farmParse(v); if(!p) return;
+  if(vox[i]!==FRM){ COOP.pendFarm.set(i,p); return; }
+  COOP.applying++; try{ farms.set(i,p); }finally{ COOP.applying--; } }
+function applyFelled(k,v){ if(k[0]!=='t') return; const id=+k.slice(1); COOP.applying++;
+  try{ if(v==null) felled.delete(id); else if(W.trees[id]) felled.set(id,+v||0); }finally{ COOP.applying--; } }
+
+/* ---------- sending what this player did ---------- */
+function flushDelta(){ const up={}; let n=0;
+  for(const i of COOP.q.edits){ const t=edits.get(i); if(t!==undefined){ up['edits/b'+i]=t; n++; } } COOP.q.edits.clear();
+  for(const i of COOP.q.farms){ const f=farms.get(i); up['world/farms/f'+i]=f?farmStr(f):null; n++; } COOP.q.farms.clear();
+  for(const id of COOP.q.felled){ const at=felled.get(id); up['world/felled/t'+id]=at===undefined?null:Math.round(at); n++; } COOP.q.felled.clear();
+  if(n) R('').update(up).catch(e=>console.warn('co-op update',e)); }
+function flushBlobs(){ const up={}; let n=0;
+  for(const [k,fn] of BLOBS){ const s=fn(); if(s!==COOP.last[k]){ COOP.last[k]=s; up['world/'+k]=s; n++; } }
+  if(COOP.leader){ const key=wx.k+'|'+Math.round(wx.until); if(key!==COOP.skyKey){ COOP.skyKey=key; up['world/sky']={e:skyEpoch,k:wx.k,u:Math.round(wx.until)}; n++; } }
+  if(n) R('').update(up).catch(e=>console.warn('co-op blobs',e)); }
+function sendMe(){ if(!started || !COOP.slotRef) return; const c=CH, k=c&&c.clips[c.base];
+  const o={uid:COOP.uid,n:PC.name||'Bạn',s:PC.sex||'f',x:+P.x.toFixed(2),y:+P.visY.toFixed(2),z:+P.z.toFixed(2),f:+P.face.toFixed(2),b:c?c.base:'idle',ts:+(k?k.a.timeScale:1).toFixed(2),a:c&&c.act?c.act:0,as:COOP.actSeq,ao:c&&c.actOnce?1:0,at:+((c&&c.act&&c.clips[c.act]?c.clips[c.act].a.timeScale:1)).toFixed(2)};
+  const j=JSON.stringify(o); if(j===COOP.lastSent) return; COOP.lastSent=j; COOP.slotRef.set(o).catch(e=>console.warn('co-op slot',e)); }
+
+/* ---------- the other players ---------- */
+function makeChar(sex){ return charData(sex).then(b=>new Promise((ok,no)=>new T.GLTFLoader().parse(b64buf(b),'',ok,no))).then(g=>sex==='u'?buildUnknown(g):buildChar(g)); }
+function makeTag(text,col){ const cv=document.createElement('canvas'); cv.width=320; cv.height=72; const g=cv.getContext('2d');
+  g.font='800 34px Nunito,Arial,sans-serif'; g.textAlign='center'; g.textBaseline='middle'; const w=Math.min(300,g.measureText(text).width+44);
+  g.fillStyle='rgba(255,250,240,.94)'; g.strokeStyle=col; g.lineWidth=6; g.beginPath(); g.roundRect?g.roundRect(160-w/2,8,w,56,28):g.rect(160-w/2,8,w,56); g.fill(); g.stroke();
+  g.fillStyle='#3b2e22'; g.fillText(text,160,37,w-30);
+  const tex=new T.CanvasTexture(cv); tex.encoding=T.sRGBEncoding; const sp=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,fog:false})); sp.scale.set(1.3,.29,1); sp.renderOrder=20; return sp; }
+function dropRemote(n){ const r=COOP.rp[n]; if(!r) return; scene.remove(r.grp); if(r.tag){ scene.remove(r.tag); r.tag.material.map.dispose(); r.tag.material.dispose(); } delete COOP.rp[n]; }
+function ensureRemote(n,v){ let r=COOP.rp[n]; if(r && r.uid!==v.uid){ dropRemote(n); r=null; }
+  if(!r){ r={n,uid:v.uid,grp:new T.Group(),sex:null,c:null,loading:false,tag:null,name:'',tx:0,ty:0,tz:0,tf:0,seen:false,aseq:-1,b:'idle',ts:1,pend:null}; r.grp.scale.setScalar(1.12); r.grp.visible=false; scene.add(r.grp); COOP.rp[n]=r; }
+  const name=cleanName(v.n)||'Bạn';
+  if(name!==r.name){ r.name=name; if(r.tag){ scene.remove(r.tag); r.tag.material.map.dispose(); r.tag.material.dispose(); } r.tag=makeTag(name,SLOTCOL[n]); r.tag.visible=false; scene.add(r.tag); }
+  const sex=(v.s==='m'||v.s==='u')?v.s:'f';
+  if(sex!==r.sex){ r.sex=sex; r.loading=true; if(r.c){ r.grp.remove(r.c.root); r.c=null; }
+    makeChar(sex).then(c=>{ if(COOP.rp[n]!==r || r.sex!==sex) return; r.c=c; r.loading=false; r.grp.add(c.root); if(r.pend) applyRemoteAct(r,r.pend); }).catch(e=>{ console.warn('Không dựng được nhân vật của bạn',e); r.loading=false; }); }
+  if(Number.isFinite(+v.x)){ r.tx=+v.x; r.ty=+v.y; r.tz=+v.z; r.tf=+v.f||0; if(!r.seen){ r.seen=true; r.grp.position.set(r.tx,r.ty,r.tz); r.grp.rotation.y=r.tf; } }
+  r.b=v.b||'idle'; r.ts=+v.ts||1; applyRemoteAct(r,v); return r; }
+function applyRemoteAct(r,v){ r.pend=v; const c=r.c; if(!c) return;
+  if(v.a){ if(v.as!==r.aseq){ r.aseq=v.as; playAct(v.a,{ts:+v.at||1,once:!!v.ao,from:v.a==='jump'?.3:0},c); } }
+  else { r.aseq=v.as; if(c.act) stopAct(.15,c); } }
+function tickRemotes(dt){ const k=Math.min(1,dt*9);
+  for(const n in COOP.rp){ const r=COOP.rp[n], g=r.grp; if(!r.seen) continue;
+    g.position.x+=(r.tx-g.position.x)*k; g.position.y+=(r.ty-g.position.y)*k; g.position.z+=(r.tz-g.position.z)*k;
+    let d=r.tf-g.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); g.rotation.y+=d*Math.min(1,dt*10);
+    if(r.tag){ r.tag.position.set(g.position.x,g.position.y+CHAR_H+.36,g.position.z); r.tag.visible=!!r.c; }
+    const c=r.c; if(!c){ g.visible=false; continue; } g.visible=true;
+    if(c.act){ if(clock>=c.actEnd) stopAct(.18,c); } if(!c.act) playBase(c,c.clips[r.b]?r.b:'idle',.22,r.ts);
+    c.mixer.update(dt); if(c.updateHands) c.updateHands(dt,false); } }
+
+/* ---------- who is here ---------- */
+function coopCount(){ return Object.values(COOP.players).filter(Boolean).length; }
+function coopRoster(){ COOP.leader=COOP.slot>=0 && Object.keys(COOP.players).every(n=>+n>=COOP.slot || !COOP.players[n]);
+  const c=$('#coopC'); if(c){ c.hidden=!COOP.on; $('#coopT').textContent=`${coopCount()}/4 · ${COOP.code}`; c.classList.toggle('off',!COOP.online); }
+  if(panelFill===coopFill && !panelEl.hidden) drawPanel(); }
+function onSlot(snap){ const n=+snap.key, v=snap.val(); if(!v) return; COOP.players[n]=v;
+  if(v.uid===COOP.uid){ coopRoster(); return; }
+  const isNew=!COOP.rp[n]; ensureRemote(n,v);
+  if(isNew && !COOP.initial){ toast(`${cleanName(v.n)||'Một bạn'} vừa vào đảo!`,3200); sfx('player_join'); }
+  coopRoster(); }
+function onGone(snap){ const n=+snap.key, v=COOP.players[n]; delete COOP.players[n];
+  if(v && v.uid!==COOP.uid){ if(!COOP.initial){ toast(`${cleanName(v.n)||'Một bạn'} đã rời đảo.`,3000); sfx('player_leave'); } dropRemote(n); }
+  coopRoster(); }
+
+/* ---------- start listening once the island is on screen ---------- */
+function coopReady(){ if(COOP.on) return; COOP.on=true; $('#coopC').hidden=false;
+  const E=R('edits'), F=R('world/farms'), L=R('world/felled');
+  E.on('child_added',s=>applyEdit(s.key,s.val())); E.on('child_changed',s=>applyEdit(s.key,s.val()));
+  F.on('child_added',s=>applyFarm(s.key,s.val())); F.on('child_changed',s=>applyFarm(s.key,s.val())); F.on('child_removed',s=>applyFarm(s.key,null));
+  L.on('child_added',s=>applyFelled(s.key,s.val())); L.on('child_changed',s=>applyFelled(s.key,s.val())); L.on('child_removed',s=>applyFelled(s.key,null));
+  for(const k of ['ranch','build','xmas']) R('world/'+k).on('value',s=>{ const v=s.val(); if(typeof v!=='string' || v===COOP.last[k]) return; COOP.applying++; try{ applyBlob(k,v,false); }finally{ COOP.applying--; } const fn=BLOBS.find(b=>b[0]===k)[1]; COOP.last[k]=fn(); });
+  R('world/sky').on('value',s=>{ const d=s.val(); if(!d || COOP.leader || !WEATHER[d.k]) return; if(Number.isFinite(+d.e)) skyEpoch=+d.e; if(wx.k!==d.k) setWeather(d.k); wx.until=+d.u||wx.until; COOP.skyKey=d.k+'|'+Math.round(wx.until); });
+  const S=R('slots'); S.on('child_added',onSlot); S.on('child_changed',onSlot); S.on('child_removed',onGone);
+  COOP.db.ref('.info/connected').on('value',s=>{ const on=!!s.val(); const was=COOP.online; COOP.online=on; coopRoster();
+    if(on && !was && COOP.slotRef){ COOP.lastSent=''; COOP.slotRef.set(meNow()).then(()=>{ COOP.slotRef.onDisconnect().remove(); sendMe(); }).catch(()=>{}); toast('Đã nối lại mạng.',2500); }
+    else if(!on) toast('Mất kết nối mạng. Đang thử nối lại…',3500); });
+  /* timers, not the draw loop: a tab in the background still shares what the player did */
+  setInterval(sendMe,120); setInterval(flushDelta,350); setInterval(flushBlobs,1200);
+  setTimeout(()=>{ COOP.initial=false; },2500);
+  window.addEventListener('pagehide',()=>{ try{ COOP.slotRef&&COOP.slotRef.remove(); }catch(e){} }); }
+function coopStarted(){ if(!COOP.code) return; sendMe(); }
+function tickCoop(dt){ if(!COOP.on) return; tickRemotes(dt);
+  if((COOP.unstickT+=dt)>.5){ COOP.unstickT=0; if(started && !flight && boxHit(P.x,P.y,P.z,HW,PH)){ let n=1; while(n<5 && boxHit(P.x,P.y+n,P.z,HW,PH)) n++; P.y+=n; P.vy=0; P.visY=P.y; } } }
+/* put this player's own changes on the wire */
+if(COOP.code){ const hook=(m,q)=>{ const s0=m.set.bind(m), d0=m.delete.bind(m);
+    m.set=(k,v)=>{ const r=s0(k,v); if(COOP.on && !COOP.applying) q.add(k); return r; };
+    m.delete=k=>{ const had=m.has(k), r=d0(k); if(had && COOP.on && !COOP.applying) q.add(k); return r; }; };
+  hook(edits,COOP.q.edits); hook(farms,COOP.q.farms); hook(felled,COOP.q.felled); }
+
+/* ---------- the "play with friends" window ---------- */
+let coopMsg='', coopBusy=false;
+function copyText(t,done){ const ok=()=>{ done&&done(); }; try{ navigator.clipboard.writeText(t).then(ok,()=>{ prompt('Sao chép nội dung này:',t); }); }catch(e){ prompt('Sao chép nội dung này:',t); } }
+function coopFill(b){
+  if(COOP.code){
+    const big=el('div','coopCode',COOP.code); b.append(big);
+    b.append(el('p','note','Gửi mã hoặc link này cho bạn bè. Mỗi đảo có tối đa 4 người.'));
+    const r1=el('div','row2'), c1=el('button','go alt','Sao chép mã'), c2=el('button','go','Sao chép link mời'); c1.type=c2.type='button';
+    c1.onclick=()=>copyText(COOP.code,()=>toast('Đã sao chép mã đảo.',1800)); c2.onclick=()=>copyText(location.origin+location.pathname+'?dao='+COOP.code,()=>toast('Đã sao chép link mời.',1800)); r1.append(c1,c2); b.append(r1);
+    b.append(el('h3',null,`Trên đảo (${coopCount()}/4)`));
+    const ul=el('div','coopList');
+    for(let n=0;n<4;n++){ const v=COOP.players[n], li=el('div','coopRow'+(v?'':' empty')), dot=el('span','dotc'); dot.style.setProperty('--c',SLOTCOL[n]); dot.style.background=SLOTCOL[n];
+      const nm=v?(cleanName(v.n)||'Bạn')+(v.uid===COOP.uid?' (bạn)':''):'Chỗ trống'; li.append(dot,el('b',null,nm)); if(v) li.append(el('small',null,v.s==='m'?'Nam':v.s==='u'?'Unknown':'Nữ')); ul.append(li); }
+    b.append(ul);
+    b.append(el('p','note','Đất, ruộng, vật nuôi, công trình và thời tiết dùng chung. Túi đồ, lá và kinh nghiệm là của riêng mỗi người. Khinh khí cầu chưa bay được khi chơi co-op.'));
+    const lv=el('button','go alt','Về đảo của mình (rời co-op)'); lv.type='button'; lv.style.cssText='margin-top:6px'; lv.onclick=leaveCoop; b.append(lv); return; }
+  b.append(el('p',null,'Chơi cùng tối đa 4 người trên một đảo. Đất, ruộng, vật nuôi và công trình dùng chung. Túi đồ, lá và kinh nghiệm là của riêng mỗi người.'));
+  const st=el('p','note coopMsg',coopMsg); st.setAttribute('role','status');
+  const mk=el('button','go','Tạo đảo co-op từ đảo hiện tại'); mk.type='button'; mk.disabled=coopBusy;
+  mk.onclick=()=>{ if(coopBusy) return; coopBusy=true; const say=t=>{ coopMsg=t; if(panelFill===coopFill) drawPanel(); }; say('Đang bắt đầu…');
+    coopCreate(say).then(code=>{ say('Xong! Đảo '+code+' đã sẵn sàng, đang chuyển vào…'); setTimeout(()=>goCoop(code),600); }).catch(e=>{ coopBusy=false; say(fbErr(e)); }); };
+  b.append(mk);
+  b.append(el('h3',null,'Vào đảo của bạn bè'));
+  const row=el('div','row2'), inp=el('input'); inp.type='text'; inp.maxLength=6; inp.placeholder='MÃ 6 KÝ TỰ'; inp.autocomplete='off'; inp.spellcheck=false; inp.className='coopIn'; inp.value=coopMsgCode;
+  inp.addEventListener('input',()=>{ inp.value=cleanCode(inp.value); coopMsgCode=inp.value; }); inp.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') jn.click(); });
+  const jn=el('button','go alt','Vào đảo'); jn.type='button'; jn.disabled=coopBusy;
+  jn.onclick=()=>{ const code=cleanCode(inp.value); if(code.length!==6){ coopMsg='Mã đảo gồm 6 ký tự.'; drawPanel(); return; } if(coopBusy) return; coopBusy=true; const say=t=>{ coopMsg=t; if(panelFill===coopFill) drawPanel(); };
+    saveNow(); coopCheck(code,say).then(()=>{ say('Đang vào đảo '+code+'…'); goCoop(code); }).catch(e=>{ coopBusy=false; say(fbErr(e)); }); };
+  row.append(inp,jn); b.append(row); b.append(st);
+  b.append(el('p','note','Lưu ý: chơi co-op cần mở game bằng link GitHub Pages của bạn, không phải khung xem thử.')); }
+let coopMsgCode='';
+function openCoop(){ coopMsg=''; coopBusy=false; openPanel(COOP.code?'Đảo co-op':'Chơi cùng bạn bè',coopFill); }
+$('#bCoop').onclick=openCoop; $('#coopC').onclick=openCoop;
+
 /* ================= HUD: coins, hints, floating numbers, region banner ================= */
 const coinsEl=$('#coins'), hintEl=$('#hint'), chipEl=$('#chip'), toastEl=$('#toast'), bubEl=$('#bub'), panelEl=$('#panel'), pTitle=$('#pTitle'), pBody=$('#pBody'), veil=$('#veil'), actT=$('#actT');
 const LEAF='<svg viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-15 0 10-6 15-15 15z" fill="#c4ec8f" stroke="#4f8a32" stroke-width="2.4" stroke-linejoin="round"/></svg>';
@@ -2614,6 +2897,7 @@ function arrow(g,x,y,a,s,fill){ g.save(); g.translate(x,y); g.rotate(a); g.begin
 function marker(g,x,y,s,kind){ g.save(); g.translate(x,y); g.lineWidth=Math.max(1.5,s*.2); g.strokeStyle='#fff';
   if(kind==='chest'||kind==='open'){ g.fillStyle=kind==='open'?'#c9a25a':'#f5c451'; g.fillRect(-s*.7,-s*.5,s*1.4,s); g.strokeRect(-s*.7,-s*.5,s*1.4,s); g.fillStyle='#7a4a24'; if(kind==='chest'){ g.font=`800 ${s*1.2}px Nunito,sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText('?',0,s*.08); } else { g.beginPath(); g.moveTo(-s*.4,0); g.lineTo(-s*.1,s*.3); g.lineTo(s*.45,-s*.3); g.strokeStyle='#5a3a1c'; g.stroke(); } }
   else if(kind==='home'){ g.fillStyle='#e27c4a'; g.beginPath(); g.moveTo(0,-s); g.lineTo(s,0); g.lineTo(s*.7,0); g.lineTo(s*.7,s*.8); g.lineTo(-s*.7,s*.8); g.lineTo(-s*.7,0); g.lineTo(-s,0); g.closePath(); g.fill(); g.stroke(); }
+  else if(/^p[0-3]$/.test(kind)){ g.fillStyle=SLOTCOL[+kind[1]]; g.beginPath(); g.arc(0,0,s*.55,0,6.283); g.fill(); g.stroke(); }
   else if(kind==='pip'){ g.fillStyle='#d0612f'; g.beginPath(); g.arc(0,0,s*.6,0,6.283); g.fill(); g.stroke(); }
   else if(kind==='spark'){ g.fillStyle='#ffe27a'; g.beginPath(); g.arc(0,0,s*.35,0,6.283); g.fill(); }
   else if(kind==='forge'){ g.fillStyle='#7a7c86'; g.fillRect(-s*.6,-s*.6,s*1.2,s*1.2); g.strokeRect(-s*.6,-s*.6,s*1.2,s*1.2); g.fillStyle='#ff9a3c'; g.fillRect(-s*.25,-s*.1,s*.5,s*.4); }
@@ -2627,7 +2911,8 @@ function mapMarks(g,toXY,s,near){
   if(W.dock){ const [dx,dy]=toXY(W.dock.x+1.5,W.dock.z+1.5); marker(g,dx,dy,s*.9,'dock'); }
   for(const [x,y,z] of W.suns){ const lit=get(x,y,z)===SUL; if(!lit && near && Math.hypot(x-P.x,z-P.z)>near) continue; const [a,b]=toXY(x+.5,z+.5); marker(g,a,b,s,lit?'sunlit':'sun'); }
   if(level('treasure')>=2) for(const i of sparks){ const [x,,z]=XYZ(i); const [a,b]=toXY(x+.5,z+.5); marker(g,a,b,s,'spark'); }
-  for(const c of W.chests){ const open=get(c.x,c.y,c.z)===CHO; if(!open && near && Math.hypot(c.x-P.x,c.z-P.z)>near) continue; const [a,b]=toXY(c.x+.5,c.z+.5); marker(g,a,b,s,open?'open':'chest'); } }
+  for(const c of W.chests){ const open=get(c.x,c.y,c.z)===CHO; if(!open && near && Math.hypot(c.x-P.x,c.z-P.z)>near) continue; const [a,b]=toXY(c.x+.5,c.z+.5); marker(g,a,b,s,open?'open':'chest'); }
+  if(COOP.on) for(const n in COOP.rp){ const r=COOP.rp[n]; if(!r.seen) continue; const [a,b]=toXY(r.grp.position.x,r.grp.position.z); marker(g,a,b,s*.85,'p'+n); } }
 let mmT=0;
 function drawMM(){ sizeMM(); if(mmDirty){ bctx.putImageData(img,0,0); mmDirty=false; } const S=mmc.width, R=34, g=mmx;
   g.fillStyle='#cfe7f4'; g.fillRect(0,0,S,S); g.imageSmoothingEnabled=false; g.drawImage(base,P.x-R,P.z-R,R*2,R*2,0,0,S,S);
@@ -2718,9 +3003,10 @@ function openMenu(){ openPanel('Cài đặt và hướng dẫn',b=>{
   const chk=(label,val,fn)=>{ const l=el('label','chk'), i=el('input'); i.type='checkbox'; i.checked=val; i.addEventListener('change',()=>fn(i.checked)); l.append(i,label); b.append(l); };
   chk('Chế độ nhẹ: tắt đổ bóng, nhìn gần hơn (đỡ giật trên điện thoại)',opt.light,v=>{ opt.light=v; applyQuality(); dirtySave=true; });
   chk('Nhạc nền, gió hát và âm thanh môi trường',opt.music,v=>{ initAudio(); setMusic(v); dirtySave=true; });
-  chk('Thử nhanh: cây lớn và cây mọc lại nhanh gấp 10',clk.speed>1,v=>{ const n=now(); clk={base:n,real:Date.now(),speed:v?10:1}; dirtySave=true; });
+  if(!COOP.code) chk('Thử nhanh: cây lớn và cây mọc lại nhanh gấp 10',clk.speed>1,v=>{ const n=now(); clk={base:n,real:Date.now(),speed:v?10:1}; dirtySave=true; });
   const cb=el('button','go',`Đổi nhân vật hoặc tên (${PC.sex==='f'?'Nữ':PC.sex==='m'?'Nam':PC.sex==='u'?'Unknown':'chưa chọn'}${PC.name?' · '+PC.name:''})`); cb.type='button'; cb.style.cssText='margin:0 0 4px';
   cb.addEventListener('click',()=>{ closePanel(); openCreator('edit'); }); b.append(cb);
+  const cob=el('button','go alt',COOP.code?`Đảo co-op ${COOP.code}`:'Chơi cùng bạn bè (co-op)'); cob.type='button'; cob.style.cssText='margin:0 0 4px'; cob.addEventListener('click',()=>{ closePanel(); openCoop(); }); b.append(cob);
   b.append(el('h3',null,'Cách chơi'));
   const ul=el('ul'); ul.style.cssText='margin:0 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15px';
   for(const t of (touchUI?['Cần điều khiển trái: đi. Đẩy hết cỡ để chạy.','Nút tròn lớn: làm việc với thứ đang được viền trắng. Giữ nút để đào hay chặt liên tục.','Kéo màn hình: xoay camera. Chụm hai ngón: phóng to, thu nhỏ.','Chạm thẳng vào một khối ở gần cũng làm việc được.']
@@ -2803,7 +3089,7 @@ function applyGlobal(d){
   else { isl=d.isl && typeof d.isl==='object' ? d.isl : {}; island=ISLANDS[d.island] ? d.island : 'home'; } }
 function placeFromSave(){ const p=(isl[island]||{}).p;
   if(Array.isArray(p) && p.length>=4 && p.every(Number.isFinite)){ Object.assign(P,{x:clamp(p[0],0,SX-1),y:p[1],z:clamp(p[2],0,SZ-1),face:p[3]}); if(boxHit(P.x,P.y,P.z,HW,PH) || P.y<0) respawnHome(); P.visY=P.y; } else respawnHome(); }
-function newGame(){ for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); give('xmastree',1); xmasGift=true; respawnHome(); P.face=Math.PI; }
+function newGame(){ if(!COOP.code) for(const [x,z] of W.farmSeed) farms.set(I(x,G,z),{c:'wheat',at:now()-CROP.wheat.t*1000+5000}); coins=150; give('s_wheat',6); give('s_corn',3); give('f_perch',3); give('xmastree',1); xmasGift=true; if(COOP.code){ give('feed',5); give('bait',10); } respawnHome(); P.face=Math.PI; }
 function welcomeBack(){ const ms=Date.now()-(+saved.saved||Date.now()); if(ms<60e3) return;
   const list=island==='home' ? [...farms.values()] : ((isl.home && isl.home.farms)||[]).map(f=>({c:f[1],at:f[2]})).filter(f=>CROP[f.c]);
   let ripe=0, dead=0; for(const f of list){ const st=cropStage(f); if(st===3) ripe++; else if(st===4) dead++; }
@@ -2825,7 +3111,8 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
     ix+=joy.x; iz-=joy.y; run=keys.has('shift') || Math.hypot(joy.x,joy.y)>.97; jump=keys.has(' ') || jumpHeld; }
   if(flight) tickFlight(dt); else physics(dt,ix,iz,run,jump);
   if(free){ const holding=keys.has('e')||keys.has('f')||keys.has('enter')||actHeld; if(holding){ actTm-=dt; if(actTm<=0){ doAction(actFirst,null); actFirst=false; actTm=.3; } } else { actTm=0; actFirst=true; } }
-  P.visY+=(P.y-P.visY)*Math.min(1,dt*14);
+  { const lift=P.swim && Math.hypot(P.vx,P.vz)>.35 ? .55 : 0; P.swimLift=(P.swimLift||0)+(lift-(P.swimLift||0))*Math.min(1,dt*5);   // lying flat while swimming: sit higher in the water
+    P.visY+=(P.y+P.swimLift-P.visY)*Math.min(1,dt*14); }
   const moving=Math.hypot(P.vx,P.vz)>.6 && P.ground, hop=moving&&!reduce?Math.abs(Math.sin(P.walk*2.2))*.12:0;
   momo.position.set(P.x,P.visY+(CH?hop*.35:hop),P.z); momo.rotation.y=P.face+(creating && !reduce?Math.sin(clock*.6)*.35:0); mBody.scale.y=moving?1:1+Math.sin(clock*3)*.025;
   if(swingT>0){ swingT=Math.max(0,swingT-dt); const s=Math.sin((1-swingT/.3)*Math.PI); if(!CH){ mBody.rotation.x=s*.28; toolG.rotation.x=-1.7*s; } }
@@ -2835,7 +3122,7 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
   if(free) updateTarget(); else { target=null; placeAt=null; AT=null; }
   paintHL(); paintHint();
   tickCam(dt); tickChunks(flight?6:2); if(decoDirty) rebuildDeco();
-  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); tickNight(dt); ambience();
+  tickParts(dt); tickGlints(); tickCrops(); tickPip(); tickRanch(dt); tickBuild(dt); tickProps(dt); soundTick(dt); tickFish(dt); windTick(dt); tickFloats(dt); if(!flight) tickRegion(dt); tickSky(dt); tickNight(dt); tickCoop(dt); ambience();
   if(forgeFire) forgeFire.scale.y=.3+Math.sin(clock*13)*.05+Math.sin(clock*7)*.04;
   if((slowT+=dt)>3){ slowT=0; tickRegrow(); if(!flight && started) tickRegions(); }
   if((mmTick+=dt)>.15){ mmTick=0; drawMM(); }
@@ -2846,8 +3133,14 @@ function frame(ts){ const dt=Math.min(.05,Math.max(0,(ts-last)/1000)); last=ts; 
 const progEl=$('#prog'); const prog=p=>{ progEl.style.width=Math.round(p)+'%'; };
 function boot(){ prog(6); setTimeout(()=>{ try{
     buildStall(); buildForge(); buildBalloon();
+    if(COOP.code){ coopBoot().then(bootWorld).catch(coopFail); return; }
+    bootWorld();
+  }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); } },60); }
+function bootWorld(){ try{
     if(saved) applyGlobal(saved);
-    loadIsland(saved ? isl[island] : null); prog(40);
+    if(COOP.code){ island='home'; clk={base:Date.now(),real:Date.now(),speed:1}; if(!saved && soloPC && (soloPC.sex==='f'||soloPC.sex==='m'||soloPC.sex==='u')){ PC.sex=soloPC.sex; PC.name=cleanName(soloPC.name); } }   // everyone shares one clock
+    loadIsland(COOP.code ? coopRecord() : (saved ? isl[island] : null)); prog(40);
+    if(COOP.code) coopAfterLoad();
     if(saved) placeFromSave(); else newGame();
     if(PC.sex) setChar(PC.sex); paintWho();
     paintTools(); applyQuality(); hud(); setMode(mode);
@@ -2856,11 +3149,11 @@ function boot(){ prog(6); setTimeout(()=>{ try{
     const step=()=>{ const t0=performance.now(); try{ while(k<order.length && performance.now()-t0<30) buildChunk(order[k++]); }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); return; }
       prog(40+60*k/order.length); if(k<order.length) requestAnimationFrame(step); else ready(); };
     requestAnimationFrame(step);
-  }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); } },60); }
-function ready(){ const b=$('#startB'); b.disabled=false; b.textContent=saved?'Chơi tiếp':'Bắt đầu chơi'; try{ b.focus(); }catch(e){} requestAnimationFrame(ts=>{ last=ts; frame(ts); }); }
+  }catch(err){ console.error(err); fail('Có lỗi khi dựng đảo: '+err.message); } }
+function ready(){ const b=$('#startB'); b.disabled=false; b.textContent=COOP.code?'Vào đảo co-op':saved?'Chơi tiếp':'Bắt đầu chơi'; if(COOP.code) coopReady(); try{ b.focus(); }catch(e){} requestAnimationFrame(ts=>{ last=ts; frame(ts); }); }
 function paintWho(){ $('#who').textContent=PC.name?`Bạn là ${PC.name}`:'Khám phá đảo lớn'; }
 $('#startB').onclick=()=>{ $('#loading').hidden=true; initAudio(); if(PC.sex && PC.name) beginPlay(); else openCreator('new'); };
-function beginPlay(){ started=true; setMuted(opt.muted); curRegion=-1; paintWho(); dirtySave=true;
+function beginPlay(){ started=true; setMuted(opt.muted); curRegion=-1; paintWho(); dirtySave=true; coopStarted();
   if(!saved) setTimeout(()=>toast(`Chào ${pcName()}! `+'Ruộng lúa mì cạnh nhà sắp chín rồi. Lại gần, bấm để thu hoạch, rồi theo lối mòn đi khám phá nhé!',6000),500); else welcomeBack(); };
 window.__li={get CH(){return CH},P,get clock(){return clock},playAct,stopAct,emote};   // for debugging in the browser console
 boot();

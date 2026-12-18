@@ -195,6 +195,10 @@ const SOUND_LIST=[
   ['step_wood','Bước chân','Đi trên ván gỗ, sàn công trình',{v:3,len:'0,1–0,3 giây'}],
   ['step_snow','Bước chân','Đi trên tuyết',{v:3,len:'0,1–0,3 giây'}],
   ['step_water','Bước chân','Lội và bơi trong nước',{v:3,len:'0,2–0,4 giây'}],
+  ['splash_in','Bước chân','Nhảy hoặc lội xuống chỗ nước sâu, bắt đầu bơi',{len:'0,4–0,8 giây'}],
+  ['swim_stroke','Bước chân','Mỗi nhịp sải tay khi bơi',{v:3,len:'0,3–0,6 giây'}],
+  ['player_join','Co-op','Có bạn vào đảo',{len:'0,5–1 giây'}],
+  ['player_leave','Co-op','Có bạn rời đảo',{len:'0,5–1 giây'}],
   ['jump','Bước chân','Nhảy lên',{len:'0,2 giây'}],
   ['land','Bước chân','Rơi từ cao xuống đất',{len:'0,3 giây'}],
   ['chop','Làm việc','Rìu chặt vào thân cây',{v:3,len:'0,2–0,4 giây'}],
@@ -274,7 +278,7 @@ const SOUND_LIST=[
   ['emote_tired','Nhân vật','Biểu cảm mệt',{len:'0,5–1,5 giây'}]];
 const SND_OPT=Object.fromEntries(SOUND_LIST.map(r=>[r[0],r[3]||{}]));
 /* when your file is missing, these keys borrow the built-in sound of another key */
-const SND_FALLBACK={firefly_catch:'forage',xmas_place:'build_done',rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
+const SND_FALLBACK={splash_in:'plop',swim_stroke:'water',player_join:'coin',player_leave:'plop',firefly_catch:'forage',xmas_place:'build_done',rain_start:'water',dig_soil:'dig',dig_sand:'dig',grass_sow:'soil',island_grow:'place',fall_void:'land',gate_open:'place',gate_close:'place',harvest_low:'harvest',wither:'dig',forage:'harvest',fish_escape:'plop',pet:'feed',collect:'harvest',pond_stock:'plop',build_done:'levelup',knock:'mine',pack:'break',
   mill_start:'soil',ws_start:'soil',forge:'levelup',treasure:'chest',sunstone:'crystal',sell:'coin',char_select:'place'};
 let ac=null, master=null, rev=null, vbus=null, musicG=null, padG=null, noiseBuf=null, chimeAt=0, ambAt=0, PAN=0;
 const SND={};                       // name -> [{buf}|{el}] loaded variants

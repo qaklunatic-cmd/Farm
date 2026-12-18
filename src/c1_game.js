@@ -5,7 +5,9 @@ const T=THREE;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touchUI=matchMedia('(pointer: coarse)').matches;
 if(touchUI) document.body.classList.add('touch');
-const SKEY='little-island-explore-v1';
+const COOPCODE=(()=>{ try{ const c=(new URLSearchParams(location.search).get('dao')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6); return c.length===6?c:''; }catch(e){ return ''; } })();   // ?dao=CODE opens a co-op island
+const SKEY=COOPCODE?'little-island-coop-'+COOPCODE:'little-island-explore-v1';
+let soloPC=null; if(COOPCODE){ try{ const d=JSON.parse(localStorage.getItem('little-island-explore-v1')||'null'); if(d && d.pc) soloPC=d.pc; }catch(e){} }   // a newcomer keeps the character they made in their own game
 let saved=null; try{ const s=localStorage.getItem(SKEY), d=s?JSON.parse(s):null; if(d && (d.v===1 || d.v===2)) saved=d; }catch(e){ saved=null; }
 const opt={light:touchUI, muted:false, music:true};
 if(saved && saved.opt){ opt.light=!!saved.opt.light; opt.muted=!!saved.opt.muted; opt.music=saved.opt.music!==false; }
@@ -141,27 +143,35 @@ const bobber=new T.Group(); vb(bobber,.14,.1,.14,'#ffffff',0,0,0); vb(bobber,.14
 
 /* ---------- player physics ---------- */
 const HW=.32, PH=1.65, REACH=4.9;
-const P={x:W.spawn[0],y:W.spawn[1],z:W.spawn[2],vx:0,vy:0,vz:0,face:Math.PI,ground:false,water:false,walk:0,step:0,vy0:0,visY:W.spawn[1]};
+const P={x:W.spawn[0],y:W.spawn[1],z:W.spawn[2],vx:0,vy:0,vz:0,face:Math.PI,ground:false,water:false,swim:false,walk:0,step:0,vy0:0,visY:W.spawn[1]};
 function respawnHome(msg){ Object.assign(P,{x:W.spawn[0],y:W.spawn[1]+.2,z:W.spawn[2],vx:0,vy:0,vz:0}); P.visY=P.y; if(msg) toast(msg,4200); }
 function stepAxis(ax,d){ const nx=ax==='x'?P.x+d:P.x, nz=ax==='z'?P.z+d:P.z;
   if(!boxHit(nx,P.y,nz,HW,PH)){ P.x=nx; P.z=nz; return; }
-  const up=Math.floor(P.y+.01)+1;   // climb one block automatically
+  const up=P.swim ? Math.ceil(P.y+1.1) : Math.floor(P.y+.01)+1;   // climb one block automatically (a swimmer hauls out onto the bank)
   if((P.ground || P.water) && !boxHit(nx,up,nz,HW,PH) && !boxHit(P.x,up,P.z,HW,PH)){ P.y=up; P.x=nx; P.z=nz; return; }
   if(ax==='x') P.vx=0; else P.vz=0; }
 function physics(dt,ix,iz,run,jump){
   const fx=-Math.sin(view.yaw), fz=-Math.cos(view.yaw), rx=Math.cos(view.yaw), rz=-Math.sin(view.yaw);
   let wx=fx*iz+rx*ix, wz=fz*iz+rz*ix; const L=Math.hypot(wx,wz), mag=Math.min(1,L); if(L>1e-3){ wx/=L; wz/=L; }
   P.water=boxWater(P.x,P.y,P.z);
+  /* deep water: the character floats at the surface and swims; shallow water is only waded through */
+  const wasSwim=P.swim; let swimY=0;
+  if(P.water){ const fx=Math.floor(P.x), fz=Math.floor(P.z); let wy=Math.floor(P.y+.5); while(get(fx,wy+1,fz)===WTR) wy++;
+    let by=wy; while(by>0 && get(fx,by,fz)===WTR) by--; const surf=wy+1-.14, depth=surf-(by+1);
+    P.swim=depth>=1.7; swimY=surf-1.15; } else P.swim=false;
+  if(P.swim && !wasSwim) sfx('splash_in'); 
   const sp=(run?3.8:1.8)*(P.water?.55:1)*mag, k=Math.min(1,dt*(P.ground?14:5));
   P.vx+=(wx*sp-P.vx)*k; P.vz+=(wz*sp-P.vz)*k;
   if(mag>.1 && !fish){ const tgt=Math.atan2(wx,wz); let d=tgt-P.face; d=Math.atan2(Math.sin(d),Math.cos(d)); P.face+=d*Math.min(1,dt*12); }
   if(jump && (P.ground || P.water)){ P.vy=P.water?4.4:8.3; P.ground=false; if(!P.water) sfx('jump'); }
   const n=Math.ceil(dt/.016), h=dt/n, wasAir=!P.ground;
   for(let s=0;s<n;s++){ P.vy=Math.max(P.water?-3:-30,P.vy-(P.water?9:26)*h);
+    if(P.swim && !jump) P.vy+=((swimY-P.y)*18-P.vy*5)*h+9*h;   // buoyancy: a soft spring toward the surface
     stepAxis('x',P.vx*h); stepAxis('z',P.vz*h);
     const ny=P.y+P.vy*h;
     if(P.vy<=0){ if(boxHit(P.x,ny,P.z,HW,PH)){ P.y=Math.floor(ny)+1; if(P.vy<-12 && wasAir) sfx('land'); P.vy=0; P.ground=true; } else { P.y=ny; P.ground=false; } }
     else { if(boxHit(P.x,ny,P.z,HW,PH)) P.vy=0; else P.y=ny; P.ground=false; } }
+  if(P.swim && mag>.1){ P.step+=dt*sp; if(P.step>1.5){ P.step=0; sfx('swim_stroke'); } }
   if(P.ground && mag>.1){ P.walk+=dt*sp; P.step+=dt*sp; if(P.step>1.7){ P.step=0; footstep(); } }
   if(P.y<-8){ sfx('fall_void'); const nf=refillHoles(); respawnHome(`${pcName()} rơi khỏi đảo! Một đám mây đã đỡ và đưa về chỗ xuất phát.`+(nf?' Các hố đã đào được lấp lại.':'')); }; }
 function footstep(){ const t=get(Math.floor(P.x),Math.floor(P.y-.1),Math.floor(P.z)); sfx('step',t); }

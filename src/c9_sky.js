@@ -138,7 +138,7 @@ const CDUSK=new T.Color(0xffa565), CGREY=new T.Color(0x9aa6b0), tmpC=new T.Color
 const clockEl=document.getElementById('clockT'), wxEl=document.getElementById('wxT'), wxIco=document.getElementById('wxI');
 let skyHud='';
 function tickSky(dt){
-  if(Date.now()>wx.until) setWeather(pickWeather());
+  if(Date.now()>wx.until && (!COOP.on || COOP.leader)) setWeather(pickWeather());
   const k=wx.k, rate=Math.min(1,dt*.14), indoor=under>.5;
   const tc=({cloudy:.6,rain:.85,storm:1,fog:.5})[k]||0; wAmt.cloud+=clamp(tc-wAmt.cloud,-rate,rate);
   const tr=k==='storm'?1:k==='rain'?.7:0, tf=k==='fog'?1:0;

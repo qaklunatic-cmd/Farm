@@ -68,12 +68,12 @@ function playBase(c,name,fade=.22,ts=1){ const k=c.clips[name]; if(!k) return; i
   if(old && fade>0) k.a.crossFadeFrom(old.a,fade,false); else if(old) old.a.stop();
   c.base=name; if(!c.act) swOnly(c,name); }
 /* one action on top of the walk/idle cycle: tool swings, planting, emotes… */
-function playAct(name,{ts=1,once=false,from=0}={}){ const c=CH; if(!c || !c.clips[name]) return;
+function playAct(name,{ts=1,once=false,from=0}={},cc){ const c=cc||CH; if(!c || !c.clips[name]) return; if(!cc) COOP.actSeq=(COOP.actSeq+1)|0;   // cc: another player's character (co-op)
   const k=c.clips[name], now=clock;
   if(c.act===name && !once){ c.actEnd=Math.max(c.actEnd,now+k.dur/ts*.95); return; }
   stopAct(.08); k.a.reset(); k.a.time=from; k.a.timeScale=ts; k.a.setLoop(once?T.LoopOnce:T.LoopRepeat); k.a.clampWhenFinished=true; k.a.enabled=true; k.a.setEffectiveWeight(1); k.a.play();
   k.a.crossFadeFrom(c.clips[c.base].a,.12,false); c.act=name; c.actOnce=once; c.actEnd=now+(k.dur-from)/ts; swOnly(c,name); }
-function stopAct(fade=.18){ const c=CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
+function stopAct(fade=.18,cc){ const c=cc||CH; if(!c || !c.act) return; const k=c.clips[c.act], b=c.clips[c.base];
   b.a.reset(); b.a.enabled=true; b.a.setEffectiveWeight(1); b.a.play(); b.a.crossFadeFrom(k.a,fade,false); c.act=null; swOnly(c,c.base); }
 /* game swings → the Animation Lab clip that fits */
 const SWING_CLIP={axe:['chop',1.5],pick:['build',1.3],hoe:['dig',1.5],hammer:['build',1.4],harvest:['harvest',2.2],harvestLow:['pickup',1.7],plant:['plant',2.4],pickup:['pickup',1.6],rod:['emote_happy',1.3],water:['water',1.7],feed:['feed',1.5],play:['pet_play',1.3]};
@@ -82,7 +82,7 @@ let wasGround=true;
 /* every frame: pick walk / run / idle from the real speed, end actions, play the jump */
 const DANCE_AFTER=20;                 // seconds standing still before the character starts dancing
 function poseChar(dt,moving){ const c=CH; if(!c) return;
-  const sp=Math.hypot(P.vx,P.vz), swim=P.water && !P.ground;
+  const sp=Math.hypot(P.vx,P.vz), swim=P.swim, wade=P.water && !P.ground && !P.swim;
   if(!P.ground && wasGround && P.vy>2 && !swim) playAct('jump',{once:true,from:.3,ts:1.15});
   wasGround=P.ground;
   if(c.act){ const k=c.clips[c.act];
@@ -90,7 +90,8 @@ function poseChar(dt,moving){ const c=CH; if(!c) return;
     else if((moving && sp>1.2) || swim) stopAct(.12);
     else if(clock>=c.actEnd) stopAct(); }
   if(c.act) {}
-  else if(swim) playBase(c,'walk',.25,.55);
+  else if(swim) { if(sp>.35) playBase(c,c.clips.swim?'swim':'walk',.3,clamp(sp/.95,.7,2)); else playBase(c,c.clips.tread?'tread':'idle',.3,1); }
+  else if(wade) playBase(c,'walk',.25,.55);
   else if(moving && sp>2.6) playBase(c,'run',.2,clamp(sp/c.gs.run,.6,2.4));                // Shift: run, feet speed follows real speed
   else if(moving && sp>.3) playBase(c,'walk',.2,clamp(sp/c.gs.walk,.5,2.2));                // normal: walk
   else { c.idleT=(c.base==='idle'||c.base==='dance')&&P.ground&&started ? (c.idleT||0)+dt : 0;

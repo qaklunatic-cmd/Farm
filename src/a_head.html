@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Little Island v1.0.0.1</title>
+<title>Little Island v1.0.0.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -40,6 +40,8 @@ button{font:inherit;color:inherit}
 .bar{height:12px;border-radius:99px;background:#efe3cd;overflow:hidden;border:2px solid var(--edge)}
 .bar i{display:block;height:100%;width:0;background:var(--meadow);transition:width .2s}
 #startB{min-height:48px;border:2px solid #4f8a32;border-radius:14px;background:var(--meadow);color:#fff;font:800 18px/1 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #4f8a32}
+#coopBack{min-height:44px;margin-top:8px;border:2px solid var(--edge);border-radius:14px;background:#fff;color:var(--ink);font:800 16px/1 Nunito,sans-serif;cursor:pointer}
+#coopBack[hidden]{display:none}
 #startB:disabled{background:#efe6d6;color:#9a8b78;border-color:#ddd0bb;box-shadow:none;cursor:default}
 kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--edge);border-bottom-width:2px;border-radius:6px;padding:2px 5px;white-space:nowrap}
 .tonly{display:none}.touch .tonly{display:grid}.touch .donly{display:none}
@@ -49,7 +51,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <div id="vig"></div><div id="dark"></div>
 <div id="loading">
   <div class="card intro">
-    <h1>Little Island <small style="font-size:.45em;opacity:.6;white-space:nowrap">v1.0.0.1</small></h1>
+    <h1>Little Island <small style="font-size:.45em;opacity:.6;white-space:nowrap">v1.0.0.2</small></h1>
     <p>Bạn vừa chuyển tới một hòn đảo bay rộng lớn. Trồng trọt và nuôi gà, vịt, cừu, bò, cá quanh nhà, theo lối mòn khám phá rừng, núi tuyết, hang pha lê và đền cổ. Rèn công cụ ở lò rèn, rồi sửa khinh khí cầu để bay sang Đảo Cát Hoàng Hôn.</p>
     <ul class="donly">
       <li><kbd>W A S D</kbd> đi · <kbd>Shift</kbd> chạy · <kbd>Space</kbd> nhảy</li>
@@ -64,6 +66,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
     </ul>
     <div class="bar" aria-hidden="true"><i id="prog"></i></div>
     <button id="startB" type="button" disabled>Đang dựng hòn đảo…</button>
+    <button id="coopBack" type="button" hidden>Chơi đảo của mình</button>
   </div>
 </div>
 
@@ -77,6 +80,12 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 .stats b{font:800 22px/1 "Baloo 2",Nunito,sans-serif;font-variant-numeric:tabular-nums}
 .stats svg{width:24px;height:24px;flex:none}
 .stats small{font-size:13px;color:var(--soft)}
+button.stats{cursor:pointer;font-family:inherit;color:inherit;border:0}
+#coopC[hidden]{display:none}#coopC.off{opacity:.55}
+.coopCode{font:800 34px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.22em;text-align:center;padding:10px 0 12px;margin:2px 0 4px;background:#fffaf0;border:2px dashed var(--edge);border-radius:14px}
+.coopList{display:grid;gap:6px;margin:4px 0 8px}.coopRow{display:flex;align-items:center;gap:9px;padding:8px 10px;background:#fffaf0;border:2px solid var(--edge);border-radius:12px;min-height:40px}.coopRow b{font-weight:800}.coopRow small{margin-left:auto;color:var(--soft);font-size:13px}.coopRow.empty{opacity:.55;border-style:dashed}
+.coopIn{flex:1;min-width:0;min-height:40px;margin-top:6px;padding:0 10px;border:2px solid var(--edge);border-radius:12px;font:800 18px/1 'Baloo 2',Nunito,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;background:#fff;color:var(--ink)}
+#pBody p.coopMsg:empty{display:none}
 @media(max-width:600px){.brand{display:none}.stats b{font-size:19px}}
 #side{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:148px}
 #mm{padding:5px;cursor:pointer;display:block}
@@ -97,6 +106,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
 <header id="top">
   <div class="card brand"><h2>Little Island</h2><p id="who">Khám phá đảo lớn</p></div>
   <div class="card stats" id="clockC" title="Giờ trong game và thời tiết"><span id="wxI" aria-hidden="true">☀️</span><b id="clockT">06:00</b><small id="wxT">Ngày 1 · Nắng</small></div>
+  <button class="card stats" id="coopC" type="button" title="Đảo co-op" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#3d8fd9" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.3 2.7-5 5.5-5s5.1 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6-.2 4.3 1.2 4.7 4"/></svg><b id="coopT">1/4</b></button>
   <div class="card stats" title="Leaf Coin"><svg viewBox="0 0 24 24"><path d="M4 20c0-9 6-15 16-15 0 10-6 15-15 15z" fill="#a8d871" stroke="#4f8a32" stroke-width="2" stroke-linejoin="round"/><path d="M5 19l8-8" stroke="#4f8a32" stroke-width="2" stroke-linecap="round"/></svg><b id="coins">0</b><small>lá</small></div>
 </header>
 <nav id="side" aria-label="Bản đồ và bảng">
@@ -107,6 +117,7 @@ kbd{font:800 13px/1 Nunito,sans-serif;background:#f3e6cf;border:1px solid var(--
     <button class="ib" id="bSnd" type="button" aria-label="Âm thanh" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="on" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
     <button class="ib" id="bCam" type="button" aria-label="Xoay camera"><svg viewBox="0 0 24 24"><path d="M19.5 13a7.5 7.5 0 1 1-2.2-5.3l2.7 2.8"/><path d="M20 5v5.5h-5.5"/></svg></button>
     <button class="ib" id="bEmo" type="button" aria-label="Biểu cảm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1.9 2.2 5.1 2.2 7 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01"/></svg></button>
+    <button class="ib" id="bCoop" type="button" aria-label="Chơi cùng bạn bè"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.3 2.7-5 5.5-5s5.1 1.7 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.6-.2 4.3 1.2 4.7 4"/></svg></button>
     <button class="ib" id="bMenu" type="button" aria-label="Cài đặt và hướng dẫn"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </div>
 </nav>

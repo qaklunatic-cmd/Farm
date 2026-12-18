@@ -1,8 +1,28 @@
 # Nhật ký thay đổi: Little Island
 
-Từ bản phát hành, số phiên bản có dạng **v1.x.x.x** (ví dụ v1.0.0.1).
+Từ bản phát hành, số phiên bản có dạng **v1.x.x.x** (ví dụ v1.0.0.2).
 
 Bản mới nhất ở trên cùng.
+
+## v1.0.0.2 (18/12/2026): Chơi co-op 4 người và bơi lội
+
+### Chơi co-op (Firebase)
+- Nút **hình hai người** ở cột bên phải (và mục trong Cài đặt) mở bảng **Chơi cùng bạn bè**:
+  - **Tạo đảo co-op từ đảo hiện tại**: game tạo mã đảo 6 ký tự, đưa đảo của bạn lên mạng, rồi bạn vào đảo đó.
+  - **Vào đảo của bạn bè**: nhập mã, hoặc mở link mời dạng `...?dao=MÃ`.
+- **Mỗi đảo tối đa 4 người.** Đủ 4 người thì người thứ 5 nhận thông báo "đã đủ 4 người". Ai thoát hoặc mất mạng thì chỗ tự trống lại.
+- Thấy nhau trên đảo: nhân vật Nam, Nữ hoặc Unknown của từng người, kèm bảng tên, động tác (đi, chạy, bơi, cuốc, chặt cây, biểu cảm…) và chấm màu trên bản đồ nhỏ.
+- **Dùng chung:** đất và khối (đào, xây, mở rộng đảo), ruộng và cây trồng, cây bị chặt, vật nuôi và cá trong ao, công trình, cây thông Noel, ngày đêm và thời tiết (người ở chỗ nhỏ số nhất quyết định thời tiết).
+- **Riêng từng người:** túi đồ, lá, kinh nghiệm, công cụ, đồ nhặt trên đường. Vào đảo co-op lần đầu nhận bộ quà khởi đầu như người mới. Tiến trình co-op lưu riêng theo mã đảo, không đụng vào đảo chơi một mình.
+- Khinh khí cầu chưa bay được khi chơi co-op (đảo co-op là đảo nhà). Về đảo của mình bằng nút "Về đảo của mình" trong bảng co-op.
+- Thư viện Firebase đặt sẵn trong `vendor/` và chỉ tải khi chơi co-op. Luật bảo vệ database nằm ở `firebase/database.rules.json`.
+
+### Bơi lội
+- **Hai animation mới cho nhân vật Nam và Nữ:** `swim` (bơi sải khi di chuyển) và `tread` (đạp nước tại chỗ). Nhân vật Unknown có bản bơi tự tạo.
+- Chỗ nước sâu từ khoảng 1,7 ô trở lên: nhân vật **nổi trên mặt nước**. Đứng yên thì đạp nước (đầu ló lên), đi thì nằm ngang bơi sải, chạy (Shift) thì bơi nhanh hơn. Nhảy hoặc bơi tới bờ để leo lên.
+- Chỗ nước nông vẫn là lội bộ như trước.
+
+**Âm thanh:** 4 chỗ cắm mới: `splash_in` (xuống nước sâu), `swim_stroke` (mỗi nhịp sải tay), `player_join` và `player_leave` (bạn vào hoặc rời đảo).
 
 ## v1.0.0.1 (18/12/2026): Ngày đêm, thời tiết, đêm có ý nghĩa và cây thông Noel
 

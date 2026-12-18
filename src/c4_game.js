@@ -111,7 +111,7 @@ function openBalloon(){ openPanel('Khinh khí cầu',b=>{ const g=el('div','grid
   b.append(el('p',null,'Chọn nơi muốn bay tới. Chuyến bay qua biển mây mất vài giây.')); b.append(g);
   for(const id in ISLANDS){ if(id===island) continue; const D=ISLANDS[id], s=isl[id];
     card(g,{c:D.c,name:D.n,lines:[D.desc,s?`Rương vàng đã mở: ${s.chestsOpen||0}/${s.chestsTotal||'?'}`:'Chưa từng tới'],btn:'Bay tới đây',onClick:()=>{ closePanel(); startFlight(id); }}); } }); }
-function startFlight(dest){ if(fish) cancelFish(); setMode('work'); flight={dest,t:0,swapped:false,from:{x:BP.x,y:BP.y,z:BP.z}}; sfx(hasSnd('balloon_fire')?'balloon_fire':'cast'); view.distT=18; }
+function startFlight(dest){ if(COOP.on){ toast('Khinh khí cầu chưa bay được khi chơi co-op. Về đảo của mình để đi thăm đảo khác nhé.',4200); return; } if(fish) cancelFish(); setMode('work'); flight={dest,t:0,swapped:false,from:{x:BP.x,y:BP.y,z:BP.z}}; sfx(hasSnd('balloon_fire')?'balloon_fire':'cast'); view.distT=18; }
 function tickFlight(dt){ const f=flight, B=BP; B.set=(x,y,z)=>{ B.x=x; B.y=y; B.z=z; }; f.t+=dt; flame.scale.y=.4+Math.random()*.2;
   if(!f.swapped){ const a=Math.min(1,f.t/3.2); B.set(f.from.x+a*a*16,f.from.y+a*26,f.from.z+a*a*8);
     if(f.t>2.2) $('#cloudfx').classList.add('show'); if(f.t>3.3){ swapIsland(f.dest); f.swapped=true; f.t=0; f.to={x:W.dock.x+1.5,y:W.dock.y,z:W.dock.z+1.5}; } }
