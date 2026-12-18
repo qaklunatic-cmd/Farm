@@ -26,3 +26,7 @@ Thư viện Three.js cần cho game được đặt sẵn trong `vendor/` để 
 2. Mở game bằng link GitHub Pages (không phải khung xem thử). Bấm nút hình hai người ở cột bên phải, chọn **Tạo đảo co-op**. Game tạo mã đảo 6 ký tự.
 3. Gửi **mã** hoặc **link mời** (`...?dao=MÃ`) cho bạn bè. Họ bấm vào link, hoặc bấm nút co-op rồi nhập mã.
 4. Dùng chung: đất và khối, ruộng, vật nuôi, công trình, cây thông Noel, ngày đêm và thời tiết. Riêng từng người: túi đồ, lá, kinh nghiệm, công cụ.
+
+## Deploy lên Firebase Hosting
+Chạy file `deploy_firebase.bat` (nhấp đúp). Link chơi: https://little-island-fc90e.web.app
+Lần đầu cần cài `npm install -g firebase-tools` và chạy `firebase login`.
